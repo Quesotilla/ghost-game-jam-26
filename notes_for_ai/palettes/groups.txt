@@ -1,0 +1,18 @@
+# Groups for palette_swatch.py. Woodblock + Soapy are Tanner's picks; the rest are our ramps.
+Woodblock: ink / earth: 2b2821 624c3c b1a58d e3cfb4
+Woodblock: cool: 243d5c 5d7275 5c8b93 3e6958
+Woodblock: warm: b03a48 d4804d e0c872 d9ac8b
+Deco brass (+e0c872): 5e4a2a 8f7038 bf9a48 e0c872
+Deco gold: 8c5a26 c98b34 ebbd4f fbe8a0
+Deco chrome: 4a5052 9aa4a0 dfe3d8
+Polished wood: 3d2620 6b3a2c 94553a
+Paper highlight: f5ecdc
+NPC skin light: b9876a d9ac8b f0cfb0
+NPC skin medium: 8a5a3c b87a52 d9a07a
+NPC skin deep: 4a3026 6e4632 8f5f42
+NPC navy uniform: 172538 243d5c 3d5f86
+NPC red (bellhop): 7a2533 b03a48 d4606a
+NPC green / charcoal: 2a4a3e 3e6958 45403a
+Soapy teal: 0d2147 054b84 0c6987 2ba4a6 54cea7
+Soapy pink/violet: 682b9c a825ba d74ac7 ff82bd ffb0bf
+Spirit glow: d8fff2

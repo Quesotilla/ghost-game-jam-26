@@ -1,0 +1,30 @@
+{
+  "raw_dir": "art_wip/raw",
+  "out_dir": "art_wip/concepts",
+  "icons_dir": "art_wip/icons",
+  "log": "art_wip/sources.tsv",
+  "style_file": "notes_for_ai/art_style.md",
+  "palette": "notes_for_ai/palette.hex",
+  "outline": "2b2821",
+  "shadow_alpha": 90,
+  "scale": 3,
+  "tile": 16,
+  "model": "openai:gpt-image-2",
+  "edit_model": "seegen:gpt-image-2",
+  "sheet_floor": [
+    "624c3c",
+    "45403a"
+  ],
+  "palettes": {
+    "world": "notes_for_ai/palettes/world.hex",
+    "npc": "notes_for_ai/palettes/npc.hex",
+    "spirit": {
+      "file": "notes_for_ai/palettes/spirit.hex",
+      "outline": "0d2147"
+    },
+    "woodblock": "notes_for_ai/palettes/japanese-woodblock.hex",
+    "soapy": "notes_for_ai/palettes/soapy-10.hex",
+    "resurrect-concept": "notes_for_ai/palettes/resurrect-concept-47.hex",
+    "haunted": "notes_for_ai/palettes/haunted.hex"
+  }
+}
