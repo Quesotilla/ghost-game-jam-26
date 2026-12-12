@@ -2,3 +2,8 @@
 .godot/
 /android/
 __pycache__/
+
+# Local rfab.ai tooling (needs an rfab account): kept on our machines, not shared
+tools/
+pixel_art.json
+notes_for_ai/rfab_pipeline.md
