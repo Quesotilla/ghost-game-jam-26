@@ -62,6 +62,9 @@ func _initialize() -> void:
 		layer.tile_set = ts
 	_paint(floor_layer, walls, furniture)
 
+	var tile_grid := _add(Node2D.new(), "TileGrid", room_root)
+	tile_grid.set_script(load("res://scripts/room/tile_grid.gd"))
+
 	var ents: Node2D = _add(Node2D.new(), "Entities", room_root)
 	ents.y_sort_enabled = true
 

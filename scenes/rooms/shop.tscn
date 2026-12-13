@@ -1,12 +1,13 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://bdn0hrrp0qua4"]
 
-[ext_resource type="Script" path="res://scripts/room/room.gd" id="1_bvmpq"]
-[ext_resource type="TileSet" path="res://assets/tilesets/shop_tileset.tres" id="2_xfkwr"]
-[ext_resource type="Script" path="res://scripts/view/ghost_view.gd" id="3_254w6"]
-[ext_resource type="Texture2D" path="res://icon.svg" id="4_piody"]
-[ext_resource type="Script" path="res://scripts/view/npc_view.gd" id="5_qrn0j"]
-[ext_resource type="Script" path="res://scripts/view/prop_view.gd" id="6_iokot"]
-[ext_resource type="Script" path="res://scripts/room/debug_hud.gd" id="7_tigkl"]
+[ext_resource type="Script" uid="uid://bq73twwihqmx0" path="res://scripts/room/room.gd" id="1_bvmpq"]
+[ext_resource type="TileSet" uid="uid://c0eiitus02sqo" path="res://assets/tilesets/shop_tileset.tres" id="2_xfkwr"]
+[ext_resource type="Script" uid="uid://cfaf5ragqeq3r" path="res://scripts/view/ghost_view.gd" id="3_254w6"]
+[ext_resource type="Texture2D" uid="uid://4hargaqmahgt" path="res://icon.svg" id="4_piody"]
+[ext_resource type="Script" uid="uid://gjb5fln712c2" path="res://scripts/view/npc_view.gd" id="5_qrn0j"]
+[ext_resource type="Script" uid="uid://ca16voviqpyv5" path="res://scripts/view/prop_view.gd" id="6_iokot"]
+[ext_resource type="Script" uid="uid://byvc7dfqefyw0" path="res://scripts/room/debug_hud.gd" id="7_tigkl"]
+[ext_resource type="Script" uid="uid://c13vxnl3q5a3p" path="res://scripts/room/tile_grid.gd" id="8_tgrid"]
 
 [node name="Shop" type="Node2D" unique_id=42523424]
 script = ExtResource("1_bvmpq")
@@ -23,12 +24,17 @@ tile_set = ExtResource("2_xfkwr")
 tile_map_data = PackedByteArray("AAAOAAIAAgAAAAAAAAAOAAMAAgAAAAEAAAAEAAQAAwAAAAAAAAAFAAQAAwABAAAAAAAGAAQAAwABAAAAAAAHAAQAAwABAAAAAAAIAAQAAwABAAAAAAAJAAQAAwACAAAAAAAOAAQAAgAAAAEAAAAOAAUAAgAAAAIAAAAPAAYAAwAAAAAAAAAQAAYAAwABAAAAAAARAAYAAwABAAAAAAASAAYAAwACAAAAAAAEAAcAAwAAAAAAAAAFAAcAAwABAAAAAAAGAAcAAwABAAAAAAAHAAcAAwABAAAAAAAIAAcAAwABAAAAAAAJAAcAAwACAAAAAAA=")
 tile_set = ExtResource("2_xfkwr")
 
+[node name="TileGrid" type="Node2D" parent="." unique_id=771034211]
+script = ExtResource("8_tgrid")
+color = Color(0.8156863, 0.59607846, 0, 0.36078432)
+
 [node name="Entities" type="Node2D" parent="." unique_id=1933663849]
 y_sort_enabled = true
 
 [node name="Ghost" type="Node2D" parent="Entities" unique_id=936746315]
 position = Vector2(40, 56)
 script = ExtResource("3_254w6")
+sim_id = &"ghost"
 kind = &"ghost"
 placeholder_color = Color(0.37, 0.89, 0.85, 0.7)
 placeholder_letter = "G"
