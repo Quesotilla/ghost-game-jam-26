@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="Balance" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/balance.gd" id="1_2gprt"]
+
+[resource]
+script = ExtResource("1_2gprt")
