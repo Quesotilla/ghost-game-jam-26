@@ -17,7 +17,7 @@ func save_game() -> void:
 			
 	save_data["persisted_nodes"] = persisted_nodes_data
 	
-	# Write to disk
+	# Write to file
 	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file:
 		var json_string = JSON.stringify(save_data, "\t")
