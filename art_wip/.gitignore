@@ -1,0 +1,4 @@
+# Work-in-progress art stays local: only this folder (and its .gdignore, so Godot skips it) is tracked.
+*
+!.gitignore
+!.gdignore

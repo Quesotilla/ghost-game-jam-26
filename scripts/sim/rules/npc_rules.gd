@@ -1,0 +1,148 @@
+class_name NpcRules
+extends EntityRules
+## People. kind "npc" panics and flees; kind "guard" walks toward trouble instead.
+##
+## State fields:
+##   mood         &"calm" | &"flee" | &"investigate"
+##   route        Array of cells to walk through in a loop (a repeated cell = wait there a turn)
+##   route_index  the route cell it's heading for
+##   timer        turns left fleeing / investigating
+##   threat       the cell it's fleeing from or walking toward
+##   facing       Vector2i
+
+const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+
+
+func setup(_sim: SimWorld, e: Dictionary) -> void:
+	e.merge({
+		"mood": &"calm", "route": [], "route_index": 0, "timer": 0,
+		"threat": e.cell, "facing": Vector2i.DOWN,
+	}, false)
+
+
+func blocks(_e: Dictionary) -> bool:
+	return true
+
+
+func can_be_scared(_e: Dictionary) -> bool:
+	return true
+
+
+func on_scared(sim: SimWorld, _id: StringName, e: Dictionary, from_cell: Vector2i) -> void:
+	if e.kind == &"guard":
+		e.mood = &"investigate"
+		e.timer = sim.balance.investigate_turns
+	else:
+		e.mood = &"flee"
+		e.timer = sim.balance.flee_turns
+	e.threat = from_cell
+
+
+func take_turn(sim: SimWorld, id: StringName, e: Dictionary) -> void:
+	match e.mood:
+		&"flee":
+			_flee_step(sim, id, e)
+			_count_down(e)
+		&"investigate":
+			if _distance(e.cell, e.threat) <= 1:
+				e.facing = _dir_toward(e.cell, e.threat, e.facing)
+			else:
+				_step(sim, id, e, sim.step_toward(e.cell, e.threat))
+			_count_down(e)
+		_:
+			_route_step(sim, id, e)
+
+
+## Panic spreads by sight: repeat until nothing changes. A calm NPC that sees a fleeing NPC
+## flees from it; a calm guard walks over to investigate. Called by the Sim after everyone moved.
+func spread_panic(sim: SimWorld) -> void:
+	var changed := true
+	while changed:
+		changed = false
+		for id in sim.order:
+			var e: Dictionary = sim.entities[id]
+			if not e.has("mood") or e.mood != &"calm":
+				continue
+			for other_id in sim.order:
+				var o: Dictionary = sim.entities[other_id]
+				if other_id == id or o.get("mood") != &"flee":
+					continue
+				if sim.can_see(e.cell, o.cell, sim.balance.sight_range):
+					on_scared(sim, id, e, o.cell)
+					changed = true
+					break
+
+
+func _route_step(sim: SimWorld, id: StringName, e: Dictionary) -> void:
+	var route: Array = e.route
+	if route.is_empty():
+		return
+	if e.cell == route[e.route_index]:
+		e.route_index = (e.route_index + 1) % route.size()
+	var target: Vector2i = route[e.route_index]
+	if target != e.cell:
+		_step(sim, id, e, sim.step_toward(e.cell, target))
+
+
+## Pick the free neighbour furthest (straight-line) from the threat. Running into a fragile prop knocks it over.
+func _flee_step(sim: SimWorld, id: StringName, e: Dictionary) -> void:
+	var best_dir := Vector2i.ZERO
+	var best_score := _away(e.cell, e.threat)
+	for dir in DIRS:
+		var cell: Vector2i = e.cell + dir
+		if cell == sim.ghost_cell() or sim.grid.is_solid(cell):
+			continue
+		var other := sim.entity_at(cell)
+		if other != &"" and not sim.is_fragile(other) and sim.blocks(other):
+			continue
+		var score := _away(cell, e.threat)
+		if score > best_score:
+			best_score = score
+			best_dir = dir
+	if best_dir == Vector2i.ZERO:
+		return
+	e.facing = best_dir
+	var target: Vector2i = e.cell + best_dir
+	var hit := sim.entity_at(target)
+	if hit != &"" and sim.is_fragile(hit):
+		sim.entities[hit].knocked = true
+		return
+	e.cell = target
+
+
+## Move one step, or stay put if blocked. Walking into the ghost can scare the NPC.
+func _step(sim: SimWorld, id: StringName, e: Dictionary, dir: Vector2i) -> void:
+	if dir == Vector2i.ZERO:
+		return
+	e.facing = dir
+	var target: Vector2i = e.cell + dir
+	if target == sim.ghost_cell():
+		if sim.balance.scared_walking_into_ghost:
+			on_scared(sim, id, e, target)
+		return
+	if not sim.is_blocked(target):
+		e.cell = target
+
+
+func _count_down(e: Dictionary) -> void:
+	e.timer -= 1
+	if e.timer <= 0:
+		e.mood = &"calm"
+
+
+static func _distance(a: Vector2i, b: Vector2i) -> int:
+	return absi(a.x - b.x) + absi(a.y - b.y)
+
+
+## Squared straight-line distance: prefers running directly away over sidestepping.
+static func _away(a: Vector2i, b: Vector2i) -> int:
+	return (a - b).length_squared()
+
+
+static func _dir_toward(from: Vector2i, to: Vector2i, fallback: Vector2i) -> Vector2i:
+	var d := to - from
+	if d == Vector2i.ZERO:
+		return fallback
+	if absi(d.x) >= absi(d.y):
+		return Vector2i(signi(d.x), 0)
+	return Vector2i(0, signi(d.y))

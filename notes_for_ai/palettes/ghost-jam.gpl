@@ -1,0 +1,58 @@
+GIMP Palette
+Name: Ghost Jam 26
+Columns: 8
+#
+# Japanese Woodblock + Soapy 10 (both from lospec.com, credit their authors)
+# plus our Art Deco and NPC ramps. Ramps run dark to light.
+#
+ 43  40  33	Woodblock: ink / earth 1
+ 98  76  60	Woodblock: ink / earth 2
+177 165 141	Woodblock: ink / earth 3
+227 207 180	Woodblock: ink / earth 4
+ 36  61  92	Woodblock: cool 1
+ 93 114 117	Woodblock: cool 2
+ 92 139 147	Woodblock: cool 3
+ 62 105  88	Woodblock: cool 4
+176  58  72	Woodblock: warm 1
+212 128  77	Woodblock: warm 2
+224 200 114	Woodblock: warm 3
+217 172 139	Woodblock: warm 4
+ 94  74  42	Deco brass 1
+143 112  56	Deco brass 2
+191 154  72	Deco brass 3
+140  90  38	Deco gold 1
+201 139  52	Deco gold 2
+235 189  79	Deco gold 3
+251 232 160	Deco gold 4
+ 74  80  82	Deco chrome 1
+154 164 160	Deco chrome 2
+223 227 216	Deco chrome 3
+ 61  38  32	Polished wood 1
+107  58  44	Polished wood 2
+148  85  58	Polished wood 3
+245 236 220	Paper highlight 1
+185 135 106	NPC skin light 1
+240 207 176	NPC skin light 3
+138  90  60	NPC skin medium 1
+184 122  82	NPC skin medium 2
+217 160 122	NPC skin medium 3
+ 74  48  38	NPC skin deep 1
+110  70  50	NPC skin deep 2
+143  95  66	NPC skin deep 3
+ 23  37  56	NPC navy uniform 1
+ 61  95 134	NPC navy uniform 3
+122  37  51	NPC red (bellhop) 1
+212  96 106	NPC red (bellhop) 3
+ 42  74  62	NPC green / charcoal 1
+ 69  64  58	NPC green / charcoal 3
+ 13  33  71	Soapy teal 1
+  5  75 132	Soapy teal 2
+ 12 105 135	Soapy teal 3
+ 43 164 166	Soapy teal 4
+ 84 206 167	Soapy teal 5
+104  43 156	Soapy pink/violet 1
+168  37 186	Soapy pink/violet 2
+215  74 199	Soapy pink/violet 3
+255 130 189	Soapy pink/violet 4
+255 176 191	Soapy pink/violet 5
+216 255 242	Spirit glow 1

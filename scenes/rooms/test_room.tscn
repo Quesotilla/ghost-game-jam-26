@@ -1,0 +1,100 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/room/room.gd" id="1_nnide"]
+[ext_resource type="TileSet" path="res://assets/placeholder/placeholder_tileset.tres" id="2_vf0v6"]
+[ext_resource type="Script" path="res://scripts/view/ghost_view.gd" id="3_dp88d"]
+[ext_resource type="Script" path="res://scripts/view/npc_view.gd" id="4_vmham"]
+[ext_resource type="Script" path="res://scripts/view/prop_view.gd" id="5_suhbj"]
+[ext_resource type="Script" path="res://scripts/room/debug_hud.gd" id="6_lumvt"]
+
+[node name="TestRoom" type="Node2D" unique_id=773403862]
+script = ExtResource("1_nnide")
+
+[node name="Floor" type="TileMapLayer" parent="." unique_id=1043625194]
+tile_map_data = PackedByteArray("AAABAAIAAAAAAAAAAAACAAIAAAAAAAAAAAADAAIAAAAAAAAAAAAEAAIAAAAAAAAAAAAFAAIAAAAAAAAAAAAGAAIAAAAAAAAAAAAHAAIAAAAAAAAAAAAIAAIAAAAAAAAAAAAJAAIAAAAAAAAAAAAKAAIAAAAAAAAAAAALAAIAAAAAAAAAAAAMAAIAAAAAAAAAAAANAAIAAAAAAAAAAAAOAAIAAAAAAAAAAAABAAMAAAAAAAAAAAACAAMAAAAAAAAAAAADAAMAAAAAAAAAAAAEAAMAAAAAAAAAAAAFAAMAAAAAAAAAAAAGAAMAAAAAAAAAAAAHAAMAAAAAAAAAAAAIAAMAAAAAAAAAAAAJAAMAAAAAAAAAAAAKAAMAAAAAAAAAAAALAAMAAAAAAAAAAAAMAAMAAAAAAAAAAAANAAMAAAAAAAAAAAAOAAMAAAAAAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAAEAAQAAAAAAAAAAAAFAAQAAAAAAAAAAAAGAAQAAAAAAAAAAAAHAAQAAAAAAAAAAAAIAAQAAAAAAAAAAAAJAAQAAAAAAAAAAAAKAAQAAAAAAAAAAAALAAQAAAAAAAAAAAAMAAQAAAAAAAAAAAANAAQAAAAAAAAAAAAOAAQAAAAAAAAAAAABAAUAAAAAAAAAAAACAAUAAAAAAAAAAAADAAUAAAAAAAAAAAAEAAUAAAAAAAAAAAAFAAUAAAAAAAAAAAAGAAUAAAAAAAAAAAAHAAUAAAAAAAAAAAAIAAUAAAAAAAAAAAAJAAUAAAAAAAAAAAAKAAUAAAAAAAAAAAALAAUAAAAAAAAAAAAMAAUAAAAAAAAAAAANAAUAAAAAAAAAAAAOAAUAAAAAAAAAAAABAAYAAAAAAAAAAAACAAYAAAAAAAAAAAADAAYAAAAAAAAAAAAEAAYAAAAAAAAAAAAFAAYAAAAAAAAAAAAGAAYAAAAAAAAAAAAHAAYAAAAAAAAAAAAIAAYAAAAAAAAAAAAJAAYAAAAAAAAAAAAKAAYAAAAAAAAAAAALAAYAAAAAAAAAAAAMAAYAAAAAAAAAAAANAAYAAAAAAAAAAAAOAAYAAAAAAAAAAAABAAcAAAAAAAAAAAACAAcAAAAAAAAAAAADAAcAAAAAAAAAAAAEAAcAAAAAAAAAAAAFAAcAAAAAAAAAAAAGAAcAAAAAAAAAAAAHAAcAAAAAAAAAAAAIAAcAAAAAAAAAAAAJAAcAAAAAAAAAAAAKAAcAAAAAAAAAAAALAAcAAAAAAAAAAAAMAAcAAAAAAAAAAAANAAcAAAAAAAAAAAAOAAcAAAAAAAAAAAABAAgAAAAAAAAAAAACAAgAAAAAAAAAAAADAAgAAAAAAAAAAAAEAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAGAAgAAAAAAAAAAAAHAAgAAAAAAAAAAAAIAAgAAAAAAAAAAAAJAAgAAAAAAAAAAAAKAAgAAAAAAAAAAAALAAgAAAAAAAAAAAAMAAgAAAAAAAAAAAANAAgAAAAAAAAAAAAOAAgAAAAAAAAAAAA=")
+tile_set = ExtResource("2_vf0v6")
+
+[node name="Walls" type="TileMapLayer" parent="." unique_id=474880796]
+tile_map_data = PackedByteArray("AAAAAAAAAAACAAAAAAABAAAAAAACAAAAAAACAAAAAAACAAAAAAADAAAAAAACAAAAAAAEAAAAAAACAAAAAAAFAAAAAAACAAAAAAAGAAAAAAACAAAAAAAHAAAAAAACAAAAAAAIAAAAAAACAAAAAAAJAAAAAAACAAAAAAAKAAAAAAACAAAAAAALAAAAAAACAAAAAAAMAAAAAAACAAAAAAANAAAAAAACAAAAAAAOAAAAAAACAAAAAAAPAAAAAAACAAAAAAAAAAEAAAACAAAAAAABAAEAAAABAAAAAAACAAEAAAABAAAAAAADAAEAAAABAAAAAAAEAAEAAAABAAAAAAAFAAEAAAABAAAAAAAGAAEAAAABAAAAAAAHAAEAAAABAAAAAAAIAAEAAAABAAAAAAAJAAEAAAABAAAAAAAKAAEAAAABAAAAAAALAAEAAAABAAAAAAAMAAEAAAABAAAAAAANAAEAAAABAAAAAAAOAAEAAAABAAAAAAAPAAEAAAACAAAAAAAAAAIAAAACAAAAAAAPAAIAAAACAAAAAAAAAAMAAAACAAAAAAAPAAMAAAACAAAAAAAAAAQAAAACAAAAAAAPAAQAAAACAAAAAAAAAAUAAAACAAAAAAAPAAUAAAACAAAAAAAAAAYAAAACAAAAAAAPAAYAAAACAAAAAAAAAAcAAAACAAAAAAAPAAcAAAACAAAAAAAAAAgAAAACAAAAAAAPAAgAAAACAAAAAAAAAAkAAAACAAAAAAABAAkAAAACAAAAAAACAAkAAAACAAAAAAADAAkAAAACAAAAAAAEAAkAAAACAAAAAAAFAAkAAAACAAAAAAAGAAkAAAACAAAAAAAHAAkAAAACAAAAAAAIAAkAAAACAAAAAAAJAAkAAAACAAAAAAAKAAkAAAACAAAAAAALAAkAAAACAAAAAAAMAAkAAAACAAAAAAANAAkAAAACAAAAAAAOAAkAAAACAAAAAAAPAAkAAAACAAAAAAA=")
+tile_set = ExtResource("2_vf0v6")
+
+[node name="Entities" type="Node2D" parent="." unique_id=1121711535]
+
+[node name="Ghost" type="Node2D" parent="Entities" unique_id=844423703]
+position = Vector2(60, 180)
+script = ExtResource("3_dp88d")
+kind = &"ghost"
+placeholder_color = Color(0.37, 0.89, 0.85, 0.7)
+placeholder_letter = "G"
+
+[node name="CustomerA" type="Node2D" parent="Entities" unique_id=1065091922]
+position = Vector2(132, 84)
+script = ExtResource("4_vmham")
+kind = &"npc"
+placeholder_color = Color(0.75, 0.45, 0.35, 1)
+placeholder_letter = "C"
+
+[node name="Route0" type="Marker2D" parent="Entities/CustomerA" unique_id=1697215971]
+
+[node name="Route1" type="Marker2D" parent="Entities/CustomerA" unique_id=1146470371]
+position = Vector2(120, 0)
+
+[node name="Route2" type="Marker2D" parent="Entities/CustomerA" unique_id=1176749774]
+position = Vector2(120, 48)
+
+[node name="Route3" type="Marker2D" parent="Entities/CustomerA" unique_id=299771050]
+position = Vector2(0, 48)
+
+[node name="CustomerB" type="Node2D" parent="Entities" unique_id=1937551506]
+position = Vector2(300, 180)
+script = ExtResource("4_vmham")
+kind = &"npc"
+placeholder_color = Color(0.55, 0.45, 0.7, 1)
+placeholder_letter = "C"
+
+[node name="Route0" type="Marker2D" parent="Entities/CustomerB" unique_id=1269933733]
+
+[node name="Route1" type="Marker2D" parent="Entities/CustomerB" unique_id=1665850140]
+
+[node name="Route2" type="Marker2D" parent="Entities/CustomerB" unique_id=1533803035]
+position = Vector2(24, 0)
+
+[node name="Shopkeeper" type="Node2D" parent="Entities" unique_id=322759261]
+position = Vector2(324, 84)
+script = ExtResource("4_vmham")
+is_guard = true
+kind = &"guard"
+placeholder_color = Color(0.3, 0.4, 0.6, 1)
+placeholder_letter = "K"
+
+[node name="Bin7" type="Node2D" parent="Entities" unique_id=813356990]
+position = Vector2(180, 108)
+script = ExtResource("5_suhbj")
+placeholder_color = Color(0.48, 0.32, 0.22, 1)
+placeholder_letter = "B"
+
+[node name="Bin8" type="Node2D" parent="Entities" unique_id=1188453358]
+position = Vector2(204, 108)
+script = ExtResource("5_suhbj")
+placeholder_color = Color(0.48, 0.32, 0.22, 1)
+placeholder_letter = "B"
+
+[node name="RecordStack" type="Node2D" parent="Entities" unique_id=1228797863]
+position = Vector2(108, 156)
+script = ExtResource("5_suhbj")
+fragile = true
+placeholder_color = Color(0.8, 0.65, 0.3, 1)
+placeholder_letter = "S"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1723611049]
+position = Vector2(192, 120)
+zoom = Vector2(2.5, 2.5)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1263697707]
+
+[node name="DebugHud" type="Label" parent="HUD" unique_id=1333478330]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 12.0
+offset_bottom = 8.0
+script = ExtResource("6_lumvt")
