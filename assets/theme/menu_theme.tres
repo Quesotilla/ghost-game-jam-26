@@ -1,0 +1,33 @@
+[gd_resource type="Theme" format=3 uid="uid://ck6kntq3bkxp8"]
+
+[ext_resource type="FontFile" uid="uid://b4we47nd41osg" path="res://assets/theme/m6x11plus.ttf" id="1_xoe76"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vjofn"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_57fmo"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_tuinx"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_whw7x"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aijma"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3tloa"]
+bg_color = Color(0, 0, 0, 0.28235295)
+
+[resource]
+default_font = ExtResource("1_xoe76")
+Button/colors/font_color = Color(0.9607843, 0.9254902, 0.8627451, 1)
+Button/colors/font_focus_color = Color(0.8745098, 0.8901961, 0.84705883, 1)
+Button/colors/font_hover_color = Color(0.92156863, 0.7411765, 0.30980393, 1)
+Button/colors/font_hover_pressed_color = Color(0.7882353, 0.54509807, 0.20392157, 1)
+Button/colors/font_pressed_color = Color(0.7882353, 0.54509807, 0.20392157, 1)
+Button/font_sizes/font_size = 44
+Button/styles/disabled = SubResource("StyleBoxEmpty_vjofn")
+Button/styles/focus = SubResource("StyleBoxEmpty_57fmo")
+Button/styles/hover = SubResource("StyleBoxEmpty_tuinx")
+Button/styles/normal = SubResource("StyleBoxEmpty_whw7x")
+Button/styles/pressed = SubResource("StyleBoxEmpty_aijma")
+Label/colors/font_color = Color(0.9607843, 0.9254902, 0.8627451, 1)
+Label/font_sizes/font_size = 70
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_3tloa")
