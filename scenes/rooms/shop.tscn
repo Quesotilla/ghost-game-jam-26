@@ -26,6 +26,7 @@ tile_set = ExtResource("2_xfkwr")
 
 [node name="TileGrid" type="Node2D" parent="." unique_id=771034211]
 script = ExtResource("8_tgrid")
+line_px = 2.0
 color = Color(0.8156863, 0.59607846, 0, 0.36078432)
 
 [node name="Entities" type="Node2D" parent="." unique_id=1933663849]

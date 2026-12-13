@@ -17,11 +17,6 @@ extends Node2D
 	set(v):
 		color = v
 		queue_redraw()
-## Also draw the outline where floor meets walls, counters or the room's edge.
-@export var draw_border := false:
-	set(v):
-		draw_border = v
-		_rebuild()
 @export var show_in_editor := true:
 	set(v):
 		show_in_editor = v
@@ -71,14 +66,12 @@ func _rebuild() -> void:
 		var tr := c + Vector2(half.x, -half.y)
 		var bl := c + Vector2(-half.x, half.y)
 		var br := c + half
-		# Each shared edge once: right and bottom. Borders: all four sides facing non-floor.
-		if not grid.is_solid(cell + Vector2i.RIGHT) or draw_border:
-			_segments.append_array([tr, br])
-		if not grid.is_solid(cell + Vector2i.DOWN) or draw_border:
-			_segments.append_array([bl, br])
-		if draw_border and grid.is_solid(cell + Vector2i.LEFT):
+		# A full square around every walkable tile. Edges shared by two walkable tiles are added
+		# once (by the tile above / to the left), so the line doesn't get drawn twice as bright.
+		_segments.append_array([tr, br, bl, br])
+		if grid.is_solid(cell + Vector2i.LEFT):
 			_segments.append_array([tl, bl])
-		if draw_border and grid.is_solid(cell + Vector2i.UP):
+		if grid.is_solid(cell + Vector2i.UP):
 			_segments.append_array([tl, tr])
 	queue_redraw()
 
