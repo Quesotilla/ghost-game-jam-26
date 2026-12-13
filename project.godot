@@ -18,6 +18,8 @@ config/icon="res://icon.svg"
 [autoload]
 
 Sim="*res://scripts/sim/sim_world.gd"
+SaveManager="*uid://cpch8yr5xl36f"
+LevelManager="*uid://bp8fe6n4u7jud"
 
 [display]
 
