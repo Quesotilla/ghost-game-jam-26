@@ -1,0 +1,39 @@
+extends Control
+
+@onready var new_game_button = $MC/VB/PC/MC/VB/NewGameButton
+@onready var continue_button = $MC/VB/PC/MC/VB/ContinueButton
+@onready var settings_button = $MC/VB/PC/MC/VB/SettingsButton
+@onready var credits_button = $MC/VB/PC/MC/VB/CreditsButton
+
+func _ready() -> void:
+	new_game_button.pressed.connect(_on_new_game_pressed)
+	continue_button.pressed.connect(_on_continue_pressed)
+	settings_button.pressed.connect(_on_settings_pressed)
+	credits_button.pressed.connect(_on_credits_pressed)
+
+	
+	var has_save = false # Check SaveManager for Save File
+	continue_button.disabled = not has_save
+	
+	new_game_button.grab_focus()
+
+
+func _on_new_game_pressed() -> void:
+	# get_tree().change_scene_to_file("res://scenes/levelselect.tscn")
+	pass
+
+
+func _on_continue_pressed() -> void:
+	# SaveManager.load_game()
+	# get_tree().change_scene_to_file("res://scenes/levelselect.tscn")
+	pass
+
+
+func _on_settings_pressed() -> void:
+	# open settings menu?
+	pass
+
+
+func _on_credits_pressed() -> void:
+	# open credits
+	pass
