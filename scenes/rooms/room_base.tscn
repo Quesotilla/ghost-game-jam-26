@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cu03x8bcynno0"]
 
-[ext_resource type="Script" path="res://scripts/room/room.gd" id="1_8w0xn"]
-[ext_resource type="TileSet" path="res://assets/tilesets/shop_tileset.tres" id="2_a820y"]
-[ext_resource type="Script" path="res://scripts/room/tile_grid.gd" id="3_ssqhp"]
-[ext_resource type="Script" path="res://scripts/room/debug_hud.gd" id="4_ql374"]
+[ext_resource type="Script" uid="uid://bq73twwihqmx0" path="res://scripts/room/room.gd" id="1_8w0xn"]
+[ext_resource type="TileSet" uid="uid://c0eiitus02sqo" path="res://assets/tilesets/shop_tileset.tres" id="2_a820y"]
+[ext_resource type="Script" uid="uid://c13vxnl3q5a3p" path="res://scripts/room/tile_grid.gd" id="3_ssqhp"]
+[ext_resource type="Script" uid="uid://byvc7dfqefyw0" path="res://scripts/room/debug_hud.gd" id="4_ql374"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_overlay.tscn" id="5_overlay"]
 
 [node name="Room" type="Node2D" unique_id=28050195]
@@ -37,4 +37,4 @@ offset_right = 12.0
 offset_bottom = 8.0
 script = ExtResource("4_ql374")
 
-[node name="RoomOverlay" parent="HUD" instance=ExtResource("5_overlay")]
+[node name="RoomOverlay" parent="HUD" unique_id=1260164095 instance=ExtResource("5_overlay")]
