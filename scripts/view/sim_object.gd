@@ -78,30 +78,11 @@ func _notification(what: int) -> void:
 
 
 func _snap_to_grid() -> void:
-	var layer := _find_layer()
-	if layer == null:
-		return
-	var snapped_pos := layer.to_global(layer.map_to_local(layer.local_to_map(layer.to_local(global_position))))
-	if not global_position.is_equal_approx(snapped_pos):
-		global_position = snapped_pos
-
-
-## The room's first TileMapLayer, used for snapping and the placeholder size.
-func _find_layer() -> TileMapLayer:
-	if not is_inside_tree():
-		return null
-	var root: Node = get_tree().edited_scene_root if Engine.is_editor_hint() else owner
-	if root == null:
-		return null
-	var found := root.find_children("*", "TileMapLayer", true, false)
-	return found[0] if not found.is_empty() else null
+	GridSnap.snap(self)
 
 
 func tile_size() -> Vector2:
-	var layer := _find_layer()
-	if layer and layer.tile_set:
-		return Vector2(layer.tile_set.tile_size)
-	return Vector2(SimWorld.DEFAULT_TILE)
+	return GridSnap.tile_size(self)
 
 
 func _has_sprite() -> bool:

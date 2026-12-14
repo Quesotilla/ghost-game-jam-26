@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/door_view.gd" id="1_lqvav"]
+
+[node name="Door" type="Node2D" unique_id=795000116]
+script = ExtResource("1_lqvav")
+solid = false
+kind = &"exit"
+placeholder_color = Color(0.3, 0.22, 0.16, 1)
+placeholder_letter = "D"

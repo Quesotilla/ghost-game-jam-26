@@ -17,3 +17,8 @@ extends Resource
 @export var investigate_turns := 4
 ## An NPC that walks into the ghost's tile gets scared (the ghost works like a trap).
 @export var scared_walking_into_ghost := true
+
+@export_group("Items")
+## How far (tiles) a scared NPC throws a bag, in the direction she runs. Stops at walls,
+## counters, people and the ghost.
+@export var throw_distance := 4

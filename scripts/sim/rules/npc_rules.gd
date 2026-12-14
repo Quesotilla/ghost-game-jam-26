@@ -9,6 +9,8 @@ extends EntityRules
 ##   timer        turns left fleeing / investigating
 ##   threat       the cell it's fleeing from or walking toward
 ##   facing       Vector2i
+##   carrying     item id it holds (filled in by the Sim from the item), carrying_bagged
+## Scripted NPCs (a `steps` list, see NpcScript) follow their script instead of a route.
 
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
@@ -16,19 +18,23 @@ const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vecto
 func setup(_sim: SimWorld, e: Dictionary) -> void:
 	e.merge({
 		"mood": &"calm", "route": [], "route_index": 0, "timer": 0,
-		"threat": e.cell, "facing": Vector2i.DOWN,
+		"threat": e.cell, "facing": Vector2i.DOWN, "carrying": &"", "carrying_bagged": false,
 	}, false)
+	NpcScript.setup(e)
 
 
-func blocks(_e: Dictionary) -> bool:
-	return true
+func blocks(e: Dictionary) -> bool:
+	return not e.get("exited", false)
 
 
-func can_be_scared(_e: Dictionary) -> bool:
-	return true
+func can_be_scared(e: Dictionary) -> bool:
+	return not e.get("exited", false)
 
 
-func on_scared(sim: SimWorld, _id: StringName, e: Dictionary, from_cell: Vector2i) -> void:
+func on_scared(sim: SimWorld, id: StringName, e: Dictionary, from_cell: Vector2i) -> void:
+	if e.get("exited", false):
+		return
+	var was_calm: bool = e.mood == &"calm"
 	if e.kind == &"guard":
 		e.mood = &"investigate"
 		e.timer = sim.balance.investigate_turns
@@ -36,9 +42,13 @@ func on_scared(sim: SimWorld, _id: StringName, e: Dictionary, from_cell: Vector2
 		e.mood = &"flee"
 		e.timer = sim.balance.flee_turns
 	e.threat = from_cell
+	if was_calm and e.kind != &"guard" and e.has("steps"):
+		NpcScript.on_scared(sim, id, e)
 
 
 func take_turn(sim: SimWorld, id: StringName, e: Dictionary) -> void:
+	if e.get("exited", false):
+		return
 	match e.mood:
 		&"flee":
 			_flee_step(sim, id, e)
@@ -50,7 +60,10 @@ func take_turn(sim: SimWorld, id: StringName, e: Dictionary) -> void:
 				_step(sim, id, e, sim.step_toward(e.cell, e.threat))
 			_count_down(e)
 		_:
-			_route_step(sim, id, e)
+			if e.has("steps"):
+				NpcScript.run_turn(sim, id, e, self)
+			else:
+				_route_step(sim, id, e)
 
 
 ## Panic spreads by sight: repeat until nothing changes. A calm NPC that sees a fleeing NPC
@@ -61,7 +74,7 @@ func spread_panic(sim: SimWorld) -> void:
 		changed = false
 		for id in sim.order:
 			var e: Dictionary = sim.entities[id]
-			if not e.has("mood") or e.mood != &"calm":
+			if not e.has("mood") or e.mood != &"calm" or e.get("exited", false):
 				continue
 			for other_id in sim.order:
 				var o: Dictionary = sim.entities[other_id]
@@ -99,6 +112,8 @@ func _flee_step(sim: SimWorld, id: StringName, e: Dictionary) -> void:
 		if score > best_score:
 			best_score = score
 			best_dir = dir
+	if e.get("throw_item", &"") != &"":
+		NpcScript.throw_now(sim, e, best_dir)
 	if best_dir == Vector2i.ZERO:
 		return
 	e.facing = best_dir

@@ -23,6 +23,10 @@ func _initialize() -> void:
 		"test_backfire_resets_room", "test_reset_key", "test_recharge", "test_determinism",
 		"test_scare_and_flee", "test_panic_spreads_and_guard_investigates",
 		"test_walking_into_ghost_scares", "test_fragile_prop", "test_route_loops",
+		"test_item_pickup_and_rewind", "test_interact_takes_from_counter", "test_buyer_timeline",
+		"test_scare_unpaid_breaks_and_leaves", "test_scare_bagged_throws_and_she_goes_back",
+		"test_ghost_wins_the_bag_race", "test_script_file_loads",
+		"test_door_needs_the_record", "test_lost_blocks_turns_until_rewind", "test_sealed_item",
 	]:
 		current = t
 		call(t)
@@ -200,6 +204,219 @@ func test_route_loops() -> void:
 	sim.free()
 
 
+const SHOP_ROW := [
+	"############",
+	"#..........#",
+	"#..........#",
+	"#..........#",
+	"############",
+]
+const CORRIDOR := [
+	"################",
+	"#..............#",
+	"#..............#",
+	"################",
+]
+const BUYER_STEPS := [
+	{"do": "walk", "to": "AtDisplay"},
+	{"do": "take", "item": "rec"},
+	{"do": "walk", "to": "CounterFront"},
+	{"do": "put", "item": "rec", "on": "Counter"},
+	{"do": "wait", "turns": 3},
+	{"do": "bag", "item": "rec"},
+	{"do": "take", "item": "rec"},
+	{"do": "walk", "to": "FrontDoor"},
+	{"do": "exit"},
+]
+const BUYER_SCARED := [
+	{"if": "carrying_unbagged", "then": "break_item_and_leave"},
+	{"if": "carrying_bagged", "then": "throw_item"},
+	{"else": "resume"},
+]
+
+
+func make_sim_in(lines: Array, data: Dictionary, wps := {}) -> SimWorld:
+	var sim := SimWorld.new()
+	sim.balance = Balance.new()
+	sim.start_from_data(PackedStringArray(lines), data, wps)
+	return sim
+
+
+func buyer(cell: Vector2i, steps: Array) -> Dictionary:
+	return {"kind": &"npc", "cell": cell, "steps": steps.duplicate(true),
+		"when_scared": BUYER_SCARED.duplicate(true), "exit_waypoint": &"FrontDoor"}
+
+
+func item(cell: Vector2i, extra := {}) -> Dictionary:
+	var d := {"kind": &"item", "cell": cell}
+	d.merge(extra, true)
+	return d
+
+
+func waits(sim: SimWorld, n: int) -> void:
+	for i in n:
+		sim.do_turn(&"wait")
+
+
+func test_item_pickup_and_rewind() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 1)), "rec": item(Vector2i(2, 1))})
+	sim.do_turn(&"move_right")
+	check(sim.ghost.carrying == &"rec" and sim.entities.rec.holder == &"ghost", "walking onto it picks it up")
+	sim.do_turn(&"move_right")
+	check(sim.entities.rec.cell == Vector2i(3, 1), "carried item moves with the ghost")
+	sim.rewind()
+	check(sim.ghost.carrying == &"rec" and sim.entities.rec.cell == sim.ghost.cell, "still held one turn back")
+	sim.rewind()
+	check(sim.ghost.carrying == &"" and sim.entities.rec.cell == Vector2i(2, 1), "rewound past the pickup: back on the floor")
+	sim.free()
+
+
+func test_interact_takes_from_counter() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(2, 1)),
+		"counter": {"kind": &"prop", "cell": Vector2i(3, 1)}, "rec": item(Vector2i(3, 1))})
+	check(not sim.do_turn(&"interact"), "nothing in front (facing down): no turn")
+	check(not sim.do_turn(&"move_right"), "counter blocks; he turns to face it")
+	check(sim.do_turn(&"interact"), "interact is a turn")
+	check(sim.ghost.carrying == &"rec", "took it off the counter")
+	sim.free()
+
+
+func test_buyer_timeline() -> void:
+	var sim := make_sim_in(SHOP_ROW, {"ghost": ghost_at(Vector2i(1, 3)),
+		"display": {"kind": &"prop", "cell": Vector2i(1, 1)}, "rec": item(Vector2i(1, 1)),
+		"counter": {"kind": &"prop", "cell": Vector2i(10, 1)},
+		"buyer": buyer(Vector2i(5, 2), BUYER_STEPS)},
+		{"AtDisplay": Vector2i(2, 1), "CounterFront": Vector2i(9, 1), "Counter": Vector2i(10, 1),
+		"FrontDoor": Vector2i(5, 3)})
+	waits(sim, 4)
+	check(sim.entities.buyer.cell == Vector2i(2, 1) and sim.entities.buyer.carrying == &"", "reached the display on turn 4")
+	waits(sim, 1)
+	check(sim.entities.buyer.carrying == &"rec", "took the record on turn 5")
+	waits(sim, 8)
+	check(sim.entities.rec.holder == &"" and sim.entities.rec.cell == Vector2i(10, 1), "put it on the counter on turn 13")
+	waits(sim, 4)
+	check(sim.entities.rec.bagged, "bagged on turn 17")
+	waits(sim, 1)
+	check(sim.entities.buyer.carrying == &"rec" and sim.entities.buyer.carrying_bagged, "picked the bag up on turn 18")
+	waits(sim, 6)
+	check(not sim.entities.buyer.get("exited") and sim.lost_item() == &"", "at the door on turn 24, not gone yet")
+	waits(sim, 1)
+	check(sim.entities.buyer.exited and sim.lost_item() == &"rec", "left with the record on turn 25: room lost")
+	sim.rewind()
+	check(sim.lost_item() == &"" and sim.entities.buyer.cell == Vector2i(5, 3), "rewind brings her back")
+	sim.free()
+
+
+func test_scare_unpaid_breaks_and_leaves() -> void:
+	var sim := make_sim_in(SHOP_ROW, {"ghost": ghost_at(Vector2i(3, 2)),
+		"rec": item(Vector2i(4, 2), {"holder": &"buyer"}),
+		"buyer": buyer(Vector2i(4, 2), [{"do": "walk", "to": "CounterFront"}])},
+		{"CounterFront": Vector2i(9, 1), "FrontDoor": Vector2i(10, 3)})
+	sim.do_turn(&"move_right")
+	check(sim.entities.rec.broken and sim.entities.rec.cell == Vector2i(4, 2), "record shattered where she stood")
+	check(sim.entities.buyer.mood == &"flee" and sim.entities.buyer.carrying == &"", "she flees empty-handed")
+	check(sim.lost_item() == &"", "not lost until she's out the door")
+	for i in 20:
+		if sim.entities.buyer.exited:
+			break
+		sim.do_turn(&"wait")
+	check(sim.entities.buyer.exited and sim.lost_item() == &"rec", "she walked out: room lost")
+	sim.free()
+
+
+func test_scare_bagged_throws_and_she_goes_back() -> void:
+	var sim := make_sim_in(CORRIDOR, {"ghost": ghost_at(Vector2i(4, 1)),
+		"rec": item(Vector2i(5, 1), {"holder": &"buyer", "bagged": true}),
+		"buyer": buyer(Vector2i(5, 1), [{"do": "walk", "to": "FrontDoor"}, {"do": "exit"}])},
+		{"FrontDoor": Vector2i(14, 1)})
+	sim.do_turn(&"move_right")
+	check(sim.entities.rec.holder == &"" and sim.entities.rec.cell == Vector2i(9, 1), "bag thrown 4 tiles the way she ran")
+	check(sim.entities.rec.thrown_from == Vector2i(5, 1) and sim.entities.rec.thrown_turn == 1, "throw recorded for the view")
+	waits(sim, 2)
+	check(sim.entities.buyer.mood == &"calm" and sim.entities.buyer.cell == Vector2i(8, 1), "3 flee turns, then calm")
+	waits(sim, 1)
+	check(sim.entities.buyer.cell == Vector2i(9, 1) and sim.entities.buyer.carrying == &"", "turn 4: walked onto the bag")
+	waits(sim, 1)
+	check(sim.entities.buyer.carrying == &"rec", "turn 5: picking it up cost a turn (L + 1)")
+	for i in 10:
+		sim.do_turn(&"wait")
+	check(sim.lost_item() == &"rec", "then she left with it")
+	sim.free()
+
+
+func test_ghost_wins_the_bag_race() -> void:
+	var sim := make_sim_in(CORRIDOR, {"ghost": ghost_at(Vector2i(4, 1)),
+		"rec": item(Vector2i(5, 1), {"holder": &"buyer", "bagged": true}),
+		"buyer": buyer(Vector2i(5, 1), [{"do": "walk", "to": "FrontDoor"}, {"do": "exit"}])},
+		{"FrontDoor": Vector2i(14, 1)})
+	sim.balance.throw_distance = 1
+	sim.do_turn(&"move_right")
+	check(sim.entities.rec.cell == Vector2i(6, 1), "short throw")
+	sim.do_turn(&"move_right")
+	sim.do_turn(&"move_right")
+	check(sim.ghost.carrying == &"rec", "ghost got there first")
+	for i in 20:
+		sim.do_turn(&"wait")
+	check(sim.entities.buyer.exited and sim.lost_item() == &"", "she gave up and left without it")
+	sim.free()
+
+
+func test_script_file_loads() -> void:
+	var d := NpcScript.load_file("res://data/npc_scripts/shop_buyer.json")
+	check(d.get("steps", []).size() == 9 and d.get("when_scared", []).size() == 3, "shop_buyer.json loads")
+	check(d.get("exit_waypoint") == &"FrontDoor", "exit waypoint read")
+
+
+func test_door_needs_the_record() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 1)), "rec": item(Vector2i(1, 3)),
+		"door": {"kind": &"exit", "cell": Vector2i(2, 1), "solid": false, "needs_item": &"rec"}})
+	var locked := []
+	sim.door_locked.connect(func(d: StringName, n: StringName) -> void: locked.append(n))
+	sim.do_turn(&"move_right")
+	check(sim.result == &"" and locked == [&"rec"], "door won't let him out empty-handed")
+	sim.do_turn(&"move_left")
+	sim.do_turn(&"move_down")
+	sim.do_turn(&"move_down")
+	check(sim.ghost.carrying == &"rec", "got the record")
+	sim.do_turn(&"move_up")
+	sim.do_turn(&"move_up")
+	sim.do_turn(&"move_right")
+	check(sim.result == &"won", "out the door with it: room won")
+	check(not sim.do_turn(&"wait"), "no turns after winning")
+	sim.rewind()
+	check(sim.result == &"won", "can't rewind a win")
+	sim.reset_room()
+	check(sim.result == &"" and sim.ghost.carrying == &"", "play again")
+	sim.free()
+
+
+func test_lost_blocks_turns_until_rewind() -> void:
+	var sim := make_sim_in(SHOP_ROW, {"ghost": ghost_at(Vector2i(1, 3)),
+		"rec": item(Vector2i(6, 2), {"holder": &"buyer", "bagged": true}),
+		"buyer": buyer(Vector2i(6, 2), [{"do": "walk", "to": "FrontDoor"}, {"do": "exit"}])},
+		{"FrontDoor": Vector2i(8, 2)})
+	var lost := []
+	sim.room_lost.connect(func(i: StringName) -> void: lost.append(i))
+	waits(sim, 3)
+	check(sim.result == &"lost" and lost == [&"rec"], "she left with it: lost on turn 3")
+	check(not sim.do_turn(&"wait"), "no turns while lost")
+	sim.rewind()
+	check(sim.result == &"" and sim.entities.buyer.cell == Vector2i(8, 2), "one rewind: she's back on the door tile")
+	check(sim.do_turn(&"move_right"), "playing again")
+	sim.free()
+
+
+func test_sealed_item() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(2, 1)),
+		"case": {"kind": &"prop", "cell": Vector2i(3, 1)}, "recb": item(Vector2i(3, 1), {"sealed": true}),
+		"loose": item(Vector2i(1, 1), {"sealed": true})})
+	sim.do_turn(&"move_right")
+	check(not sim.do_turn(&"interact") and sim.ghost.carrying == &"", "can't take a record out of the case")
+	sim.do_turn(&"move_left")
+	check(sim.ghost.carrying == &"", "walking onto a sealed item doesn't pick it up")
+	sim.free()
+
+
 func test_room_scene_registers() -> void:
 	var sim: SimWorld = root.get_node_or_null("Sim")
 	check(sim != null, "Sim autoload exists")
@@ -229,7 +446,12 @@ func test_shop_scene() -> void:
 	check(sim.grid.is_solid(Vector2i(14, 3)) and sim.grid.is_solid(Vector2i(5, 4)), "counters are solid")
 	check(sim.grid.is_solid(Vector2i(5, 1)) and not sim.grid.is_solid(Vector2i(5, 2)), "wall rows are solid")
 	check(sim.entities.Shopkeeper.kind == &"guard", "shopkeeper is a guard")
-	check(not sim.entities.Door.solid, "door can be walked onto")
+	check(not sim.entities.Door.solid and sim.entities.Door.kind == &"exit", "door is an exit you can walk onto")
+	check(sim.waypoints.get(&"FrontDoor") == Vector2i(9, 11), "waypoint registered by name")
+	check(room.scene_file_path.ends_with("shop.tscn"), "shop scene loaded")
+	var ghost_sprite := room.get_node("Entities/Ghost/Sprite") as Sprite2D
+	check(ghost_sprite != null and ghost_sprite.hframes == 4, "ghost element has its sprite sheet")
+	check(room.get_node("Camera2D").zoom.x >= 1.0, "camera framed")
 	for i in 20:
 		sim.do_turn(&"wait")
 	check(sim.turn == 20, "20 turns ran")
@@ -237,5 +459,26 @@ func test_shop_scene() -> void:
 	check(keeper.x >= 15 and keeper.y <= 5, "shopkeeper stayed behind the counter")
 	sim.rewind()
 	check(sim.turn == 19, "rewind in the real room")
+	check(sim.entities.Buyer.has("steps") and sim.entities.RecordA.kind == &"item", "Buyer and record registered")
+	check(room.get_node("Entities/Ghost/Carry") != null, "ghost has the carry overlay")
+	check(room.get_node_or_null("HUD/RoomOverlay") != null, "room has the end screens")
+	check(sim.entities.Door.needs_item == &"RecordA", "shop door needs the record")
+	check(sim.entities.RecordB.sealed and sim.entities.DisplayCase.solid, "B-side sealed in the case behind the counter")
+	sim.reset_room()
+	var buyer_took := -1
+	for i in 120:
+		sim.do_turn(&"wait")
+		if buyer_took < 0 and sim.entities.Buyer.carrying == &"RecordA":
+			buyer_took = sim.turn
+		if sim.lost_item() != &"":
+			break
+	print("  shop: Buyer took the record on turn %d, left on turn %d" % [buyer_took, sim.turn])
+	check(buyer_took > 0, "Buyer picked up the record in the shop")
+	check(sim.lost_item() == &"RecordA", "Buyer walked out with it if the ghost does nothing")
+	await process_frame
+	check(room.get_node("HUD/RoomOverlay/Panel").visible, "game-over screen is up")
+	sim.rewind()
+	await process_frame
+	check(not room.get_node("HUD/RoomOverlay/Panel").visible, "rewind hides it")
 	room.queue_free()
 	await process_frame

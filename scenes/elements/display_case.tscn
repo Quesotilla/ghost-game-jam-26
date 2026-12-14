@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/display_case_view.gd" id="1_case"]
+
+[node name="DisplayCase" type="Node2D"]
+script = ExtResource("1_case")
+blocks_sight = false
+placeholder_color = Color(0.3, 0.2, 0.35, 1)
+placeholder_letter = "C"

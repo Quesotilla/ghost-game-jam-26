@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/npc_view.gd" id="1_afu25"]
+
+[node name="Npc" type="Node2D" unique_id=1779629310]
+script = ExtResource("1_afu25")
+kind = &"npc"
+placeholder_color = Color(0.75, 0.45, 0.35, 1)
+placeholder_letter = ""
+placeholder_round = true
