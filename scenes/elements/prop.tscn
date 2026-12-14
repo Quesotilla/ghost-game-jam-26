@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/prop_view.gd" id="1_76lry"]
+
+[node name="Prop" type="Node2D" unique_id=1288691630]
+script = ExtResource("1_76lry")
+placeholder_color = Color(0.48, 0.32, 0.22, 1)
+placeholder_letter = "P"

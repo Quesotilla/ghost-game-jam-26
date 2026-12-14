@@ -1,0 +1,88 @@
+extends Control
+## The end-of-room screens, over the room (lives in room_base's HUD):
+##   lost: "The record is gone" with Rewind (if charges are left) and Reset
+##   won:  "Record recovered" with Play again and Main menu
+## plus a short note when the ghost tries a door without the item it needs.
+## Placeholder look: restyle the nodes in scenes/ui/room_overlay.tscn freely; only the node
+## names below are used by code. The keys still work while it's up (Z rewind, R reset).
+
+const MAIN_MENU := "res://menus/Main_Menu.tscn"
+
+@onready var _panel: Control = $Panel
+@onready var _title: Label = %Title
+@onready var _body: Label = %Body
+@onready var _rewind: Button = %RewindButton
+@onready var _reset: Button = %ResetButton
+@onready var _menu: Button = %MenuButton
+@onready var _note: Label = $Note
+
+var _note_tween: Tween
+
+
+func _ready() -> void:
+	add_to_group(&"room_overlay")
+	_panel.visible = false
+	_note.modulate.a = 0.0
+	_rewind.pressed.connect(func() -> void: Sim.rewind())
+	_reset.pressed.connect(func() -> void: Sim.reset_room())
+	_menu.pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_MENU))
+	Sim.room_lost.connect(_on_lost)
+	Sim.room_won.connect(_on_won)
+	Sim.door_locked.connect(_on_door_locked)
+	Sim.rewound.connect(_refresh.unbind(1))
+	Sim.room_reset.connect(_refresh)
+	Sim.room_started.connect(_refresh)
+
+
+func _refresh() -> void:
+	if Sim.result == &"lost":
+		_on_lost(Sim.lost_item())
+	else:
+		_panel.visible = Sim.result == &"won"
+
+
+func _on_lost(item: StringName) -> void:
+	var who := ""
+	for id in Sim.order:
+		var e: Dictionary = Sim.entities[id]
+		if e.get("exited", false) and (e.get("carrying", &"") == item or Sim.entities[item].broken_by == id):
+			who = String(id)
+	_title.text = "The record is gone"
+	if Sim.entities[item].broken:
+		_body.text = "%s broke %s and walked out." % [who, item]
+	else:
+		_body.text = "%s walked out with %s." % [who, item]
+	var charges: int = Sim.ghost.charges
+	_rewind.visible = true
+	_rewind.disabled = charges <= 0
+	_rewind.text = "Rewind (Z)  %d left" % charges if charges > 0 else "No rewinds left"
+	_reset.visible = true
+	_reset.text = "Reset room (R)"
+	_menu.visible = false
+	_panel.visible = true
+
+
+func _on_won(_door: StringName) -> void:
+	_title.text = "Record recovered!"
+	_body.text = "%s is back where it belongs. Turns: %d" % [Sim.ghost.get("carrying", ""), Sim.turn]
+	_rewind.visible = false
+	_reset.visible = true
+	_reset.text = "Play again (R)"
+	_menu.visible = true
+	_panel.visible = true
+
+
+func _on_door_locked(_door: StringName, needs: StringName) -> void:
+	show_note("Not without %s." % needs)
+
+
+## A short line at the bottom of the screen that fades out. Anything in the room can call it:
+## get_tree().call_group(&"room_overlay", &"show_note", "text")
+func show_note(text: String, hold := 1.2) -> void:
+	_note.text = text
+	if _note_tween:
+		_note_tween.kill()
+	_note.modulate.a = 1.0
+	_note_tween = create_tween()
+	_note_tween.tween_interval(hold)
+	_note_tween.tween_property(_note, "modulate:a", 0.0, 0.5)

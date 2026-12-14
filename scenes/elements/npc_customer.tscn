@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/elements/npc.tscn" id="1_base"]
+
+[node name="Customer" instance=ExtResource("1_base")]
+placeholder_color = Color(0.78, 0.33, 0.27, 1)
