@@ -12,6 +12,10 @@ extends Node
 ##
 ## State is plain Dictionaries, so a snapshot is a deep copy. Tests can skip scenes entirely with
 ## start_from_data().
+##
+## Items (kind "item", e.g. the record) are entities too, so they rewind with the world. Who holds
+## an item is stored on the item (`holder`); `carrying` on the ghost and on NPCs is filled in from
+## that by _sync_held() after every change, for the views.
 
 signal state_changed(id: StringName, state: Dictionary, duration: float)
 ## The ghost tried to move into a wall (no turn passed). Good for a bump animation.
@@ -26,7 +30,9 @@ const STEP_TIME := 0.12
 const REWIND_TIME := 0.08
 const BALANCE_PATH := "res://data/balance.tres"
 ## Fallback cell size when no TileMapLayer is given (tests).
-const DEFAULT_TILE := Vector2i(24, 24)
+const DEFAULT_TILE := Vector2i(16, 16)
+## Where an NPC goes when it walks out of the room.
+const OFF_MAP := Vector2i(-99999, -99999)
 
 var balance: Balance
 var grid := SimGrid.new()
@@ -42,7 +48,13 @@ var order: Array[StringName] = []
 var world_stack: Array[Dictionary] = []
 var room_start: Dictionary = {}
 var started := false
+## Waypoint name -> cell. Static for the room (not rewound).
+var waypoints: Dictionary = {}
+## What caused the last batch of state_changed signals: &"start", &"turn", &"rewind" or &"reset".
+## Views use it to play an animation only when time moves forward (a thrown bag, wrapping).
+var last_change: StringName = &""
 
+var _pending_waypoints: Array[Node] = []
 var _pending: Array[Node] = []   # SimObjects (untyped here so this script compiles on its own)
 var _layer: TileMapLayer
 var _default_rules := EntityRules.new()
@@ -51,6 +63,7 @@ var _rules: Dictionary = {
 	&"npc": _npc_rules,
 	&"guard": _npc_rules,
 	&"prop": PropRules.new(),
+	&"item": ItemRules.new(),
 }
 
 
@@ -72,10 +85,23 @@ func register(obj: Node) -> void:
 	_pending.append(obj)
 
 
+## Called by each Waypoint in its _ready(). Read in start_room().
+func register_waypoint(wp: Node) -> void:
+	for p in _pending_waypoints:
+		if p.name == wp.name:
+			push_error("Sim: duplicate waypoint '%s'" % wp.name)
+			return
+	_pending_waypoints.append(wp)
+
+
 ## Called by the room root once all its objects have registered.
 func start_room(layers: Array[TileMapLayer]) -> void:
 	grid.build(layers)
 	_layer = layers[0] if not layers.is_empty() else null
+	waypoints.clear()
+	for wp in _pending_waypoints:
+		waypoints[StringName(wp.name)] = pos_to_cell(wp.global_position)
+	_pending_waypoints.clear()
 	var data := {}
 	for obj in _pending:
 		var d: Dictionary = obj.to_sim()
@@ -87,16 +113,21 @@ func start_room(layers: Array[TileMapLayer]) -> void:
 
 ## For tests: build a room from text (see SimGrid.build_from_strings) and plain data:
 ## {"ghost": {"kind": &"ghost", "cell": Vector2i(1, 1)}, "npc_a": {"kind": &"npc", "cell": ...}}
-func start_from_data(lines: PackedStringArray, data: Dictionary) -> void:
+func start_from_data(lines: PackedStringArray, data: Dictionary, waypoint_cells := {}) -> void:
 	grid.build_from_strings(lines)
 	_layer = null
 	_pending.clear()
+	waypoints.clear()
+	for k in waypoint_cells:
+		waypoints[StringName(k)] = waypoint_cells[k]
 	_begin(data)
 
 
 ## Called when leaving a room (room.gd does it in _exit_tree).
 func clear() -> void:
 	_pending.clear()
+	_pending_waypoints.clear()
+	waypoints.clear()
 	entities.clear()
 	ghost.clear()
 	order.clear()
@@ -130,10 +161,16 @@ func _begin(data: Dictionary) -> void:
 		var ta: int = entities[a].turn_order
 		var tb: int = entities[b].turn_order
 		return ta < tb if ta != tb else String(a) < String(b))
+	for id in order:
+		if entities[id].has("steps"):
+			for problem in NpcScript.validate(self, entities[id]):
+				push_error("Sim: %s's script: %s" % [id, problem])
+	_sync_held()
 	turn = 0
 	world_stack = [_snapshot_world()]
 	room_start = {"ghost": ghost.duplicate(true), "world": _snapshot_world()}
 	started = true
+	last_change = &"start"
 	_emit_all(0.0)
 	room_started.emit()
 
@@ -152,13 +189,18 @@ func do_turn(action: StringName) -> bool:
 			pass
 		&"move_up", &"move_down", &"move_left", &"move_right":
 			if not _ghost_move(_action_dir(action)):
+				last_change = &"turn"
 				_emit_changes(before, ghost_before, STEP_TIME)
 				return false
+		&"interact":
+			if not _ghost_interact():
+				return false
 		_:
-			return false   # interact: not built yet
+			return false
 	for id in order:
 		var e: Dictionary = entities[id]
 		rules_for(e).take_turn(self, id, e)
+		_sync_held()   # anything carried moves with its holder before the next one acts
 	_npc_rules.spread_panic(self)
 	turn += 1
 	if not ghost.is_empty():
@@ -169,7 +211,9 @@ func do_turn(action: StringName) -> bool:
 				ghost.charges += 1
 		else:
 			ghost.recharge = 0
+	_sync_held()
 	world_stack.append(_snapshot_world())
+	last_change = &"turn"
 	_emit_changes(before, ghost_before, STEP_TIME)
 	turn_finished.emit(turn)
 	return true
@@ -192,8 +236,10 @@ func rewind() -> void:
 	_apply_world(world_stack.back())
 	# Nobody gets rewound onto the ghost's tile: they keep their current cell instead.
 	for id in order:
-		if entities[id].cell == ghost.cell and before.entities.has(id):
+		if entities[id].cell == ghost.cell and blocks(id) and before.entities.has(id):
 			entities[id].cell = before.entities[id].cell
+	_sync_held()
+	last_change = &"rewind"
 	_emit_changes(before, ghost_before, REWIND_TIME)
 	rewound.emit(ghost.charges)
 
@@ -206,7 +252,9 @@ func reset_room() -> void:
 	var ghost_before := ghost.duplicate(true)
 	ghost = room_start.ghost.duplicate(true)
 	_apply_world(room_start.world)
+	_sync_held()
 	world_stack = [_snapshot_world()]
+	last_change = &"reset"
 	_emit_changes(before, ghost_before, REWIND_TIME)
 	room_reset.emit()
 
@@ -224,6 +272,21 @@ func _ghost_move(dir: Vector2i) -> bool:
 		bumped.emit(GHOST_ID, dir)
 		return false
 	ghost.cell = target
+	# Walking onto a loose item picks it up (one at a time).
+	var item := item_at(target)
+	if item != &"" and carried_by(GHOST_ID) == &"":
+		give_item(item, GHOST_ID)
+	return true
+
+
+## Take a free item from the tile the ghost is facing (off a counter or a display). Costs a turn.
+func _ghost_interact() -> bool:
+	if ghost.is_empty() or carried_by(GHOST_ID) != &"":
+		return false
+	var item := item_at(ghost.cell + ghost.facing)
+	if item == &"":
+		return false
+	give_item(item, GHOST_ID)
 	return true
 
 
@@ -241,12 +304,87 @@ func rules_for(e: Dictionary) -> EntityRules:
 	return _rules.get(e.kind, _default_rules)
 
 
-## First entity on that cell, in turn order, or &"".
+## First entity on that cell, in turn order, or &"". Items are left out: see item_at().
 func entity_at(cell: Vector2i) -> StringName:
 	for id in order:
-		if entities[id].cell == cell:
+		if entities[id].cell == cell and entities[id].kind != &"item":
 			return id
 	return &""
+
+
+# ---------------------------------------------------------------- items
+
+## A free item on that cell (nobody holds it, not broken), or &"".
+func item_at(cell: Vector2i) -> StringName:
+	for id in order:
+		if item_free(id) and entities[id].cell == cell:
+			return id
+	return &""
+
+
+func item_free(id: StringName) -> bool:
+	var e: Dictionary = entities.get(id, {})
+	return e.get("kind") == &"item" and e.holder == &"" and not e.broken
+
+
+## The item `holder_id` (an NPC id or GHOST_ID) is carrying, or &"".
+func carried_by(holder_id: StringName) -> StringName:
+	for id in order:
+		if entities[id].kind == &"item" and entities[id].holder == holder_id:
+			return id
+	return &""
+
+
+func give_item(item: StringName, holder_id: StringName) -> void:
+	entities[item].holder = holder_id
+	_sync_held()
+
+
+## Put an item down on a cell (a floor tile, or a counter: items may sit on solid tiles).
+func release_item(item: StringName, cell: Vector2i) -> void:
+	entities[item].holder = &""
+	entities[item].cell = cell
+	_sync_held()
+
+
+## The item that has been lost for good, or &"": an NPC walked out holding it, or broke it and
+## then walked out. This is the room's fail state (the game-over screen reads it).
+func lost_item() -> StringName:
+	for id in order:
+		var e: Dictionary = entities[id]
+		if e.kind != &"item":
+			continue
+		if e.holder != &"" and e.holder != GHOST_ID and _has_left(e.holder):
+			return id
+		if e.broken and _has_left(e.broken_by):
+			return id
+	return &""
+
+
+func _has_left(npc_id: StringName) -> bool:
+	return entities.has(npc_id) and entities[npc_id].get("exited", false)
+
+
+## Carried items follow their holder; `carrying` on the ghost and NPCs mirrors the items.
+func _sync_held() -> void:
+	if not ghost.is_empty():
+		ghost.carrying = &""
+	for id in order:
+		if entities[id].has("mood"):
+			entities[id].carrying = &""
+			entities[id].carrying_bagged = false
+	for id in order:
+		var it: Dictionary = entities[id]
+		if it.kind != &"item" or it.holder == &"":
+			continue
+		if it.holder == GHOST_ID and not ghost.is_empty():
+			it.cell = ghost.cell
+			ghost.carrying = id
+		elif entities.has(it.holder):
+			var h: Dictionary = entities[it.holder]
+			it.cell = h.cell
+			h.carrying = id
+			h.carrying_bagged = it.bagged
 
 
 func blocks(id: StringName) -> bool:
@@ -259,7 +397,7 @@ func is_fragile(id: StringName) -> bool:
 
 
 func ghost_cell() -> Vector2i:
-	return ghost.cell if not ghost.is_empty() else Vector2i(-99999, -99999)
+	return ghost.cell if not ghost.is_empty() else OFF_MAP
 
 
 ## Wall, outside the room, or a blocking entity. The ghost's cell is NOT counted here:

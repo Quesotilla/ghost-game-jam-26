@@ -1,149 +1,116 @@
-[gd_scene format=4 uid="uid://bdn0hrrp0qua4"]
+[gd_scene format=4]
 
-[ext_resource type="Script" uid="uid://bq73twwihqmx0" path="res://scripts/room/room.gd" id="1_bvmpq"]
-[ext_resource type="TileSet" uid="uid://c0eiitus02sqo" path="res://assets/tilesets/shop_tileset.tres" id="2_xfkwr"]
-[ext_resource type="Script" uid="uid://cfaf5ragqeq3r" path="res://scripts/view/ghost_view.gd" id="3_254w6"]
-[ext_resource type="Texture2D" uid="uid://4hargaqmahgt" path="res://icon.svg" id="4_piody"]
-[ext_resource type="Script" uid="uid://gjb5fln712c2" path="res://scripts/view/npc_view.gd" id="5_qrn0j"]
-[ext_resource type="Script" uid="uid://ca16voviqpyv5" path="res://scripts/view/prop_view.gd" id="6_iokot"]
-[ext_resource type="Script" uid="uid://byvc7dfqefyw0" path="res://scripts/room/debug_hud.gd" id="7_tigkl"]
-[ext_resource type="Script" uid="uid://c13vxnl3q5a3p" path="res://scripts/room/tile_grid.gd" id="8_tgrid"]
+[ext_resource type="PackedScene" path="res://scenes/rooms/room_base.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_customer.tscn" id="cust"]
+[ext_resource type="PackedScene" path="res://scenes/elements/door_exit.tscn" id="door"]
+[ext_resource type="PackedScene" path="res://scenes/elements/ghost.tscn" id="ghost"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_shopkeeper.tscn" id="keeper"]
+[ext_resource type="PackedScene" path="res://scenes/elements/prop.tscn" id="prop"]
+[ext_resource type="PackedScene" path="res://scenes/elements/record_stack.tscn" id="stack"]
+[ext_resource type="PackedScene" path="res://scenes/elements/waypoint.tscn" id="wp"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_buyer.tscn" id="buyer"]
+[ext_resource type="PackedScene" path="res://scenes/elements/item_record.tscn" id="record"]
 
-[node name="Shop" type="Node2D" unique_id=42523424]
-script = ExtResource("1_bvmpq")
+[node name="Shop" instance=ExtResource("base")]
 
-[node name="Floor" type="TileMapLayer" parent="." unique_id=1983753696]
+[node name="Floor" parent="." unique_id=744476170]
 tile_map_data = PackedByteArray("AAAAAAIAAAABAAIAAAABAAIAAAABAAIAAAACAAIAAAACAAAAAAADAAIAAAAAAAIAAAAEAAIAAAAAAAEAAAAFAAIAAAACAAAAAAAGAAIAAAABAAEAAAAHAAIAAAAAAAAAAAAIAAIAAAAAAAAAAAAJAAIAAAAAAAEAAAAKAAIAAAABAAEAAAALAAIAAAACAAEAAAAMAAIAAAABAAIAAAANAAIAAAABAAEAAAAOAAIAAAACAAIAAAAPAAIAAAABAAIAAAAQAAIAAAABAAEAAAARAAIAAAAAAAIAAAASAAIAAAABAAAAAAATAAIAAAABAAIAAAAAAAMAAAAAAAEAAAABAAMAAAAAAAIAAAACAAMAAAAAAAAAAAADAAMAAAAAAAIAAAAEAAMAAAACAAIAAAAFAAMAAAAAAAEAAAAGAAMAAAABAAEAAAAHAAMAAAACAAIAAAAIAAMAAAAAAAAAAAAJAAMAAAACAAAAAAAKAAMAAAACAAEAAAALAAMAAAABAAIAAAAMAAMAAAAAAAIAAAANAAMAAAAAAAEAAAAOAAMAAAAAAAIAAAAPAAMAAAABAAIAAAAQAAMAAAABAAIAAAARAAMAAAACAAEAAAASAAMAAAACAAIAAAATAAMAAAACAAAAAAAAAAQAAAABAAAAAAABAAQAAAABAAIAAAACAAQAAAABAAIAAAADAAQAAAACAAAAAAAEAAQAAAAAAAEAAAAFAAQAAAABAAAAAAAGAAQAAAABAAEAAAAHAAQAAAABAAEAAAAIAAQAAAABAAEAAAAJAAQAAAABAAAAAAAKAAQAAAACAAAAAAALAAQAAAAAAAAAAAAMAAQAAAABAAIAAAANAAQAAAAAAAAAAAAOAAQAAAACAAIAAAAPAAQAAAAAAAAAAAAQAAQAAAACAAIAAAARAAQAAAACAAAAAAASAAQAAAAAAAEAAAATAAQAAAAAAAEAAAAAAAUAAAACAAIAAAABAAUAAAAAAAIAAAACAAUAAAACAAAAAAADAAUAAAACAAEAAAAEAAUAAAAAAAAAAAAFAAUAAAAAAAAAAAAGAAUAAAAAAAIAAAAHAAUAAAAAAAIAAAAIAAUAAAABAAEAAAAJAAUAAAABAAIAAAAKAAUAAAACAAIAAAALAAUAAAABAAEAAAAMAAUAAAACAAAAAAANAAUAAAABAAEAAAAOAAUAAAACAAIAAAAPAAUAAAAAAAAAAAAQAAUAAAAAAAIAAAARAAUAAAACAAIAAAASAAUAAAABAAEAAAATAAUAAAAAAAIAAAAAAAYAAAABAAIAAAABAAYAAAAAAAIAAAACAAYAAAACAAEAAAADAAYAAAACAAAAAAAEAAYAAAAAAAEAAAAFAAYAAAABAAEAAAAGAAYAAAAAAAAAAAAHAAYAAAAAAAEAAAAIAAYAAAABAAAAAAAJAAYAAAABAAAAAAAKAAYAAAABAAIAAAALAAYAAAABAAAAAAAMAAYAAAAAAAAAAAANAAYAAAABAAEAAAAOAAYAAAACAAIAAAAPAAYAAAACAAAAAAAQAAYAAAABAAAAAAARAAYAAAAAAAIAAAASAAYAAAAAAAIAAAATAAYAAAABAAAAAAAAAAcAAAABAAEAAAABAAcAAAAAAAAAAAACAAcAAAAAAAEAAAADAAcAAAACAAAAAAAEAAcAAAACAAEAAAAFAAcAAAABAAAAAAAGAAcAAAACAAAAAAAHAAcAAAAAAAAAAAAIAAcAAAACAAIAAAAJAAcAAAACAAAAAAAKAAcAAAABAAAAAAALAAcAAAABAAIAAAAMAAcAAAABAAIAAAANAAcAAAAAAAAAAAAOAAcAAAACAAAAAAAPAAcAAAABAAIAAAAQAAcAAAAAAAAAAAARAAcAAAABAAAAAAASAAcAAAACAAAAAAATAAcAAAACAAEAAAAAAAgAAAABAAAAAAABAAgAAAABAAIAAAACAAgAAAABAAEAAAADAAgAAAAAAAIAAAAEAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAGAAgAAAACAAIAAAAHAAgAAAABAAIAAAAIAAgAAAAAAAEAAAAJAAgAAAABAAIAAAAKAAgAAAABAAEAAAALAAgAAAACAAIAAAAMAAgAAAACAAIAAAANAAgAAAAAAAIAAAAOAAgAAAABAAEAAAAPAAgAAAABAAEAAAAQAAgAAAACAAEAAAARAAgAAAAAAAAAAAASAAgAAAABAAEAAAATAAgAAAAAAAEAAAAAAAkAAAABAAIAAAABAAkAAAABAAEAAAACAAkAAAACAAAAAAADAAkAAAAAAAEAAAAEAAkAAAABAAAAAAAFAAkAAAAAAAEAAAAGAAkAAAABAAIAAAAHAAkAAAABAAAAAAAIAAkAAAABAAEAAAAJAAkAAAACAAEAAAAKAAkAAAABAAAAAAALAAkAAAACAAIAAAAMAAkAAAACAAEAAAANAAkAAAAAAAAAAAAOAAkAAAACAAEAAAAPAAkAAAACAAEAAAAQAAkAAAAAAAEAAAARAAkAAAACAAIAAAASAAkAAAABAAAAAAATAAkAAAABAAIAAAAAAAoAAAABAAIAAAABAAoAAAAAAAAAAAACAAoAAAABAAAAAAADAAoAAAABAAIAAAAEAAoAAAACAAEAAAAFAAoAAAACAAEAAAAGAAoAAAAAAAAAAAAHAAoAAAABAAAAAAAIAAoAAAAAAAEAAAAJAAoAAAABAAIAAAAKAAoAAAAAAAAAAAALAAoAAAABAAAAAAAMAAoAAAAAAAIAAAANAAoAAAACAAAAAAAOAAoAAAABAAEAAAAPAAoAAAACAAEAAAAQAAoAAAABAAAAAAARAAoAAAABAAAAAAASAAoAAAACAAEAAAATAAoAAAAAAAEAAAAAAAsAAAABAAIAAAABAAsAAAABAAIAAAACAAsAAAACAAAAAAADAAsAAAABAAAAAAAEAAsAAAACAAEAAAAFAAsAAAABAAIAAAAGAAsAAAACAAAAAAAHAAsAAAACAAAAAAAIAAsAAAABAAEAAAAJAAsAAAABAAIAAAAKAAsAAAACAAAAAAALAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAACAAEAAAAOAAsAAAABAAIAAAAPAAsAAAACAAEAAAAQAAsAAAACAAAAAAARAAsAAAAAAAAAAAASAAsAAAACAAIAAAATAAsAAAABAAEAAAA=")
-tile_set = ExtResource("2_xfkwr")
 
-[node name="Walls" type="TileMapLayer" parent="." unique_id=1683275655]
+[node name="Walls" parent="." unique_id=296039529]
 tile_map_data = PackedByteArray("AAAAAAAAAQAAAAAAAAAAAAEAAQAAAAEAAAABAAAAAQAAAAAAAAABAAEAAQAAAAEAAAACAAAAAQAAAAAAAAACAAEAAQAAAAEAAAADAAAAAQAAAAAAAAADAAEAAQAAAAEAAAAEAAAAAQACAAAAAAAEAAEAAQACAAEAAAAFAAAAAQACAAAAAAAFAAEAAQACAAEAAAAGAAAAAQAAAAAAAAAGAAEAAQAAAAEAAAAHAAAAAQACAAAAAAAHAAEAAQACAAEAAAAIAAAAAQABAAAAAAAIAAEAAQABAAEAAAAJAAAAAQAAAAAAAAAJAAEAAQAAAAEAAAAKAAAAAQABAAAAAAAKAAEAAQABAAEAAAALAAAAAQABAAAAAAALAAEAAQABAAEAAAAMAAAAAQACAAAAAAAMAAEAAQACAAEAAAANAAAAAQAAAAAAAAANAAEAAQAAAAEAAAAOAAAAAQACAAAAAAAOAAEAAQACAAEAAAAPAAAAAQACAAAAAAAPAAEAAQACAAEAAAAQAAAAAQAAAAAAAAAQAAEAAQAAAAEAAAARAAAAAQACAAAAAAARAAEAAQACAAEAAAASAAAAAQABAAAAAAASAAEAAQABAAEAAAATAAAAAQABAAAAAAATAAEAAQABAAEAAAA=")
-tile_set = ExtResource("2_xfkwr")
 
-[node name="Furniture" type="TileMapLayer" parent="." unique_id=1827105330]
+[node name="Furniture" parent="." unique_id=1056633334]
 tile_map_data = PackedByteArray("AAAOAAIAAgAAAAAAAAAOAAMAAgAAAAEAAAAEAAQAAwAAAAAAAAAFAAQAAwABAAAAAAAGAAQAAwABAAAAAAAHAAQAAwABAAAAAAAIAAQAAwABAAAAAAAJAAQAAwACAAAAAAAOAAQAAgAAAAEAAAAOAAUAAgAAAAIAAAAPAAYAAwAAAAAAAAAQAAYAAwABAAAAAAARAAYAAwABAAAAAAASAAYAAwACAAAAAAAEAAcAAwAAAAAAAAAFAAcAAwABAAAAAAAGAAcAAwABAAAAAAAHAAcAAwABAAAAAAAIAAcAAwABAAAAAAAJAAcAAwACAAAAAAA=")
-tile_set = ExtResource("2_xfkwr")
 
-[node name="TileGrid" type="Node2D" parent="." unique_id=771034211]
-script = ExtResource("8_tgrid")
+[node name="TileGrid" parent="." unique_id=1590079157]
 line_px = 2.0
 color = Color(0.8156863, 0.59607846, 0, 0.36078432)
 
-[node name="Entities" type="Node2D" parent="." unique_id=1933663849]
-y_sort_enabled = true
-
-[node name="Ghost" type="Node2D" parent="Entities" unique_id=936746315]
+[node name="Ghost" parent="Entities" instance=ExtResource("ghost")]
 position = Vector2(40, 56)
-script = ExtResource("3_254w6")
-sim_id = &"ghost"
-kind = &"ghost"
-placeholder_color = Color(0.37, 0.89, 0.85, 0.7)
-placeholder_letter = "G"
 
-[node name="Sprite" type="Sprite2D" parent="Entities/Ghost" unique_id=2123869366]
-modulate = Color(1, 1, 1, 0.75)
-scale = Vector2(0.125, 0.125)
-texture = ExtResource("4_piody")
-
-[node name="CustomerA" type="Node2D" parent="Entities" unique_id=1377062660]
+[node name="CustomerA" parent="Entities" instance=ExtResource("cust")]
 position = Vector2(56, 56)
-script = ExtResource("5_qrn0j")
-kind = &"npc"
 placeholder_color = Color(0.78, 0.33, 0.27, 1)
-placeholder_letter = ""
-placeholder_round = true
 
-[node name="Route0" type="Marker2D" parent="Entities/CustomerA" unique_id=339873866]
+[node name="Route0" type="Marker2D" parent="Entities/CustomerA"]
 
-[node name="Route1" type="Marker2D" parent="Entities/CustomerA" unique_id=720926223]
+[node name="Route1" type="Marker2D" parent="Entities/CustomerA"]
 position = Vector2(112, 0)
 
-[node name="Route2" type="Marker2D" parent="Entities/CustomerA" unique_id=1945238066]
+[node name="Route2" type="Marker2D" parent="Entities/CustomerA"]
 position = Vector2(112, 80)
 
-[node name="Route3" type="Marker2D" parent="Entities/CustomerA" unique_id=298627738]
+[node name="Route3" type="Marker2D" parent="Entities/CustomerA"]
 position = Vector2(0, 80)
 
-[node name="CustomerB" type="Node2D" parent="Entities" unique_id=971557983]
+[node name="CustomerB" parent="Entities" instance=ExtResource("cust")]
 position = Vector2(88, 88)
-script = ExtResource("5_qrn0j")
-kind = &"npc"
 placeholder_color = Color(0.36, 0.55, 0.38, 1)
-placeholder_letter = ""
-placeholder_round = true
 
-[node name="Route0" type="Marker2D" parent="Entities/CustomerB" unique_id=1783470813]
+[node name="Route0" type="Marker2D" parent="Entities/CustomerB"]
 
-[node name="Route1" type="Marker2D" parent="Entities/CustomerB" unique_id=1694841911]
+[node name="Route1" type="Marker2D" parent="Entities/CustomerB"]
 
-[node name="Route2" type="Marker2D" parent="Entities/CustomerB" unique_id=67110305]
+[node name="Route2" type="Marker2D" parent="Entities/CustomerB"]
 position = Vector2(64, 0)
 
-[node name="Route3" type="Marker2D" parent="Entities/CustomerB" unique_id=393440219]
+[node name="Route3" type="Marker2D" parent="Entities/CustomerB"]
 position = Vector2(64, 0)
 
-[node name="CustomerC" type="Node2D" parent="Entities" unique_id=1273714070]
+[node name="CustomerC" parent="Entities" instance=ExtResource("cust")]
 position = Vector2(184, 168)
-script = ExtResource("5_qrn0j")
-kind = &"npc"
 placeholder_color = Color(0.55, 0.45, 0.72, 1)
-placeholder_letter = ""
-placeholder_round = true
 
-[node name="Route0" type="Marker2D" parent="Entities/CustomerC" unique_id=1720787762]
+[node name="Route0" type="Marker2D" parent="Entities/CustomerC"]
 
-[node name="Route1" type="Marker2D" parent="Entities/CustomerC" unique_id=709851302]
+[node name="Route1" type="Marker2D" parent="Entities/CustomerC"]
 
-[node name="Route2" type="Marker2D" parent="Entities/CustomerC" unique_id=2138130898]
+[node name="Route2" type="Marker2D" parent="Entities/CustomerC"]
 position = Vector2(16, 0)
 
-[node name="Route3" type="Marker2D" parent="Entities/CustomerC" unique_id=1568105908]
+[node name="Route3" type="Marker2D" parent="Entities/CustomerC"]
 position = Vector2(16, 0)
 
-[node name="Shopkeeper" type="Node2D" parent="Entities" unique_id=978455955]
+[node name="Shopkeeper" parent="Entities" instance=ExtResource("keeper")]
 position = Vector2(264, 56)
-script = ExtResource("5_qrn0j")
-is_guard = true
-kind = &"guard"
-placeholder_color = Color(0.25, 0.35, 0.6, 1)
-placeholder_letter = "K"
-placeholder_round = true
 
-[node name="Route0" type="Marker2D" parent="Entities/Shopkeeper" unique_id=1948384600]
+[node name="Route0" type="Marker2D" parent="Entities/Shopkeeper"]
 
-[node name="Route1" type="Marker2D" parent="Entities/Shopkeeper" unique_id=1490156821]
+[node name="Route1" type="Marker2D" parent="Entities/Shopkeeper"]
 position = Vector2(32, 0)
 
-[node name="Gramophone" type="Node2D" parent="Entities" unique_id=1957643344]
+[node name="Gramophone" parent="Entities" instance=ExtResource("prop")]
 position = Vector2(8, 40)
-script = ExtResource("6_iokot")
 placeholder_color = Color(0.85, 0.7, 0.35, 1)
 placeholder_letter = "M"
 
-[node name="RecordStack" type="Node2D" parent="Entities" unique_id=575376377]
+[node name="RecordStack" parent="Entities" instance=ExtResource("stack")]
 position = Vector2(200, 104)
-script = ExtResource("6_iokot")
-fragile = true
-placeholder_color = Color(0.85, 0.75, 0.55, 1)
-placeholder_letter = "S"
 
-[node name="Door" type="Node2D" parent="Entities" unique_id=1584656125]
+[node name="Door" parent="Entities" instance=ExtResource("door")]
 position = Vector2(152, 184)
-script = ExtResource("6_iokot")
-solid = false
-kind = &"exit"
-placeholder_color = Color(0.3, 0.22, 0.16, 1)
-placeholder_letter = "D"
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=401658051]
-position = Vector2(160, 96)
-zoom = Vector2(3, 3)
+[node name="WindowDisplay" parent="Entities" instance=ExtResource("prop")]
+position = Vector2(88, 168)
+placeholder_color = Color(0.55, 0.4, 0.3, 1)
+placeholder_letter = "W"
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=52839803]
+[node name="RecordA" parent="Entities" instance=ExtResource("record")]
+position = Vector2(88, 168)
 
-[node name="DebugHud" type="Label" parent="HUD" unique_id=1305027924]
-offset_left = 12.0
-offset_top = 8.0
-offset_right = 12.0
-offset_bottom = 8.0
-script = ExtResource("7_tigkl")
+[node name="Buyer" parent="Entities" instance=ExtResource("buyer")]
+position = Vector2(168, 184)
+facing = Vector2i(-1, 0)
+
+[node name="FrontDoor" parent="Waypoints" instance=ExtResource("wp")]
+position = Vector2(152, 184)
+
+[node name="AtDisplay" parent="Waypoints" instance=ExtResource("wp")]
+position = Vector2(104, 168)
+
+[node name="CounterFront" parent="Waypoints" instance=ExtResource("wp")]
+position = Vector2(216, 56)
+
+[node name="Counter" parent="Waypoints" instance=ExtResource("wp")]
+position = Vector2(232, 56)

@@ -3,14 +3,44 @@ class_name NpcView
 extends SimObject
 ## A person. Its route is its Marker2D children, in order (it loops). Put two markers on the
 ## same tile to make it wait there for a turn. The route is drawn as a line in the editor.
+##
+## A scripted NPC (the Buyer) sets `script_file` instead: a JSON list of steps (see NpcScript).
+##
+## Art (optional; without it a coloured circle is drawn): a Sprite2D child named "Sprite", and one
+## sheet per look, each 4 columns (walk frames) x 4 rows (facing: up, left, down, right, the same
+## order as the ghost). The sheet is swapped by what the Sim says she's doing.
 
 @export var is_guard := false:
 	set(v):
 		is_guard = v
 		kind = &"guard" if v else &"npc"
 @export var facing := Vector2i.DOWN
+## Steps for a scripted NPC (data/npc_scripts/*.json). Empty = follow the Marker2D route.
+@export_file("*.json") var script_file := ""
+
+@export_group("Sprite sheets")
+## Walking with empty hands.
+@export var sheet_walk: Texture2D:
+	set(v):
+		sheet_walk = v
+		_apply_sheet(v)
+## Carrying an item that isn't bagged (the unpaid record).
+@export var sheet_carry: Texture2D
+## Carrying a bagged item.
+@export var sheet_carry_bagged: Texture2D
+## Fleeing.
+@export var sheet_panic: Texture2D
+## Panic animation speed (frames per second). Walking moves one frame per tile instead.
+@export var panic_fps := 8.0
+@export var row_up := 0
+@export var row_left := 1
+@export var row_down := 2
+@export var row_right := 3
 
 var _mood: StringName = &"calm"
+var _col := 0
+var _time := 0.0
+var _last_cell := Vector2i(-1, -1)
 
 
 func _init() -> void:
@@ -22,6 +52,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
+	_apply_sheet(sheet_walk)
+	_update_frame()
 	if Engine.is_editor_hint():
 		child_order_changed.connect(queue_redraw)
 	else:
@@ -33,22 +65,71 @@ func to_sim() -> Dictionary:
 	var d := super()
 	d.facing = facing
 	d.route = _markers().map(func(m: Marker2D) -> Vector2i: return Sim.pos_to_cell(m.global_position))
+	d.merge(NpcScript.load_file(script_file), true)
 	return d
 
 
 func show_state(state: Dictionary, duration: float) -> void:
+	if state.get("exited", false):
+		visible = false
+		return
+	visible = true
 	super(state, duration)
 	_mood = state.mood
+	facing = state.facing
+	if state.cell != _last_cell and _last_cell != Vector2i(-1, -1):
+		_col += 1
+	_last_cell = state.cell
+	var sheet := sheet_walk
+	if _mood == &"flee" and sheet_panic:
+		sheet = sheet_panic
+	elif state.get("carrying", &"") != &"":
+		var s := sheet_carry_bagged if state.get("carrying_bagged", false) else sheet_carry
+		if s:
+			sheet = s
+	_apply_sheet(sheet)
+	_update_frame()
 	queue_redraw()
+
+
+func _sprite() -> Sprite2D:
+	return get_node_or_null("Sprite") as Sprite2D
+
+
+func _apply_sheet(tex: Texture2D) -> void:
+	if not is_inside_tree():
+		return
+	var sprite := _sprite()
+	if sprite and tex and sprite.texture != tex:
+		sprite.texture = tex
+
+
+func _update_frame() -> void:
+	var sprite := _sprite()
+	if sprite == null or sprite.texture == null or sprite.hframes < 2:
+		return
+	var row := row_down
+	match facing:
+		Vector2i.UP: row = row_up
+		Vector2i.LEFT: row = row_left
+		Vector2i.RIGHT: row = row_right
+	var col := _col
+	if _mood == &"flee" and sheet_panic:
+		col = int(_time * panic_fps)
+	sprite.frame_coords = Vector2i(col % sprite.hframes, mini(row, sprite.vframes - 1))
 
 
 func _markers() -> Array:
 	return get_children().filter(func(c: Node) -> bool: return c is Marker2D)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		queue_redraw()   # keep the route line following dragged markers
+		return
+	_time += delta
+	if _mood == &"flee":
+		_update_frame()
 
 
 func _draw() -> void:
@@ -62,4 +143,8 @@ func _draw() -> void:
 	var mark: String = {&"flee": "!", &"investigate": "?"}.get(_mood, "")
 	if mark != "":
 		var s := tile_size()
-		draw_string(ThemeDB.fallback_font, Vector2(-3, -s.y * 0.45), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, int(s.y * 0.6), Color(1, 0.9, 0.3))
+		var top := -s.y * 0.45
+		var sprite := _sprite()
+		if sprite and sprite.texture:
+			top = sprite.position.y - sprite.texture.get_height() / float(sprite.vframes) / 2.0 - 1.0
+		draw_string(ThemeDB.fallback_font, Vector2(-3, top), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, int(s.y * 0.6), Color(1, 0.9, 0.3))

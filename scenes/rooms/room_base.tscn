@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/room/room.gd" id="1_8w0xn"]
+[ext_resource type="TileSet" path="res://assets/tilesets/shop_tileset.tres" id="2_a820y"]
+[ext_resource type="Script" path="res://scripts/room/tile_grid.gd" id="3_ssqhp"]
+[ext_resource type="Script" path="res://scripts/room/debug_hud.gd" id="4_ql374"]
+
+[node name="Room" type="Node2D" unique_id=28050195]
+script = ExtResource("1_8w0xn")
+
+[node name="Floor" type="TileMapLayer" parent="." unique_id=82707802]
+tile_set = ExtResource("2_a820y")
+
+[node name="Walls" type="TileMapLayer" parent="." unique_id=1422147906]
+tile_set = ExtResource("2_a820y")
+
+[node name="Furniture" type="TileMapLayer" parent="." unique_id=34110637]
+tile_set = ExtResource("2_a820y")
+
+[node name="TileGrid" type="Node2D" parent="." unique_id=1128257633]
+script = ExtResource("3_ssqhp")
+
+[node name="Entities" type="Node2D" parent="." unique_id=590002626]
+y_sort_enabled = true
+
+[node name="Waypoints" type="Node2D" parent="." unique_id=2141456324]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1205443591]
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=260999831]
+
+[node name="DebugHud" type="Label" parent="HUD" unique_id=172385975]
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 12.0
+offset_bottom = 8.0
+script = ExtResource("4_ql374")
