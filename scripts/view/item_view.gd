@@ -11,6 +11,14 @@ extends SimObject
 
 ## Starts the room already wrapped.
 @export var start_bagged := false
+## Locked away (in a display case): visible, but it can't be taken. Something has to free it.
+@export var sealed := false
+## A pulsing glow behind it (supernatural things only: the B-side).
+@export var glow := false:
+	set(v):
+		glow = v
+		queue_redraw()
+@export var glow_color := Color(0.62, 0.35, 0.95, 0.55)
 @export_group("Sheet")
 @export var display_row := 0
 @export var display_fps := 4.0
@@ -37,6 +45,7 @@ func _init() -> void:
 func to_sim() -> Dictionary:
 	var d := super()
 	d.bagged = start_bagged
+	d.sealed = sealed
 	return d
 
 
@@ -65,9 +74,20 @@ func _throw_arc(from: Vector2, to: Vector2, duration: float) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if glow:
+		queue_redraw()
 	if _wrap_left > 0.0:
 		_wrap_left -= delta
 	_update_frame()
+
+
+func _draw() -> void:
+	if glow:
+		var pulse := 0.75 + 0.25 * sin(_time * 3.0)
+		var c := glow_color
+		draw_circle(Vector2.ZERO, tile_size().x * 0.75 * pulse, Color(c, c.a * 0.4))
+		draw_circle(Vector2.ZERO, tile_size().x * 0.5 * pulse, Color(c, c.a))
+	super()
 
 
 func _update_frame() -> void:

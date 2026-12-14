@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/elements/waypoint.tscn" id="wp"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_buyer.tscn" id="buyer"]
 [ext_resource type="PackedScene" path="res://scenes/elements/item_record.tscn" id="record"]
+[ext_resource type="PackedScene" path="res://scenes/elements/display_case.tscn" id="case"]
 
 [node name="Shop" instance=ExtResource("base")]
 
@@ -90,6 +91,7 @@ position = Vector2(200, 104)
 
 [node name="Door" parent="Entities" instance=ExtResource("door")]
 position = Vector2(152, 184)
+needs_item = &"RecordA"
 
 [node name="WindowDisplay" parent="Entities" instance=ExtResource("prop")]
 position = Vector2(88, 168)
@@ -102,6 +104,14 @@ position = Vector2(88, 168)
 [node name="Buyer" parent="Entities" instance=ExtResource("buyer")]
 position = Vector2(168, 184)
 facing = Vector2i(-1, 0)
+
+[node name="DisplayCase" parent="Entities" instance=ExtResource("case")]
+position = Vector2(312, 40)
+
+[node name="RecordB" parent="Entities" instance=ExtResource("record")]
+position = Vector2(312, 40)
+sealed = true
+glow = true
 
 [node name="FrontDoor" parent="Waypoints" instance=ExtResource("wp")]
 position = Vector2(152, 184)

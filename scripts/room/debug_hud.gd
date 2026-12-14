@@ -27,8 +27,5 @@ func _refresh() -> void:
 		if e.has("steps"):
 			var mood := "" if e.mood == &"calm" else " (%s)" % e.mood
 			lines.append("%s: %s%s" % [id, NpcScript.describe(e), mood])
-	var lost := Sim.lost_item()
-	if lost != &"":
-		lines.append("GAME OVER: %s is gone. Z rewind, R reset" % lost)
 	lines.append("Arrows/WASD move  Space wait  E take  Z rewind  R reset")
 	text = "\n".join(lines)

@@ -4,6 +4,7 @@
 [ext_resource type="TileSet" path="res://assets/tilesets/shop_tileset.tres" id="2_a820y"]
 [ext_resource type="Script" path="res://scripts/room/tile_grid.gd" id="3_ssqhp"]
 [ext_resource type="Script" path="res://scripts/room/debug_hud.gd" id="4_ql374"]
+[ext_resource type="PackedScene" path="res://scenes/ui/room_overlay.tscn" id="5_overlay"]
 
 [node name="Room" type="Node2D" unique_id=28050195]
 script = ExtResource("1_8w0xn")
@@ -35,3 +36,5 @@ offset_top = 8.0
 offset_right = 12.0
 offset_bottom = 8.0
 script = ExtResource("4_ql374")
+
+[node name="RoomOverlay" parent="HUD" instance=ExtResource("5_overlay")]

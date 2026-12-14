@@ -24,6 +24,12 @@ signal turn_finished(turn: int)
 signal rewound(charges_left: int)
 signal room_reset
 signal room_started
+## The ghost left by a door with what it needed. Final: no more turns or rewinds.
+signal room_won(door_id: StringName)
+## An item the room needs is gone for good (see lost_item()). Only rewind or reset now.
+signal room_lost(item_id: StringName)
+## The ghost stepped onto a door without the item it needs.
+signal door_locked(door_id: StringName, needs_item: StringName)
 
 const GHOST_ID := &"ghost"
 const STEP_TIME := 0.12
@@ -53,6 +59,8 @@ var waypoints: Dictionary = {}
 ## What caused the last batch of state_changed signals: &"start", &"turn", &"rewind" or &"reset".
 ## Views use it to play an animation only when time moves forward (a thrown bag, wrapping).
 var last_change: StringName = &""
+## &"" while playing, &"won" or &"lost". Lost clears again if a rewind undoes it.
+var result: StringName = &""
 
 var _pending_waypoints: Array[Node] = []
 var _pending: Array[Node] = []   # SimObjects (untyped here so this script compiles on its own)
@@ -135,6 +143,7 @@ func clear() -> void:
 	room_start.clear()
 	turn = 0
 	started = false
+	result = &""
 	_layer = null
 
 
@@ -170,6 +179,7 @@ func _begin(data: Dictionary) -> void:
 	world_stack = [_snapshot_world()]
 	room_start = {"ghost": ghost.duplicate(true), "world": _snapshot_world()}
 	started = true
+	result = &""
 	last_change = &"start"
 	_emit_all(0.0)
 	room_started.emit()
@@ -180,7 +190,7 @@ func _begin(data: Dictionary) -> void:
 ## One player action that costs a turn: &"move_up/down/left/right", &"wait", &"interact".
 ## Returns false if no turn passed (bumped a wall, nothing to interact with...).
 func do_turn(action: StringName) -> bool:
-	if not started:
+	if not started or result != &"":
 		return false
 	var before := _snapshot_world()
 	var ghost_before := ghost.duplicate(true)
@@ -216,13 +226,39 @@ func do_turn(action: StringName) -> bool:
 	last_change = &"turn"
 	_emit_changes(before, ghost_before, STEP_TIME)
 	turn_finished.emit(turn)
+	_check_result()
 	return true
+
+
+## After a turn: did the ghost leave by a door, or is something lost for good?
+func _check_result() -> void:
+	if ghost.is_empty():
+		return
+	var door := _door_at(ghost.cell)
+	if door != &"":
+		var needs: StringName = entities[door].get("needs_item", &"")
+		if needs == &"" or ghost.get("carrying", &"") == needs:
+			result = &"won"
+			room_won.emit(door)
+			return
+		door_locked.emit(door, needs)
+	var lost := lost_item()
+	if lost != &"":
+		result = &"lost"
+		room_lost.emit(lost)
+
+
+func _door_at(cell: Vector2i) -> StringName:
+	for id in order:
+		if entities[id].kind == &"exit" and entities[id].cell == cell:
+			return id
+	return &""
 
 
 ## Step the world back one turn; the ghost stays where he is. With no charges left it backfires
 ## and resets the room instead.
 func rewind() -> void:
-	if not started or ghost.is_empty():
+	if not started or ghost.is_empty() or result == &"won":
 		return
 	if ghost.charges <= 0:
 		reset_room()
@@ -240,6 +276,7 @@ func rewind() -> void:
 			entities[id].cell = before.entities[id].cell
 	_sync_held()
 	last_change = &"rewind"
+	result = &"lost" if lost_item() != &"" else &""
 	_emit_changes(before, ghost_before, REWIND_TIME)
 	rewound.emit(ghost.charges)
 
@@ -255,6 +292,7 @@ func reset_room() -> void:
 	_sync_held()
 	world_stack = [_snapshot_world()]
 	last_change = &"reset"
+	result = &""
 	_emit_changes(before, ghost_before, REWIND_TIME)
 	room_reset.emit()
 
@@ -314,7 +352,7 @@ func entity_at(cell: Vector2i) -> StringName:
 
 # ---------------------------------------------------------------- items
 
-## A free item on that cell (nobody holds it, not broken), or &"".
+## A free item on that cell (nobody holds it, not broken, not sealed away), or &"".
 func item_at(cell: Vector2i) -> StringName:
 	for id in order:
 		if item_free(id) and entities[id].cell == cell:
@@ -324,7 +362,7 @@ func item_at(cell: Vector2i) -> StringName:
 
 func item_free(id: StringName) -> bool:
 	var e: Dictionary = entities.get(id, {})
-	return e.get("kind") == &"item" and e.holder == &"" and not e.broken
+	return e.get("kind") == &"item" and e.holder == &"" and not e.broken and not e.sealed
 
 
 ## The item `holder_id` (an NPC id or GHOST_ID) is carrying, or &"".
