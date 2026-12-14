@@ -1,126 +1,127 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://bxfsdcsdpod82"]
 
-[ext_resource type="PackedScene" path="res://scenes/rooms/room_base.tscn" id="base"]
+[ext_resource type="PackedScene" uid="uid://cu03x8bcynno0" path="res://scenes/rooms/room_base.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_buyer.tscn" id="buyer"]
+[ext_resource type="PackedScene" path="res://scenes/elements/display_case.tscn" id="case"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_customer.tscn" id="cust"]
 [ext_resource type="PackedScene" path="res://scenes/elements/door_exit.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://scenes/elements/ghost.tscn" id="ghost"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_shopkeeper.tscn" id="keeper"]
 [ext_resource type="PackedScene" path="res://scenes/elements/prop.tscn" id="prop"]
+[ext_resource type="PackedScene" path="res://scenes/elements/item_record.tscn" id="record"]
 [ext_resource type="PackedScene" path="res://scenes/elements/record_stack.tscn" id="stack"]
 [ext_resource type="PackedScene" path="res://scenes/elements/waypoint.tscn" id="wp"]
-[ext_resource type="PackedScene" path="res://scenes/elements/npc_buyer.tscn" id="buyer"]
-[ext_resource type="PackedScene" path="res://scenes/elements/item_record.tscn" id="record"]
-[ext_resource type="PackedScene" path="res://scenes/elements/display_case.tscn" id="case"]
 
-[node name="Shop" instance=ExtResource("base")]
+[node name="Shop" unique_id=585545038 instance=ExtResource("base")]
 
-[node name="Floor" parent="." unique_id=744476170]
+[node name="Floor" parent="." index="0" unique_id=82707802]
 tile_map_data = PackedByteArray("AAAAAAIAAAABAAIAAAABAAIAAAABAAIAAAACAAIAAAACAAAAAAADAAIAAAAAAAIAAAAEAAIAAAAAAAEAAAAFAAIAAAACAAAAAAAGAAIAAAABAAEAAAAHAAIAAAAAAAAAAAAIAAIAAAAAAAAAAAAJAAIAAAAAAAEAAAAKAAIAAAABAAEAAAALAAIAAAACAAEAAAAMAAIAAAABAAIAAAANAAIAAAABAAEAAAAOAAIAAAACAAIAAAAPAAIAAAABAAIAAAAQAAIAAAABAAEAAAARAAIAAAAAAAIAAAASAAIAAAABAAAAAAATAAIAAAABAAIAAAAAAAMAAAAAAAEAAAABAAMAAAAAAAIAAAACAAMAAAAAAAAAAAADAAMAAAAAAAIAAAAEAAMAAAACAAIAAAAFAAMAAAAAAAEAAAAGAAMAAAABAAEAAAAHAAMAAAACAAIAAAAIAAMAAAAAAAAAAAAJAAMAAAACAAAAAAAKAAMAAAACAAEAAAALAAMAAAABAAIAAAAMAAMAAAAAAAIAAAANAAMAAAAAAAEAAAAOAAMAAAAAAAIAAAAPAAMAAAABAAIAAAAQAAMAAAABAAIAAAARAAMAAAACAAEAAAASAAMAAAACAAIAAAATAAMAAAACAAAAAAAAAAQAAAABAAAAAAABAAQAAAABAAIAAAACAAQAAAABAAIAAAADAAQAAAACAAAAAAAEAAQAAAAAAAEAAAAFAAQAAAABAAAAAAAGAAQAAAABAAEAAAAHAAQAAAABAAEAAAAIAAQAAAABAAEAAAAJAAQAAAABAAAAAAAKAAQAAAACAAAAAAALAAQAAAAAAAAAAAAMAAQAAAABAAIAAAANAAQAAAAAAAAAAAAOAAQAAAACAAIAAAAPAAQAAAAAAAAAAAAQAAQAAAACAAIAAAARAAQAAAACAAAAAAASAAQAAAAAAAEAAAATAAQAAAAAAAEAAAAAAAUAAAACAAIAAAABAAUAAAAAAAIAAAACAAUAAAACAAAAAAADAAUAAAACAAEAAAAEAAUAAAAAAAAAAAAFAAUAAAAAAAAAAAAGAAUAAAAAAAIAAAAHAAUAAAAAAAIAAAAIAAUAAAABAAEAAAAJAAUAAAABAAIAAAAKAAUAAAACAAIAAAALAAUAAAABAAEAAAAMAAUAAAACAAAAAAANAAUAAAABAAEAAAAOAAUAAAACAAIAAAAPAAUAAAAAAAAAAAAQAAUAAAAAAAIAAAARAAUAAAACAAIAAAASAAUAAAABAAEAAAATAAUAAAAAAAIAAAAAAAYAAAABAAIAAAABAAYAAAAAAAIAAAACAAYAAAACAAEAAAADAAYAAAACAAAAAAAEAAYAAAAAAAEAAAAFAAYAAAABAAEAAAAGAAYAAAAAAAAAAAAHAAYAAAAAAAEAAAAIAAYAAAABAAAAAAAJAAYAAAABAAAAAAAKAAYAAAABAAIAAAALAAYAAAABAAAAAAAMAAYAAAAAAAAAAAANAAYAAAABAAEAAAAOAAYAAAACAAIAAAAPAAYAAAACAAAAAAAQAAYAAAABAAAAAAARAAYAAAAAAAIAAAASAAYAAAAAAAIAAAATAAYAAAABAAAAAAAAAAcAAAABAAEAAAABAAcAAAAAAAAAAAACAAcAAAAAAAEAAAADAAcAAAACAAAAAAAEAAcAAAACAAEAAAAFAAcAAAABAAAAAAAGAAcAAAACAAAAAAAHAAcAAAAAAAAAAAAIAAcAAAACAAIAAAAJAAcAAAACAAAAAAAKAAcAAAABAAAAAAALAAcAAAABAAIAAAAMAAcAAAABAAIAAAANAAcAAAAAAAAAAAAOAAcAAAACAAAAAAAPAAcAAAABAAIAAAAQAAcAAAAAAAAAAAARAAcAAAABAAAAAAASAAcAAAACAAAAAAATAAcAAAACAAEAAAAAAAgAAAABAAAAAAABAAgAAAABAAIAAAACAAgAAAABAAEAAAADAAgAAAAAAAIAAAAEAAgAAAAAAAAAAAAFAAgAAAAAAAAAAAAGAAgAAAACAAIAAAAHAAgAAAABAAIAAAAIAAgAAAAAAAEAAAAJAAgAAAABAAIAAAAKAAgAAAABAAEAAAALAAgAAAACAAIAAAAMAAgAAAACAAIAAAANAAgAAAAAAAIAAAAOAAgAAAABAAEAAAAPAAgAAAABAAEAAAAQAAgAAAACAAEAAAARAAgAAAAAAAAAAAASAAgAAAABAAEAAAATAAgAAAAAAAEAAAAAAAkAAAABAAIAAAABAAkAAAABAAEAAAACAAkAAAACAAAAAAADAAkAAAAAAAEAAAAEAAkAAAABAAAAAAAFAAkAAAAAAAEAAAAGAAkAAAABAAIAAAAHAAkAAAABAAAAAAAIAAkAAAABAAEAAAAJAAkAAAACAAEAAAAKAAkAAAABAAAAAAALAAkAAAACAAIAAAAMAAkAAAACAAEAAAANAAkAAAAAAAAAAAAOAAkAAAACAAEAAAAPAAkAAAACAAEAAAAQAAkAAAAAAAEAAAARAAkAAAACAAIAAAASAAkAAAABAAAAAAATAAkAAAABAAIAAAAAAAoAAAABAAIAAAABAAoAAAAAAAAAAAACAAoAAAABAAAAAAADAAoAAAABAAIAAAAEAAoAAAACAAEAAAAFAAoAAAACAAEAAAAGAAoAAAAAAAAAAAAHAAoAAAABAAAAAAAIAAoAAAAAAAEAAAAJAAoAAAABAAIAAAAKAAoAAAAAAAAAAAALAAoAAAABAAAAAAAMAAoAAAAAAAIAAAANAAoAAAACAAAAAAAOAAoAAAABAAEAAAAPAAoAAAACAAEAAAAQAAoAAAABAAAAAAARAAoAAAABAAAAAAASAAoAAAACAAEAAAATAAoAAAAAAAEAAAAAAAsAAAABAAIAAAABAAsAAAABAAIAAAACAAsAAAACAAAAAAADAAsAAAABAAAAAAAEAAsAAAACAAEAAAAFAAsAAAABAAIAAAAGAAsAAAACAAAAAAAHAAsAAAACAAAAAAAIAAsAAAABAAEAAAAJAAsAAAABAAIAAAAKAAsAAAACAAAAAAALAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAACAAEAAAAOAAsAAAABAAIAAAAPAAsAAAACAAEAAAAQAAsAAAACAAAAAAARAAsAAAAAAAAAAAASAAsAAAACAAIAAAATAAsAAAABAAEAAAA=")
 
-[node name="Walls" parent="." unique_id=296039529]
+[node name="Walls" parent="." index="1" unique_id=1422147906]
 tile_map_data = PackedByteArray("AAAAAAAAAQAAAAAAAAAAAAEAAQAAAAEAAAABAAAAAQAAAAAAAAABAAEAAQAAAAEAAAACAAAAAQAAAAAAAAACAAEAAQAAAAEAAAADAAAAAQAAAAAAAAADAAEAAQAAAAEAAAAEAAAAAQACAAAAAAAEAAEAAQACAAEAAAAFAAAAAQACAAAAAAAFAAEAAQACAAEAAAAGAAAAAQAAAAAAAAAGAAEAAQAAAAEAAAAHAAAAAQACAAAAAAAHAAEAAQACAAEAAAAIAAAAAQABAAAAAAAIAAEAAQABAAEAAAAJAAAAAQAAAAAAAAAJAAEAAQAAAAEAAAAKAAAAAQABAAAAAAAKAAEAAQABAAEAAAALAAAAAQABAAAAAAALAAEAAQABAAEAAAAMAAAAAQACAAAAAAAMAAEAAQACAAEAAAANAAAAAQAAAAAAAAANAAEAAQAAAAEAAAAOAAAAAQACAAAAAAAOAAEAAQACAAEAAAAPAAAAAQACAAAAAAAPAAEAAQACAAEAAAAQAAAAAQAAAAAAAAAQAAEAAQAAAAEAAAARAAAAAQACAAAAAAARAAEAAQACAAEAAAASAAAAAQABAAAAAAASAAEAAQABAAEAAAATAAAAAQABAAAAAAATAAEAAQABAAEAAAA=")
 
-[node name="Furniture" parent="." unique_id=1056633334]
+[node name="Furniture" parent="." index="2" unique_id=34110637]
 tile_map_data = PackedByteArray("AAAOAAIAAgAAAAAAAAAOAAMAAgAAAAEAAAAEAAQAAwAAAAAAAAAFAAQAAwABAAAAAAAGAAQAAwABAAAAAAAHAAQAAwABAAAAAAAIAAQAAwABAAAAAAAJAAQAAwACAAAAAAAOAAQAAgAAAAEAAAAOAAUAAgAAAAIAAAAPAAYAAwAAAAAAAAAQAAYAAwABAAAAAAARAAYAAwABAAAAAAASAAYAAwACAAAAAAAEAAcAAwAAAAAAAAAFAAcAAwABAAAAAAAGAAcAAwABAAAAAAAHAAcAAwABAAAAAAAIAAcAAwABAAAAAAAJAAcAAwACAAAAAAA=")
 
-[node name="TileGrid" parent="." unique_id=1590079157]
+[node name="TileGrid" parent="." index="3" unique_id=1128257633]
+visible = false
 line_px = 2.0
 color = Color(0.8156863, 0.59607846, 0, 0.36078432)
 
-[node name="Ghost" parent="Entities" instance=ExtResource("ghost")]
+[node name="Ghost" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="0" unique_id=1962436858 instance=ExtResource("ghost")]
 position = Vector2(40, 56)
+sim_id = &"ghost"
 
-[node name="CustomerA" parent="Entities" instance=ExtResource("cust")]
+[node name="CustomerA" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="1" unique_id=1820792235 instance=ExtResource("cust")]
 position = Vector2(56, 56)
-placeholder_color = Color(0.78, 0.33, 0.27, 1)
 
-[node name="Route0" type="Marker2D" parent="Entities/CustomerA"]
+[node name="Route0" type="Marker2D" parent="Entities/CustomerA" index="0" unique_id=1828211864]
 
-[node name="Route1" type="Marker2D" parent="Entities/CustomerA"]
+[node name="Route1" type="Marker2D" parent="Entities/CustomerA" index="1" unique_id=721568954]
 position = Vector2(112, 0)
 
-[node name="Route2" type="Marker2D" parent="Entities/CustomerA"]
+[node name="Route2" type="Marker2D" parent="Entities/CustomerA" index="2" unique_id=500728844]
 position = Vector2(112, 80)
 
-[node name="Route3" type="Marker2D" parent="Entities/CustomerA"]
+[node name="Route3" type="Marker2D" parent="Entities/CustomerA" index="3" unique_id=1921749433]
 position = Vector2(0, 80)
 
-[node name="CustomerB" parent="Entities" instance=ExtResource("cust")]
+[node name="CustomerB" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="2" unique_id=1378345117 instance=ExtResource("cust")]
 position = Vector2(88, 88)
 placeholder_color = Color(0.36, 0.55, 0.38, 1)
 
-[node name="Route0" type="Marker2D" parent="Entities/CustomerB"]
+[node name="Route0" type="Marker2D" parent="Entities/CustomerB" index="0" unique_id=367083733]
 
-[node name="Route1" type="Marker2D" parent="Entities/CustomerB"]
+[node name="Route1" type="Marker2D" parent="Entities/CustomerB" index="1" unique_id=1905864399]
 
-[node name="Route2" type="Marker2D" parent="Entities/CustomerB"]
+[node name="Route2" type="Marker2D" parent="Entities/CustomerB" index="2" unique_id=614605488]
 position = Vector2(64, 0)
 
-[node name="Route3" type="Marker2D" parent="Entities/CustomerB"]
+[node name="Route3" type="Marker2D" parent="Entities/CustomerB" index="3" unique_id=759203299]
 position = Vector2(64, 0)
 
-[node name="CustomerC" parent="Entities" instance=ExtResource("cust")]
+[node name="CustomerC" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="3" unique_id=1995014417 instance=ExtResource("cust")]
 position = Vector2(184, 168)
 placeholder_color = Color(0.55, 0.45, 0.72, 1)
 
-[node name="Route0" type="Marker2D" parent="Entities/CustomerC"]
+[node name="Route0" type="Marker2D" parent="Entities/CustomerC" index="0" unique_id=1915913505]
 
-[node name="Route1" type="Marker2D" parent="Entities/CustomerC"]
+[node name="Route1" type="Marker2D" parent="Entities/CustomerC" index="1" unique_id=542391077]
 
-[node name="Route2" type="Marker2D" parent="Entities/CustomerC"]
+[node name="Route2" type="Marker2D" parent="Entities/CustomerC" index="2" unique_id=328883148]
 position = Vector2(16, 0)
 
-[node name="Route3" type="Marker2D" parent="Entities/CustomerC"]
+[node name="Route3" type="Marker2D" parent="Entities/CustomerC" index="3" unique_id=1342883342]
 position = Vector2(16, 0)
 
-[node name="Shopkeeper" parent="Entities" instance=ExtResource("keeper")]
+[node name="Shopkeeper" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="4" unique_id=1529429590 instance=ExtResource("keeper")]
 position = Vector2(264, 56)
 
-[node name="Route0" type="Marker2D" parent="Entities/Shopkeeper"]
+[node name="Route0" type="Marker2D" parent="Entities/Shopkeeper" index="0" unique_id=1757879183]
 
-[node name="Route1" type="Marker2D" parent="Entities/Shopkeeper"]
+[node name="Route1" type="Marker2D" parent="Entities/Shopkeeper" index="1" unique_id=503683566]
 position = Vector2(32, 0)
 
-[node name="Gramophone" parent="Entities" instance=ExtResource("prop")]
+[node name="Gramophone" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="5" unique_id=547113214 instance=ExtResource("prop")]
 position = Vector2(8, 40)
 placeholder_color = Color(0.85, 0.7, 0.35, 1)
 placeholder_letter = "M"
 
-[node name="RecordStack" parent="Entities" instance=ExtResource("stack")]
+[node name="RecordStack" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="6" unique_id=1639848265 instance=ExtResource("stack")]
 position = Vector2(200, 104)
 
-[node name="Door" parent="Entities" instance=ExtResource("door")]
+[node name="Door" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="7" unique_id=1595195426 instance=ExtResource("door")]
 position = Vector2(152, 184)
 needs_item = &"RecordA"
 
-[node name="WindowDisplay" parent="Entities" instance=ExtResource("prop")]
+[node name="WindowDisplay" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="8" unique_id=56627986 instance=ExtResource("prop")]
 position = Vector2(88, 168)
 placeholder_color = Color(0.55, 0.4, 0.3, 1)
 placeholder_letter = "W"
 
-[node name="RecordA" parent="Entities" instance=ExtResource("record")]
+[node name="RecordA" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="9" unique_id=1919447275 instance=ExtResource("record")]
 position = Vector2(88, 168)
 
-[node name="Buyer" parent="Entities" instance=ExtResource("buyer")]
+[node name="Buyer" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="10" unique_id=12794813 instance=ExtResource("buyer")]
 position = Vector2(168, 184)
 facing = Vector2i(-1, 0)
 
-[node name="DisplayCase" parent="Entities" instance=ExtResource("case")]
+[node name="DisplayCase" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="11" unique_id=1888694134 instance=ExtResource("case")]
 position = Vector2(312, 40)
 
-[node name="RecordB" parent="Entities" instance=ExtResource("record")]
+[node name="RecordB" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="12" unique_id=465569258 instance=ExtResource("record")]
 position = Vector2(312, 40)
 sealed = true
 glow = true
 
-[node name="FrontDoor" parent="Waypoints" instance=ExtResource("wp")]
+[node name="FrontDoor" parent="Waypoints" parent_id_path=PackedInt32Array(2141456324) index="0" unique_id=528120400 instance=ExtResource("wp")]
 position = Vector2(152, 184)
 
-[node name="AtDisplay" parent="Waypoints" instance=ExtResource("wp")]
+[node name="AtDisplay" parent="Waypoints" parent_id_path=PackedInt32Array(2141456324) index="1" unique_id=1694116466 instance=ExtResource("wp")]
 position = Vector2(104, 168)
 
-[node name="CounterFront" parent="Waypoints" instance=ExtResource("wp")]
+[node name="CounterFront" parent="Waypoints" parent_id_path=PackedInt32Array(2141456324) index="2" unique_id=1567432039 instance=ExtResource("wp")]
 position = Vector2(216, 56)
 
-[node name="Counter" parent="Waypoints" instance=ExtResource("wp")]
+[node name="Counter" parent="Waypoints" parent_id_path=PackedInt32Array(2141456324) index="3" unique_id=1448892475 instance=ExtResource("wp")]
 position = Vector2(232, 56)

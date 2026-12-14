@@ -26,6 +26,10 @@ LevelManager="*uid://bp8fe6n4u7jud"
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom_font="uid://b4we47nd41osg"
+
 [input]
 
 move_up={

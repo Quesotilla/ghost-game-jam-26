@@ -11,29 +11,29 @@ func _ready() -> void:
 	settings_button.pressed.connect(_on_settings_pressed)
 	credits_button.pressed.connect(_on_credits_pressed)
 
-	
-	var has_save = false # Check SaveManager for Save File
+	# Check SaveManager for Save File
+	var has_save = SaveManager.has_save_file()
 	continue_button.disabled = not has_save
 	
 	new_game_button.grab_focus()
 
 
 func _on_new_game_pressed() -> void:
-	# get_tree().change_scene_to_file("res://scenes/levelselect.tscn")
+	# get_tree().change_scene_to_packed(HUB_WORLD)
 	pass
 
 
 func _on_continue_pressed() -> void:
-	# SaveManager.load_game()
-	# get_tree().change_scene_to_file("res://scenes/levelselect.tscn")
+	SaveManager.load_game()
+	# get_tree().change_scene_to_packed(HUB_WORLD)
 	pass
 
 
 func _on_settings_pressed() -> void:
-	# open settings menu?
+	# get_tree().change_scene_to_packed(SETTINGS)
 	pass
 
 
 func _on_credits_pressed() -> void:
-	# open credits
+	# get_tree().change_scene_to_packed(CREDITS)
 	pass
