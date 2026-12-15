@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://dfo0d0cvaoepi" path="res://assets/art/wall_tiles_16wX32h_3_var.png" id="2_bb07o"]
 [ext_resource type="Texture2D" uid="uid://btt6a4fl1yw61" path="res://assets/art/counter_16x_tile_3_var.png" id="3_8xx63"]
 [ext_resource type="Texture2D" uid="uid://dc7ggs8vmd2mf" path="res://assets/art/left_to_right_counter_16x_tile_3_var.png" id="4_bm1qk"]
+[ext_resource type="Texture2D" path="res://assets/placeholder/thin_wall.png" id="5_thin"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g3ug1"]
 resource_name = "Wood floor"
@@ -54,10 +55,20 @@ texture = ExtResource("4_bm1qk")
 2:0/0 = 0
 2:0/0/custom_data_0 = true
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_thin"]
+resource_name = "Thin wall (Phase)"
+texture = ExtResource("5_thin")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+0:0/0/custom_data_1 = true
+
 [resource]
 custom_data_layer_0/name = "solid"
 custom_data_layer_0/type = 1
+custom_data_layer_1/name = "thin"
+custom_data_layer_1/type = 1
 sources/0 = SubResource("TileSetAtlasSource_g3ug1")
 sources/1 = SubResource("TileSetAtlasSource_ujk6t")
 sources/2 = SubResource("TileSetAtlasSource_lhsdf")
 sources/3 = SubResource("TileSetAtlasSource_io1fb")
+sources/4 = SubResource("TileSetAtlasSource_thin")

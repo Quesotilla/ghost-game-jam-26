@@ -29,6 +29,8 @@ func _ready() -> void:
 	Sim.room_lost.connect(_on_lost)
 	Sim.room_won.connect(_on_won)
 	Sim.door_locked.connect(_on_door_locked)
+	Sim.ability_gained.connect(_on_ability_gained)
+	Sim.needs_ability.connect(_on_needs_ability)
 	Sim.rewound.connect(_refresh.unbind(1))
 	Sim.room_reset.connect(_refresh)
 	Sim.room_started.connect(_refresh)
@@ -74,6 +76,22 @@ func _on_won(_door: StringName) -> void:
 
 func _on_door_locked(_door: StringName, needs: StringName) -> void:
 	show_note("Not without %s." % needs)
+
+
+## What each power does, in one line (shown when the ghost learns it).
+const POWER_TEXT := {
+	&"possess": "Possess: face a gramophone or radio and press E to play it.",
+	&"poltergeist": "Poltergeist: walk into light objects to push them.",
+	&"phase": "Phase: walk through thin walls.",
+}
+
+
+func _on_ability_gained(ability: StringName) -> void:
+	show_note(POWER_TEXT.get(ability, "New power: %s" % ability), 3.0)
+
+
+func _on_needs_ability(_id: StringName, ability: StringName) -> void:
+	show_note("You'd need %s for that." % String(ability).capitalize())
 
 
 ## A short line at the bottom of the screen that fades out. Anything in the room can call it:

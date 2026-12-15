@@ -11,6 +11,7 @@ func _ready() -> void:
 	Sim.turn_finished.connect(_refresh.unbind(1))
 	Sim.rewound.connect(_refresh.unbind(1))
 	Sim.room_reset.connect(_refresh)
+	Sim.ability_gained.connect(_refresh.unbind(1))
 	_refresh()
 
 
@@ -27,8 +28,10 @@ func _refresh() -> void:
 		text = ""
 		return
 	var lines: Array[String] = []
-	lines.append("Rewinds: %s" % (
-		"●".repeat(Sim.ghost.charges) + "○".repeat(Sim.balance.max_charges - Sim.ghost.charges)))
+	var powers: Array = Sim.ghost.get("abilities", []).map(func(a: StringName) -> String: return String(a).capitalize())
+	lines.append("Rewinds: %s%s" % [
+		"●".repeat(Sim.ghost.charges) + "○".repeat(Sim.balance.max_charges - Sim.ghost.charges),
+		"   Powers: %s" % ", ".join(powers) if not powers.is_empty() else ""])
 	if debug:
 		var held: StringName = Sim.ghost.get("carrying", &"")
 		lines.append("Turn: %d%s" % [Sim.turn, "   Holding: %s" % held if held != &"" else ""])
@@ -37,5 +40,5 @@ func _refresh() -> void:
 			if e.has("steps"):
 				var mood := "" if e.mood == &"calm" else " (%s)" % e.mood
 				lines.append("%s: %s%s" % [id, NpcScript.describe(e), mood])
-	lines.append("Arrows/WASD move  Space wait  E take  Z rewind  R reset  F1 debug")
+	lines.append("Arrows/WASD move  Space wait  E take/use  Z rewind  R reset  F1 debug")
 	text = "\n".join(lines)
