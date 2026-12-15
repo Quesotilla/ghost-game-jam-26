@@ -17,6 +17,9 @@ extends SimObject
 @export var row_right := 3
 ## Float-bob animation speed (frames per second). 0 = no bob.
 @export var bob_fps := 6.0
+## Powers the ghost already has in this room: "possess", "poltergeist", "phase".
+## For testing a room without its pickup (later: filled from what earlier rooms gave him).
+@export var start_abilities: Array[StringName] = []
 
 var _facing := Vector2i.DOWN
 var _carrying := false
@@ -35,6 +38,12 @@ func _ready() -> void:
 	_update_frame()
 	if not Engine.is_editor_hint():
 		Sim.bumped.connect(_on_bumped)
+
+
+func to_sim() -> Dictionary:
+	var d := super()
+	d.abilities = start_abilities.duplicate()
+	return d
 
 
 func show_state(state: Dictionary, duration: float) -> void:

@@ -27,6 +27,8 @@ func _initialize() -> void:
 		"test_scare_unpaid_breaks_and_leaves", "test_scare_bagged_throws_and_she_goes_back",
 		"test_ghost_wins_the_bag_race", "test_script_file_loads",
 		"test_door_needs_the_record", "test_lost_blocks_turns_until_rewind", "test_sealed_item",
+		"test_preview_next", "test_ability_pickup_and_reset", "test_phase", "test_poltergeist",
+		"test_music", "test_switch_and_gate",
 	]:
 		current = t
 		call(t)
@@ -144,6 +146,113 @@ func test_determinism() -> void:
 		results.append([sim._snapshot_world(), sim.ghost.duplicate(true)])
 		sim.free()
 	check(results[0] == results[1], "same inputs, same result")
+
+
+func test_preview_next() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 1)),
+		"a": npc(Vector2i(3, 3), [Vector2i(3, 3), Vector2i(7, 3)])})
+	check(sim.previous_cells().is_empty(), "no previous cells at the start")
+	var before: Dictionary = sim._snapshot_world()
+	var p := sim.preview_next()
+	check(p.get(&"a") == Vector2i(4, 3), "preview: a steps right")
+	check(sim._snapshot_world() == before, "preview changes nothing")
+	sim.do_turn(&"wait")
+	check(sim.entities.a.cell == p.get(&"a"), "the preview was right")
+	check(sim.previous_cells().get(&"a") == Vector2i(3, 3), "previous cell")
+	sim.free()
+
+
+func ghost_with(cell: Vector2i, abilities: Array) -> Dictionary:
+	return {"kind": &"ghost", "cell": cell, "abilities": abilities}
+
+
+func test_ability_pickup_and_reset() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 1)),
+		"pick": {"kind": &"ability", "cell": Vector2i(2, 1), "ability": "phase"}})
+	check(not sim.has_ability(&"phase"), "no power at the start")
+	sim.do_turn(&"move_right")
+	check(sim.has_ability(&"phase"), "walking onto the pickup teaches it")
+	check(sim.entities.pick.taken, "pickup is taken")
+	sim.rewind()
+	check(sim.has_ability(&"phase"), "rewind keeps the power")
+	sim.reset_room()
+	check(not sim.has_ability(&"phase"), "reset takes it away")
+	sim.free()
+
+
+func test_phase() -> void:
+	var sim := SimWorld.new()
+	sim.balance = Balance.new()
+	sim.start_from_data(PackedStringArray(["#####", "#.~.#", "#####"]),
+		{"ghost": ghost_at(Vector2i(1, 1))})
+	check(not sim.do_turn(&"move_right"), "thin wall blocks without Phase")
+	sim.ghost.abilities.append(&"phase")
+	check(sim.do_turn(&"move_right") and sim.ghost.cell == Vector2i(2, 1), "Phase: into the thin wall")
+	check(sim.do_turn(&"move_right") and sim.ghost.cell == Vector2i(3, 1), "and out the other side")
+	check(not sim.do_turn(&"move_down"), "normal walls still block")
+	sim.free()
+
+
+func test_poltergeist() -> void:
+	var sim := make_sim({"ghost": ghost_with(Vector2i(1, 2), [&"poltergeist"]),
+		"chair": {"kind": &"prop", "cell": Vector2i(2, 2), "light": true},
+		"vase": {"kind": &"prop", "cell": Vector2i(4, 2), "fragile": true},
+		"desk": {"kind": &"prop", "cell": Vector2i(2, 3)}})
+	check(sim.do_turn(&"move_right"), "pushing is a turn")
+	check(sim.entities.chair.cell == Vector2i(3, 2), "chair slid one tile")
+	check(sim.ghost.cell == Vector2i(1, 2), "ghost stays put")
+	sim.ghost.cell = Vector2i(2, 2)
+	check(sim.do_turn(&"move_right") and sim.entities.vase.knocked, "pushed into a fragile prop: knocked")
+	check(sim.entities.chair.cell == Vector2i(3, 2), "the chair stays")
+	sim.ghost.cell = Vector2i(2, 2)
+	check(not sim.do_turn(&"move_down"), "heavy props don't move")
+	sim.ghost.cell = Vector2i(1, 1)   # off the chair's old tile (rewinds never land on him)
+	sim.rewind()
+	sim.rewind()
+	check(sim.entities.chair.cell == Vector2i(2, 2) and not sim.entities.vase.knocked, "rewind undoes pushes")
+	sim.free()
+	sim = make_sim({"ghost": ghost_at(Vector2i(1, 2)),
+		"chair": {"kind": &"prop", "cell": Vector2i(2, 2), "light": true}})
+	check(not sim.do_turn(&"move_right"), "no push without Poltergeist")
+	sim.free()
+
+
+func test_music() -> void:
+	var sim := make_sim({"ghost": ghost_with(Vector2i(1, 1), []),
+		"gramo": {"kind": &"music", "cell": Vector2i(1, 2), "radius": 5, "needs_ability": &"possess"},
+		"a": npc(Vector2i(5, 3), [Vector2i(5, 3), Vector2i(8, 3)]),
+		"g": npc(Vector2i(4, 4), [], &"guard")})
+	sim.ghost.facing = Vector2i.DOWN
+	check(not sim.do_turn(&"interact"), "can't play it without Possess")
+	sim.ghost.abilities.append(&"possess")
+	check(sim.do_turn(&"interact") and sim.entities.gramo.playing, "Possess: it plays")
+	for i in 6:
+		sim.do_turn(&"wait")
+	var d: Vector2i = sim.entities.a.cell - Vector2i(1, 2)
+	check(absi(d.x) + absi(d.y) == 1, "npc walked over to the music")
+	check(sim.entities.g.cell == Vector2i(4, 4), "the guard ignores it")
+	sim.do_turn(&"interact")
+	check(not sim.entities.gramo.playing, "turned off")
+	sim.free()
+
+
+func test_switch_and_gate() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 1)),
+		"lever": {"kind": &"switch", "cell": Vector2i(1, 2), "targets": [&"gate"]},
+		"gate": {"kind": &"gate", "cell": Vector2i(2, 1)}})
+	check(not sim.do_turn(&"move_right"), "closed gate blocks")
+	sim.ghost.facing = Vector2i.DOWN
+	check(sim.do_turn(&"interact") and sim.entities.gate.open, "lever opens the gate")
+	check(sim.do_turn(&"move_right") and sim.ghost.cell == Vector2i(2, 1), "walk through")
+	sim.ghost.facing = Vector2i.DOWN
+	sim.entities.lever.cell = Vector2i(2, 2)
+	sim.do_turn(&"interact")
+	check(sim.entities.gate.open and sim.entities.gate.closing, "won't close on the ghost")
+	sim.do_turn(&"move_left")
+	check(not sim.entities.gate.open, "closes once he's out")
+	sim.rewind()
+	check(sim.entities.gate.open, "rewind reopens it")
+	sim.free()
 
 
 func test_scare_and_flee() -> void:

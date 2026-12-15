@@ -1,0 +1,33 @@
+class_name MusicRules
+extends EntityRules
+## A gramophone or radio. The ghost Possesses it (Interact, needs the "possess" ability) to start
+## or stop the music. While it plays, calm NPCs within `radius` that follow music walk over and
+## stand next to it (see NpcRules). It still blocks its tile like any prop.
+##
+## State fields:
+##   playing      true while the music is on
+##   radius       tiles (up/down + left/right) the music reaches
+##   play_turns   0 = plays until turned off; otherwise it stops by itself after that many turns
+##   turns_left   turns left before it stops (when play_turns > 0)
+
+
+func setup(_sim: SimWorld, e: Dictionary) -> void:
+	e.merge({"solid": true, "playing": false, "radius": 4, "play_turns": 0, "turns_left": 0,
+		"needs_ability": &"possess"}, false)
+
+
+func can_interact(_e: Dictionary) -> bool:
+	return true
+
+
+func on_interact(_sim: SimWorld, _id: StringName, e: Dictionary) -> bool:
+	e.playing = not e.playing
+	e.turns_left = e.play_turns if e.playing else 0
+	return true
+
+
+func take_turn(_sim: SimWorld, _id: StringName, e: Dictionary) -> void:
+	if e.playing and e.play_turns > 0:
+		e.turns_left -= 1
+		if e.turns_left <= 0:
+			e.playing = false

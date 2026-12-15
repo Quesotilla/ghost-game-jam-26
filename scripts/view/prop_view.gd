@@ -7,6 +7,8 @@ extends SimObject
 @export var solid := true
 @export var fragile := false
 @export var blocks_sight := false
+## A ghost with Poltergeist can push it one tile by moving into it.
+@export var light := false
 
 var _knocked := false
 
@@ -19,7 +21,7 @@ func _init() -> void:
 
 func to_sim() -> Dictionary:
 	var d := super()
-	d.merge({"solid": solid, "fragile": fragile, "blocks_sight": blocks_sight})
+	d.merge({"solid": solid, "fragile": fragile, "blocks_sight": blocks_sight, "light": light})
 	return d
 
 

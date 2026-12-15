@@ -30,6 +30,12 @@ signal room_won(door_id: StringName)
 signal room_lost(item_id: StringName)
 ## The ghost stepped onto a door without the item it needs.
 signal door_locked(door_id: StringName, needs_item: StringName)
+## The ghost picked up a power ("possess", "poltergeist", "phase").
+signal ability_gained(ability: StringName)
+## The ghost tried to use something that needs a power he doesn't have yet. No turn passed.
+signal needs_ability(id: StringName, ability: StringName)
+## A gramophone or radio started or stopped (emitted by MusicView, for sound).
+signal music_changed(id: StringName, playing: bool)
 
 const GHOST_ID := &"ghost"
 const STEP_TIME := 0.12
@@ -72,6 +78,10 @@ var _rules: Dictionary = {
 	&"guard": _npc_rules,
 	&"prop": PropRules.new(),
 	&"item": ItemRules.new(),
+	&"music": MusicRules.new(),
+	&"switch": SwitchRules.new(),
+	&"gate": GateRules.new(),
+	&"ability": AbilityRules.new(),
 }
 
 
@@ -162,6 +172,7 @@ func _begin(data: Dictionary) -> void:
 		entities[id] = e
 	if not ghost.is_empty():
 		ghost.merge({"facing": Vector2i.DOWN, "abilities": []}, false)
+		ghost.abilities = ghost.abilities.map(func(a: Variant) -> StringName: return StringName(a))
 		ghost.charges = balance.max_charges
 		ghost.recharge = 0
 	# TODO: apply GameState flags here (e.g. band_awake) so they're part of the room start.
@@ -228,6 +239,41 @@ func do_turn(action: StringName) -> bool:
 	turn_finished.emit(turn)
 	_check_result()
 	return true
+
+
+## Where each NPC will be after the next turn if the ghost just waits: id -> cell. Runs the real
+## rules on the current state, then puts everything back, without emitting signals.
+## NPCs that have left the room are left out. For the footsteps preview.
+func preview_next() -> Dictionary:
+	var out := {}
+	if not started or result != &"":
+		return out
+	var saved := _snapshot_world()
+	var ghost_saved := ghost.duplicate(true)
+	for id in order:
+		rules_for(entities[id]).take_turn(self, id, entities[id])
+		_sync_held()
+	_npc_rules.spread_panic(self)
+	for id in order:
+		var e: Dictionary = entities[id]
+		if e.has("mood") and not e.get("exited", false):
+			out[id] = e.cell
+	_apply_world(saved)
+	ghost = ghost_saved
+	_sync_held()
+	return out
+
+
+## Where each NPC was one turn ago (id -> cell), or {} at the start of the room.
+func previous_cells() -> Dictionary:
+	var out := {}
+	if world_stack.size() < 2:
+		return out
+	var prev: Dictionary = world_stack[-2].entities
+	for id in prev:
+		if prev[id].has("mood") and not prev[id].get("exited", false):
+			out[id] = prev[id].cell
+	return out
 
 
 ## After a turn: did the ghost leave by a door, or is something lost for good?
@@ -306,26 +352,93 @@ func _ghost_move(dir: Vector2i) -> bool:
 	if id != &"" and rules_for(entities[id]).can_be_scared(entities[id]):
 		rules_for(entities[id]).on_scared(self, id, entities[id], ghost.cell)
 		return true   # scaring is the ghost's action; he stays put
-	if is_blocked(target):
+	if id != &"" and _is_pushable(id):
+		if _push(id, dir):
+			if balance.ghost_follows_push:
+				_ghost_enter(target)
+			return true
 		bumped.emit(GHOST_ID, dir)
 		return false
-	ghost.cell = target
+	if is_blocked(target) and not _can_phase(target):
+		bumped.emit(GHOST_ID, dir)
+		return false
+	_ghost_enter(target)
+	return true
+
+
+func _ghost_enter(cell: Vector2i) -> void:
+	ghost.cell = cell
 	# Walking onto a loose item picks it up (one at a time).
-	var item := item_at(target)
+	var item := item_at(cell)
 	if item != &"" and carried_by(GHOST_ID) == &"":
 		give_item(item, GHOST_ID)
+	# Walking onto a power pickup learns it.
+	for id in order:
+		var e: Dictionary = entities[id]
+		if e.kind == &"ability" and not e.taken and e.cell == cell:
+			e.taken = true
+			if not has_ability(e.ability):
+				ghost.abilities.append(e.ability)
+				ability_gained.emit(e.ability)
+
+
+## Phase: a thin wall with nothing solid standing in it.
+func _can_phase(cell: Vector2i) -> bool:
+	if not has_ability(&"phase") or not grid.is_thin(cell):
+		return false
+	for id in order:
+		if entities[id].cell == cell and blocks(id):
+			return false
 	return true
 
 
-## Take a free item from the tile the ghost is facing (off a counter or a display). Costs a turn.
+## Poltergeist: a light prop that isn't knocked over.
+func _is_pushable(id: StringName) -> bool:
+	var e: Dictionary = entities[id]
+	return has_ability(&"poltergeist") and e.get("light", false) and not e.get("knocked", false)
+
+
+## Slide a light prop one tile. Into a fragile prop: that one gets knocked over and the pushed
+## prop stays. Into a wall, a person or the ghost: nothing happens.
+func _push(id: StringName, dir: Vector2i) -> bool:
+	var e: Dictionary = entities[id]
+	var dest: Vector2i = e.cell + dir
+	var hit := entity_at(dest)
+	if hit != &"" and is_fragile(hit):
+		entities[hit].knocked = true
+		return true
+	if is_blocked(dest) or dest == ghost.cell:
+		return false
+	e.cell = dest
+	return true
+
+
+## Interact (E) with the tile the ghost faces: take a free item off a counter or display, or use
+## an object (a gramophone, a switch). Costs a turn only if something happened.
 func _ghost_interact() -> bool:
-	if ghost.is_empty() or carried_by(GHOST_ID) != &"":
+	if ghost.is_empty():
 		return false
-	var item := item_at(ghost.cell + ghost.facing)
-	if item == &"":
+	var cell: Vector2i = ghost.cell + ghost.facing
+	var item := item_at(cell)
+	if item != &"" and carried_by(GHOST_ID) == &"":
+		give_item(item, GHOST_ID)
+		return true
+	var id := entity_at(cell)
+	if id == &"":
 		return false
-	give_item(item, GHOST_ID)
-	return true
+	var e: Dictionary = entities[id]
+	var r := rules_for(e)
+	if not r.can_interact(e):
+		return false
+	var needs: StringName = StringName(e.get("needs_ability", &""))
+	if needs != &"" and not has_ability(needs):
+		needs_ability.emit(id, needs)
+		return false
+	return r.on_interact(self, id, e)
+
+
+func has_ability(ability: StringName) -> bool:
+	return not ghost.is_empty() and ghost.abilities.has(ability)
 
 
 static func _action_dir(action: StringName) -> Vector2i:

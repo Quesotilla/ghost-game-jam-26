@@ -24,6 +24,17 @@ func on_scared(_sim: SimWorld, _id: StringName, _e: Dictionary, _from_cell: Vect
 	pass
 
 
+## Can the ghost use it with Interact (E) while facing it? The Sim checks the entity's
+## `needs_ability` first, so rules don't have to.
+func can_interact(_e: Dictionary) -> bool:
+	return false
+
+
+## The ghost used it. Return false if nothing happened (then no turn passes).
+func on_interact(_sim: SimWorld, _id: StringName, _e: Dictionary) -> bool:
+	return false
+
+
 ## One world turn. Called in a fixed order (turn_order, then id).
 func take_turn(_sim: SimWorld, _id: StringName, _e: Dictionary) -> void:
 	pass

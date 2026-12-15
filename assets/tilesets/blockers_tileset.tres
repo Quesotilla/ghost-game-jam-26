@@ -1,0 +1,25 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/placeholder/invisible_wall.png" id="1_wall"]
+[ext_resource type="Texture2D" path="res://assets/placeholder/invisible_thin_wall.png" id="2_thin"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wall"]
+resource_name = "Invisible wall"
+texture = ExtResource("1_wall")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_thin"]
+resource_name = "Invisible thin wall (Phase)"
+texture = ExtResource("2_thin")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+0:0/0/custom_data_1 = true
+
+[resource]
+custom_data_layer_0/name = "solid"
+custom_data_layer_0/type = 1
+custom_data_layer_1/name = "thin"
+custom_data_layer_1/type = 1
+sources/0 = SubResource("TileSetAtlasSource_wall")
+sources/1 = SubResource("TileSetAtlasSource_thin")

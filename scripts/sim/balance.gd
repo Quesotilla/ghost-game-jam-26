@@ -18,6 +18,11 @@ extends Resource
 ## An NPC that walks into the ghost's tile gets scared (the ghost works like a trap).
 @export var scared_walking_into_ghost := true
 
+@export_group("Powers")
+## Poltergeist: after pushing a prop, the ghost moves into the tile it left (like pushing a box).
+## Off: he stays put, as when he scares someone.
+@export var ghost_follows_push := false
+
 @export_group("Items")
 ## How far (tiles) a scared NPC throws a bag, in the direction she runs. Stops at walls,
 ## counters, people and the ghost.

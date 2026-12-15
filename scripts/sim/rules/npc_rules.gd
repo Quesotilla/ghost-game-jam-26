@@ -10,7 +10,10 @@ extends EntityRules
 ##   threat       the cell it's fleeing from or walking toward
 ##   facing       Vector2i
 ##   carrying     item id it holds (filled in by the Sim from the item), carrying_bagged
+##   follows_music  walks over to a playing gramophone/radio in range (default: yes, not guards)
 ## Scripted NPCs (a `steps` list, see NpcScript) follow their script instead of a route.
+## Music beats the route and the script (they pick up where they left off when it stops);
+## fear beats music.
 
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
@@ -19,6 +22,7 @@ func setup(_sim: SimWorld, e: Dictionary) -> void:
 	e.merge({
 		"mood": &"calm", "route": [], "route_index": 0, "timer": 0,
 		"threat": e.cell, "facing": Vector2i.DOWN, "carrying": &"", "carrying_bagged": false,
+		"follows_music": e.kind != &"guard",
 	}, false)
 	NpcScript.setup(e)
 
@@ -60,7 +64,13 @@ func take_turn(sim: SimWorld, id: StringName, e: Dictionary) -> void:
 				_step(sim, id, e, sim.step_toward(e.cell, e.threat))
 			_count_down(e)
 		_:
-			if e.has("steps"):
+			var music := _music_for(sim, e)
+			if music != SimWorld.OFF_MAP:
+				if _distance(e.cell, music) <= 1:
+					e.facing = _dir_toward(e.cell, music, e.facing)
+				else:
+					_step(sim, id, e, sim.step_toward(e.cell, music))
+			elif e.has("steps"):
 				NpcScript.run_turn(sim, id, e, self)
 			else:
 				_route_step(sim, id, e)
@@ -84,6 +94,23 @@ func spread_panic(sim: SimWorld) -> void:
 					on_scared(sim, id, e, o.cell)
 					changed = true
 					break
+
+
+## The cell of the nearest playing music source this NPC can hear, or OFF_MAP.
+func _music_for(sim: SimWorld, e: Dictionary) -> Vector2i:
+	if not e.follows_music:
+		return SimWorld.OFF_MAP
+	var best := SimWorld.OFF_MAP
+	var best_d := 1 << 30
+	for id in sim.order:
+		var m: Dictionary = sim.entities[id]
+		if m.kind != &"music" or not m.playing:
+			continue
+		var d := _distance(e.cell, m.cell)
+		if d <= m.radius and d < best_d:
+			best = m.cell
+			best_d = d
+	return best
 
 
 func _route_step(sim: SimWorld, id: StringName, e: Dictionary) -> void:

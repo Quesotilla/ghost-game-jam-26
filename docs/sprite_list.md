@@ -48,9 +48,9 @@ a letter), so these can land in any order.
 
 These are drawn on the floor tile and show where each NPC is going.
 
-- [ ] **Blue footsteps:** the tile the NPC will step onto next turn. One per direction, or one
+- [x] **Blue footsteps:** the tile the NPC will step onto next turn. One per direction, or one
   that the code rotates. 16 x 16. A 2-frame pulse is a nice extra.
-- [ ] **Red footsteps:** the tile the NPC was on last turn. Same size and directions.
+- [x] **Red footsteps:** the tile the NPC was on last turn. Same size and directions.
 - [ ] **"Staying put" marker** (open question): for an NPC that won't move next turn, because it
   is waiting, taking or bagging. For example, feet together, or a small clock.
 - [ ] **Mood bubbles** above heads: `!` for panicked, `?` for investigating. About 8 x 8 or
@@ -58,26 +58,26 @@ These are drawn on the floor tile and show where each NPC is going.
 
 ## Props (16 x 16 unless noted)
 
-- [ ] **Window display stand:** the record sits on top of it. It stands near the front door.
+- [x] **Window display stand:** the record sits on top of it. It stands near the front door.
 - [ ] **Display case behind the counter:** standing, knocked over, and a glowing version for the
   B-side teaser. Probably 16 x 32.
 - [ ] **Cash register:** normal. A possessed version comes later, for the B-side.
 - [ ] **Record bins:** the browsing rows. They make the hidden aisle.
-- [ ] **Record stack:** standing and knocked over (it's fragile; a fleeing NPC knocks it down).
-- [ ] **Gramophone:** the "M" placeholder in the corner.
+- [x] **Record stack:** standing and knocked over (it's fragile; a fleeing NPC knocks it down).
+- [x] **Gramophone:** the "M" placeholder in the corner.
 - [ ] **Record B:** a recolour of the record sheet for the B-side record.
 
 ## Set pieces
 
 - [ ] **Front wall with a one-tile doorway.** This is the biggest piece. It needs both the bottom
   wall and the doorway tile the ghost walks out through.
-- [ ] **Front door:** closed and open. It currently sits in the doorway as a "D" placeholder.
+- [x] **Front door:** closed and open. It currently sits in the doorway as a "D" placeholder.
 - [ ] **Shop front window**, in the front wall next to the window display.
 - [ ] **Smaller back counter:** the shopkeeper's nook, with room for him, the register and the
   display case, and a one-tile gap.
 - [ ] **Shelf and counter end caps:** the ends where a counter or shelf row stops in the middle
   of the floor.
-- [ ] **Doormat or rug** at the entrance. Optional; it helps show where the door is.
+- [x] **Doormat or rug** at the entrance. Optional; it helps show where the door is.
 
 ## Characters (also needed for the shop)
 

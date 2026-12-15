@@ -17,6 +17,8 @@ extends SimObject
 @export var facing := Vector2i.DOWN
 ## Steps for a scripted NPC (data/npc_scripts/*.json). Empty = follow the Marker2D route.
 @export_file("*.json") var script_file := ""
+## Don't walk over to music (guards never do anyway).
+@export var ignores_music := false
 
 @export_group("Sprite sheets")
 ## Walking with empty hands.
@@ -66,6 +68,8 @@ func to_sim() -> Dictionary:
 	d.facing = facing
 	d.route = _markers().map(func(m: Marker2D) -> Vector2i: return Sim.pos_to_cell(m.global_position))
 	d.merge(NpcScript.load_file(script_file), true)
+	if ignores_music:
+		d.follows_music = false
 	return d
 
 

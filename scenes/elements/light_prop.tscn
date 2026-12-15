@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/elements/prop.tscn" id="1_base"]
+
+[node name="LightProp" instance=ExtResource("1_base")]
+light = true
+placeholder_color = Color(0.75, 0.6, 0.45, 1)
+placeholder_letter = "L"
