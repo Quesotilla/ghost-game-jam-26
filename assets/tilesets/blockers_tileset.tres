@@ -1,7 +1,7 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://b3vlf1n3n2vb2"]
 
-[ext_resource type="Texture2D" path="res://assets/placeholder/invisible_wall.png" id="1_wall"]
-[ext_resource type="Texture2D" path="res://assets/placeholder/invisible_thin_wall.png" id="2_thin"]
+[ext_resource type="Texture2D" uid="uid://cw28vk24iebfl" path="res://assets/placeholder/invisible_wall.png" id="1_wall"]
+[ext_resource type="Texture2D" uid="uid://6v6fhyc5e0rk" path="res://assets/placeholder/invisible_thin_wall.png" id="2_thin"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wall"]
 resource_name = "Invisible wall"

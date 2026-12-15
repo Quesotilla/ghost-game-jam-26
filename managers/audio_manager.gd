@@ -1,0 +1,171 @@
+extends Node
+
+signal play_music(stream: AudioStream, fade_duration: float)
+signal play_playlist(streams: Array[AudioStream], fade_duration: float)
+signal stop_music(fade_duration: float)
+signal play_sfx(stream: AudioStream, custom_pitch: float)
+signal stop_sfx(stream: AudioStream)
+signal stop_all_sfx()
+signal set_bus_volume(bus_name: String, volume_percent: float)
+
+const BUS_MASTER := "Master"
+const BUS_MUSIC := "Music"
+const BUS_SFX := "SFX"
+
+@onready var music_player_a: AudioStreamPlayer = AudioStreamPlayer.new()
+@onready var music_player_b: AudioStreamPlayer = AudioStreamPlayer.new()
+@onready var sfx_player_pool: Node = Node.new()
+
+const POOL_SIZE := 8
+
+# Playlist tracking variables
+var current_playlist: Array[AudioStream] = []
+var playlist_index: int = 0
+var playlist_active: bool = false
+
+func _ready() -> void:
+	add_to_group("persist")
+
+	# Connect internal audio signals to handlers
+	play_music.connect(_on_play_music)
+	play_playlist.connect(_on_play_playlist)
+	stop_music.connect(_on_stop_music)
+	play_sfx.connect(_on_play_sfx)
+	stop_sfx.connect(_on_stop_sfx)
+	stop_all_sfx.connect(_on_stop_all_sfx)
+	set_bus_volume.connect(_on_set_bus_volume)
+
+	# Setup Music Players
+	music_player_a.bus = BUS_MUSIC
+	music_player_b.bus = BUS_MUSIC
+	add_child(music_player_a)
+	add_child(music_player_b)
+
+	# Connect finished signals to automatically cycle playlist tracks
+	music_player_a.finished.connect(_on_music_player_finished)
+	music_player_b.finished.connect(_on_music_player_finished)
+
+	# Setup SFX Player Pool
+	sfx_player_pool.name = "SFXPlayerPool"
+	add_child(sfx_player_pool)
+	for i in range(POOL_SIZE):
+		var p := AudioStreamPlayer.new()
+		p.bus = BUS_SFX
+		sfx_player_pool.add_child(p)
+
+# --- PLAYLIST & MUSIC CONTROLS ---
+
+func _on_play_playlist(streams: Array[AudioStream], fade_duration: float = 1.0) -> void:
+	if streams.is_empty():
+		return
+
+	current_playlist = streams
+	playlist_index = 0
+	playlist_active = true
+	_play_current_playlist_track(fade_duration)
+
+func _play_current_playlist_track(fade_duration: float) -> void:
+	if current_playlist.is_empty():
+		return
+
+	var stream := current_playlist[playlist_index]
+	_on_play_music(stream, fade_duration)
+
+func _on_music_player_finished() -> void:
+	if not playlist_active or current_playlist.is_empty():
+		return
+
+	# Advance to the next track, wrapping around to the beginning (looping)
+	playlist_index = (playlist_index + 1) % current_playlist.size()
+	_play_current_playlist_track(2.0) # 2-second fade between course tracks
+
+func _on_play_music(stream: AudioStream, fade_duration: float = 1.0) -> void:
+	if not stream:
+		return
+
+	if music_player_a.stream == stream and music_player_a.playing:
+		return
+
+	var active_player = music_player_a if music_player_a.playing else music_player_b
+	var incoming_player = music_player_b if active_player == music_player_a else music_player_a
+
+	incoming_player.stream = stream
+	incoming_player.volume_db = -80.0
+	incoming_player.play()
+
+	var tween := create_tween().set_parallel(true)
+	if active_player.playing:
+		tween.tween_property(active_player, "volume_db", -80.0, fade_duration)
+	tween.tween_property(incoming_player, "volume_db", 0.0, fade_duration)
+
+	if active_player.playing:
+		await tween.finished
+		active_player.stop()
+
+func _on_stop_music(fade_duration: float = 1.0) -> void:
+	playlist_active = false
+	current_playlist.clear()
+
+	var active_player = music_player_a if music_player_a.playing else music_player_b
+	if not active_player.playing:
+		return
+
+	var tween := create_tween()
+	tween.tween_property(active_player, "volume_db", -80.0, fade_duration)
+	await tween.finished
+	active_player.stop()
+
+# --- SFX ---
+func _on_play_sfx(stream: AudioStream, custom_pitch: float = 1.0) -> void:
+	for player in sfx_player_pool.get_children():
+		if not player.playing:
+			player.stream = stream
+			player.pitch_scale = custom_pitch
+			player.play()
+			return
+	var fallback_player: AudioStreamPlayer = sfx_player_pool.get_child(0)
+	fallback_player.stream = stream
+	fallback_player.play()
+
+func _on_stop_sfx(stream: AudioStream) -> void:
+	if not stream:
+		return
+
+	for player in sfx_player_pool.get_children():
+		if player.playing and player.stream == stream:
+			player.stop()
+
+func _on_stop_all_sfx() -> void:
+	for player in sfx_player_pool.get_children():
+		if player.playing:
+			player.stop()
+
+# --- VOLUME CONTROLS ---
+func _on_set_bus_volume(bus_name: String, volume_percent: float) -> void:
+	var bus_idx := AudioServer.get_bus_index(bus_name)
+	if bus_idx == -1: return
+	if volume_percent <= 0.0:
+		AudioServer.set_bus_mute(bus_idx, true)
+	else:
+		AudioServer.set_bus_mute(bus_idx, false)
+		AudioServer.set_bus_volume_db(bus_idx, linear_to_db(volume_percent))
+
+func get_bus_volume(bus_name: String) -> float:
+	var bus_idx := AudioServer.get_bus_index(bus_name)
+	if bus_idx == -1 or AudioServer.is_bus_mute(bus_idx): return 0.0
+	return db_to_linear(AudioServer.get_bus_volume_db(bus_idx))
+
+func save() -> Dictionary:
+	return {
+		"master": get_bus_volume(BUS_MASTER),
+		"music": get_bus_volume(BUS_MUSIC),
+		"sfx": get_bus_volume(BUS_SFX),
+	}
+
+func load_data(data: Dictionary = {}) -> void:
+	if data.is_empty():
+		return
+
+	_on_set_bus_volume(BUS_MASTER, clampf(float(data.get("master", 1.0)), 0.0, 1.5))
+	_on_set_bus_volume(BUS_MUSIC, clampf(float(data.get("music", 1.0)), 0.0, 1.5))
+	_on_set_bus_volume(BUS_SFX, clampf(float(data.get("sfx", 1.0)), 0.0, 1.5))
