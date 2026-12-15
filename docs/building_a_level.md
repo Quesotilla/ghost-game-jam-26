@@ -53,10 +53,25 @@ what its Inspector settings are. **After that, only the game rules move things.*
 | **Floor** | Floor tiles. Anywhere without any tile on any layer counts as a wall, so you don't need walls around the sides. |
 | **Walls** | The back wall (two rows tall) and **thin walls** (see Phase, below). |
 | **Furniture** | Counters and shelves. |
+| **Blockers** | Invisible walls: shown in the editor, hidden in the game (see below). |
 
 A tile blocks movement if it's marked **solid**: in the TileSet editor, *Custom Data > solid*. The
 wall, counter and thin-wall tiles are already solid; floor tiles aren't. If you add a new tile to
 the TileSet, tick *solid* on it if it should block.
+
+### Invisible walls (for rooms drawn with big sprites)
+
+When part of a room is a big static sprite (a building front on the street, a stage, a bar)
+instead of wall tiles, close it off with the **Blockers** layer:
+
+1. Select the **Blockers** layer (it's in every room, from `room_base`).
+2. Paint the red hatched **Invisible wall** tile over everything that should block.
+   The purple **Invisible thin wall (Phase)** tile blocks too, but a ghost with Phase can pass.
+3. Play: the red tiles are gone, but nobody can walk there.
+
+In the editor the Blockers layer draws on top of everything, so you can see what's blocked. To
+see the sprites underneath, hide the layer with the eye icon in the Scene tree. It's only hidden
+in the editor; the walls still work in the game.
 
 **Thin walls** are the purple *Thin wall (Phase)* tile on the Walls layer. They're solid, plus the
 *thin* custom data, which lets a ghost with **Phase** walk through. Everyone else is blocked.
