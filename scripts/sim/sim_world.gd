@@ -230,6 +230,41 @@ func do_turn(action: StringName) -> bool:
 	return true
 
 
+## Where each NPC will be after the next turn if the ghost just waits: id -> cell. Runs the real
+## rules on the current state, then puts everything back, without emitting signals.
+## NPCs that have left the room are left out. For the footsteps preview.
+func preview_next() -> Dictionary:
+	var out := {}
+	if not started or result != &"":
+		return out
+	var saved := _snapshot_world()
+	var ghost_saved := ghost.duplicate(true)
+	for id in order:
+		rules_for(entities[id]).take_turn(self, id, entities[id])
+		_sync_held()
+	_npc_rules.spread_panic(self)
+	for id in order:
+		var e: Dictionary = entities[id]
+		if e.has("mood") and not e.get("exited", false):
+			out[id] = e.cell
+	_apply_world(saved)
+	ghost = ghost_saved
+	_sync_held()
+	return out
+
+
+## Where each NPC was one turn ago (id -> cell), or {} at the start of the room.
+func previous_cells() -> Dictionary:
+	var out := {}
+	if world_stack.size() < 2:
+		return out
+	var prev: Dictionary = world_stack[-2].entities
+	for id in prev:
+		if prev[id].has("mood") and not prev[id].get("exited", false):
+			out[id] = prev[id].cell
+	return out
+
+
 ## After a turn: did the ghost leave by a door, or is something lost for good?
 func _check_result() -> void:
 	if ghost.is_empty():

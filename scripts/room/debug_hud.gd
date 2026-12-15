@@ -1,6 +1,9 @@
 extends Label
-## Placeholder HUD: rewind charges, turn count, what the ghost holds, where each scripted NPC is
-## in its script, and a stand-in game-over line. Replace with Tanner's art later.
+## Placeholder HUD: rewind charges and the keys. Press F1 for the debug lines too (turn count,
+## what the ghost holds, where each scripted NPC is in its script). Replace with Tanner's art later.
+
+## Start with the debug lines showing.
+@export var debug := false
 
 
 func _ready() -> void:
@@ -11,21 +14,28 @@ func _ready() -> void:
 	_refresh()
 
 
+func _unhandled_key_input(event: InputEvent) -> void:
+	var k := event as InputEventKey
+	if k and k.pressed and not k.echo and k.keycode == KEY_F1:
+		debug = not debug
+		_refresh()
+		get_viewport().set_input_as_handled()
+
+
 func _refresh() -> void:
 	if Sim.ghost.is_empty():
 		text = ""
 		return
 	var lines: Array[String] = []
-	var held: StringName = Sim.ghost.get("carrying", &"")
-	lines.append("Rewinds: %s   Turn: %d%s" % [
-		"●".repeat(Sim.ghost.charges) + "○".repeat(Sim.balance.max_charges - Sim.ghost.charges),
-		Sim.turn,
-		"   Holding: %s" % held if held != &"" else "",
-	])
-	for id in Sim.order:
-		var e: Dictionary = Sim.entities[id]
-		if e.has("steps"):
-			var mood := "" if e.mood == &"calm" else " (%s)" % e.mood
-			lines.append("%s: %s%s" % [id, NpcScript.describe(e), mood])
-	lines.append("Arrows/WASD move  Space wait  E take  Z rewind  R reset")
+	lines.append("Rewinds: %s" % (
+		"●".repeat(Sim.ghost.charges) + "○".repeat(Sim.balance.max_charges - Sim.ghost.charges)))
+	if debug:
+		var held: StringName = Sim.ghost.get("carrying", &"")
+		lines.append("Turn: %d%s" % [Sim.turn, "   Holding: %s" % held if held != &"" else ""])
+		for id in Sim.order:
+			var e: Dictionary = Sim.entities[id]
+			if e.has("steps"):
+				var mood := "" if e.mood == &"calm" else " (%s)" % e.mood
+				lines.append("%s: %s%s" % [id, NpcScript.describe(e), mood])
+	lines.append("Arrows/WASD move  Space wait  E take  Z rewind  R reset  F1 debug")
 	text = "\n".join(lines)

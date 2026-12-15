@@ -7,8 +7,9 @@
 [ext_resource type="PackedScene" path="res://scenes/elements/door_exit.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://scenes/elements/ghost.tscn" id="ghost"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_shopkeeper.tscn" id="keeper"]
-[ext_resource type="PackedScene" path="res://scenes/elements/prop.tscn" id="prop"]
 [ext_resource type="PackedScene" path="res://scenes/elements/item_record.tscn" id="record"]
+[ext_resource type="PackedScene" path="res://scenes/elements/gramophone.tscn" id="gramo"]
+[ext_resource type="PackedScene" path="res://scenes/elements/window_display.tscn" id="window"]
 [ext_resource type="PackedScene" path="res://scenes/elements/record_stack.tscn" id="stack"]
 [ext_resource type="PackedScene" path="res://scenes/elements/waypoint.tscn" id="wp"]
 
@@ -82,10 +83,8 @@ position = Vector2(264, 56)
 [node name="Route1" type="Marker2D" parent="Entities/Shopkeeper" index="1" unique_id=503683566]
 position = Vector2(32, 0)
 
-[node name="Gramophone" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="5" unique_id=547113214 instance=ExtResource("prop")]
+[node name="Gramophone" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="5" unique_id=547113214 instance=ExtResource("gramo")]
 position = Vector2(8, 40)
-placeholder_color = Color(0.85, 0.7, 0.35, 1)
-placeholder_letter = "M"
 
 [node name="RecordStack" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="6" unique_id=1639848265 instance=ExtResource("stack")]
 position = Vector2(200, 104)
@@ -94,10 +93,8 @@ position = Vector2(200, 104)
 position = Vector2(152, 184)
 needs_item = &"RecordA"
 
-[node name="WindowDisplay" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="8" unique_id=56627986 instance=ExtResource("prop")]
+[node name="WindowDisplay" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="8" unique_id=56627986 instance=ExtResource("window")]
 position = Vector2(88, 168)
-placeholder_color = Color(0.55, 0.4, 0.3, 1)
-placeholder_letter = "W"
 
 [node name="RecordA" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="9" unique_id=1919447275 instance=ExtResource("record")]
 position = Vector2(88, 168)

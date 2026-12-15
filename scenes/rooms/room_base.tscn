@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://c13vxnl3q5a3p" path="res://scripts/room/tile_grid.gd" id="3_ssqhp"]
 [ext_resource type="Script" uid="uid://byvc7dfqefyw0" path="res://scripts/room/debug_hud.gd" id="4_ql374"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_overlay.tscn" id="5_overlay"]
+[ext_resource type="Script" path="res://scripts/room/footsteps_overlay.gd" id="6_steps"]
 
 [node name="Room" type="Node2D" unique_id=28050195]
 script = ExtResource("1_8w0xn")
@@ -20,6 +21,9 @@ tile_set = ExtResource("2_a820y")
 
 [node name="TileGrid" type="Node2D" parent="." unique_id=1128257633]
 script = ExtResource("3_ssqhp")
+
+[node name="Footsteps" type="Node2D" parent="." unique_id=1730462211]
+script = ExtResource("6_steps")
 
 [node name="Entities" type="Node2D" parent="." unique_id=590002626]
 y_sort_enabled = true

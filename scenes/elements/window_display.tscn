@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/elements/prop.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/art/window_display_stand.png" id="2_art"]
+
+[node name="WindowDisplay" instance=ExtResource("1_base")]
+placeholder_color = Color(0.55, 0.4, 0.3, 1)
+placeholder_letter = "W"
+
+[node name="Sprite" type="Sprite2D" parent="." index="0"]
+texture = ExtResource("2_art")

@@ -19,8 +19,8 @@ func _ready() -> void:
 
 
 func _on_new_game_pressed() -> void:
-	# get_tree().change_scene_to_packed(HUB_WORLD)
-	pass
+	# The shop is the first level. Swap for the hub world once it exists.
+	get_tree().change_scene_to_file("res://scenes/rooms/shop.tscn")
 
 
 func _on_continue_pressed() -> void:

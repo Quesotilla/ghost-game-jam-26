@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/elements/prop.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/art/Gramophone.png" id="2_art"]
+
+[node name="Gramophone" instance=ExtResource("1_base")]
+placeholder_color = Color(0.85, 0.7, 0.35, 1)
+placeholder_letter = "M"
+
+[node name="Sprite" type="Sprite2D" parent="." index="0"]
+position = Vector2(0, -16)
+texture = ExtResource("2_art")

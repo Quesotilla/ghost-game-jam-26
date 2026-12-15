@@ -27,6 +27,7 @@ func _initialize() -> void:
 		"test_scare_unpaid_breaks_and_leaves", "test_scare_bagged_throws_and_she_goes_back",
 		"test_ghost_wins_the_bag_race", "test_script_file_loads",
 		"test_door_needs_the_record", "test_lost_blocks_turns_until_rewind", "test_sealed_item",
+		"test_preview_next",
 	]:
 		current = t
 		call(t)
@@ -144,6 +145,20 @@ func test_determinism() -> void:
 		results.append([sim._snapshot_world(), sim.ghost.duplicate(true)])
 		sim.free()
 	check(results[0] == results[1], "same inputs, same result")
+
+
+func test_preview_next() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 1)),
+		"a": npc(Vector2i(3, 3), [Vector2i(3, 3), Vector2i(7, 3)])})
+	check(sim.previous_cells().is_empty(), "no previous cells at the start")
+	var before: Dictionary = sim._snapshot_world()
+	var p := sim.preview_next()
+	check(p.get(&"a") == Vector2i(4, 3), "preview: a steps right")
+	check(sim._snapshot_world() == before, "preview changes nothing")
+	sim.do_turn(&"wait")
+	check(sim.entities.a.cell == p.get(&"a"), "the preview was right")
+	check(sim.previous_cells().get(&"a") == Vector2i(3, 3), "previous cell")
+	sim.free()
 
 
 func test_scare_and_flee() -> void:
