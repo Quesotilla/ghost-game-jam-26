@@ -3,7 +3,7 @@ extends Node
 signal play_music(stream: AudioStream, fade_duration: float)
 signal play_playlist(streams: Array[AudioStream], fade_duration: float)
 signal stop_music(fade_duration: float)
-signal play_sfx(stream: AudioStream, custom_pitch: float)
+signal play_sfx(stream: AudioStream, custom_pitch: float, variance: bool)
 signal stop_sfx(stream: AudioStream)
 signal stop_all_sfx()
 signal set_bus_volume(bus_name: String, volume_percent: float)
@@ -15,6 +15,7 @@ const BUS_SFX := "SFX"
 @onready var music_player_a: AudioStreamPlayer = AudioStreamPlayer.new()
 @onready var music_player_b: AudioStreamPlayer = AudioStreamPlayer.new()
 @onready var sfx_player_pool: Node = Node.new()
+@onready var rng = RandomNumberGenerator.new()
 
 const POOL_SIZE := 8
 
@@ -116,11 +117,14 @@ func _on_stop_music(fade_duration: float = 1.0) -> void:
 	active_player.stop()
 
 # --- SFX ---
-func _on_play_sfx(stream: AudioStream, custom_pitch: float = 1.0) -> void:
+func _on_play_sfx(stream: AudioStream, custom_pitch: float = 1.0, variance: bool = true) -> void:
 	for player in sfx_player_pool.get_children():
 		if not player.playing:
 			player.stream = stream
-			player.pitch_scale = custom_pitch
+			if variance:
+				player.pitch_scale = custom_pitch + rng.randf_range(-0.2,0.2)
+			else:
+				player.pitch_scale = custom_pitch
 			player.play()
 			return
 	var fallback_player: AudioStreamPlayer = sfx_player_pool.get_child(0)
@@ -169,3 +173,6 @@ func load_data(data: Dictionary = {}) -> void:
 	_on_set_bus_volume(BUS_MASTER, clampf(float(data.get("master", 1.0)), 0.0, 1.5))
 	_on_set_bus_volume(BUS_MUSIC, clampf(float(data.get("music", 1.0)), 0.0, 1.5))
 	_on_set_bus_volume(BUS_SFX, clampf(float(data.get("sfx", 1.0)), 0.0, 1.5))
+	
+	
+	
