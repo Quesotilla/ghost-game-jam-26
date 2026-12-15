@@ -1,0 +1,222 @@
+# Building a level
+
+How to build a playable room in the Godot editor without touching code. You paint tiles, drag in
+pieces, and set their options in the Inspector; the game rules take it from there.
+
+To see every piece working before you start, open **`scenes/rooms/powers_sandbox.tscn`** and press
+**F6**. For a finished room, look at **`scenes/rooms/shop.tscn`**.
+
+---
+
+## Quick start: a room in 10 steps
+
+1. **Scene > New Inherited Scene…** and pick `scenes/rooms/room_base.tscn`.
+   (Never start from an empty scene. The base room has the camera, the HUD and the rules hookup.)
+2. Rename the root node (e.g. `JazzClub`) and save it as `scenes/rooms/jazz_club.tscn`.
+3. Select the **Floor** layer and paint the floor with the *Wood floor* tiles.
+4. Select **Walls** and paint the back wall along the top: two rows, the top half of the wall
+   tile in the first row and the bottom half in the row under it.
+5. Select **Furniture** and paint counters and shelves.
+6. Drag `scenes/elements/ghost.tscn` from the FileSystem panel onto the **Entities** node. Move it
+   to where the player starts. It snaps to the grid by itself.
+7. Drag in `door_exit.tscn` (under **Entities**) where the player gets out.
+8. Drag in a record (`item_record.tscn`), and on the door set **Needs Item** to the record's
+   node name (e.g. `RecordA`). Now the room is won by walking out with the record.
+9. Add a person: drag `npc_customer.tscn` under **Entities**, then give it a walking route (see
+   [People](#people)).
+10. Press **F6** to play the room. Press **F1** in the game for the debug lines.
+
+That's a complete room. Everything below is about the pieces you can add.
+
+---
+
+## How the room works (the one thing to know)
+
+The room is a grid of 16 × 16 px tiles. Every key press is one **turn**: the ghost does one thing,
+then every person and object takes one step. The player can **rewind** (Z) the world one turn,
+or **reset** (R) the room.
+
+You place things in the editor; when the room starts, each piece tells the game where it is and
+what its Inspector settings are. **After that, only the game rules move things.** So:
+
+- **Put every piece directly under `Entities`.** Not inside another piece, not elsewhere in the tree.
+- **The node name is the piece's ID.** Doors, switches and NPC scripts refer to other pieces by
+  name. Names must be unique in the room (Godot already enforces that under one parent).
+- **Positions snap to the tile grid.** If something looks off-grid, drag it a little and it snaps.
+
+---
+
+## Tiles
+
+| Layer | What goes on it |
+|---|---|
+| **Floor** | Floor tiles. Anywhere without any tile on any layer counts as a wall, so you don't need walls around the sides. |
+| **Walls** | The back wall (two rows tall) and **thin walls** (see Phase, below). |
+| **Furniture** | Counters and shelves. |
+
+A tile blocks movement if it's marked **solid**: in the TileSet editor, *Custom Data > solid*. The
+wall, counter and thin-wall tiles are already solid; floor tiles aren't. If you add a new tile to
+the TileSet, tick *solid* on it if it should block.
+
+**Thin walls** are the purple *Thin wall (Phase)* tile on the Walls layer. They're solid, plus the
+*thin* custom data, which lets a ghost with **Phase** walk through. Everyone else is blocked.
+
+---
+
+## The pieces (`scenes/elements/`)
+
+Placeholder art: anything without a sprite draws as a coloured square or circle with a letter, so
+you can build a room before its art exists. Add a `Sprite2D` child named `Sprite` to give it art.
+
+| Scene | Letter | What it is | Inspector settings that matter |
+|---|---|---|---|
+| `ghost.tscn` | G | The player. One per room. | **Start Abilities**: powers he already has here (for testing) |
+| `npc_customer.tscn` | ● | A person who walks a route and panics when scared | Route markers (see below), **Ignores Music** |
+| `npc_shopkeeper.tscn` | K | A **guard**: walks toward trouble instead of fleeing | **Is Guard** (already on) |
+| `npc_buyer.tscn` | ● | A person who follows a script (the shop's buyer) | **Script File** |
+| `prop.tscn` | P | Any furniture or object | **Solid**, **Fragile**, **Blocks Sight**, **Light** |
+| `record_stack.tscn` | S | A fragile prop: a fleeing person knocks it over, then it blocks its tile | |
+| `light_prop.tscn` | L | A prop the ghost can push with **Poltergeist** | |
+| `window_display.tscn` | W | Display stand; put a record on the same tile | |
+| `item_record.tscn` | R | A record. Walk onto it to pick it up, or face it and press E | **Sealed** (can't be taken), **Glow** |
+| `display_case.tscn` | C | Holds a sealed record (the B-side teaser) and shows a line when the ghost gets close | **Teaser Text**, **Teaser Range** |
+| `door_exit.tscn` | D | The way out. Walking onto it with the needed item wins the room | **Needs Item** |
+| `gramophone.tscn` | M | Music. The ghost plays it with **Possess** | **Radius**, **Play Turns**, **Needs Ability** |
+| `switch.tscn` | S | A lever. Press E facing it to open/close gates | **Targets** (gate node names), **Needs Ability** |
+| `gate.tscn` | = | A gate inside the room. Closed: blocks walking and sight | **Start Open** |
+| `ability_pickup.tscn` | Ps/Pg/Ph | Teaches the ghost a power when he moves onto it | **Ability** |
+| `waypoint.tscn` | ◇ | A named spot for NPC scripts (goes under **Waypoints**, not Entities) | its name |
+
+Common to everything under Entities: **Turn Order** (lower acts first each turn; only matters when
+two people want the same tile) and **Sim Id** (leave empty; the node name is used).
+
+---
+
+## People
+
+**Walking route.** Add `Marker2D` children to the NPC (right-click it > Add Child Node > Marker2D)
+and drag them onto tiles. The NPC walks to each marker in order and loops back to the first. The
+route is drawn as a yellow line in the editor.
+- Two markers on the same tile = the NPC waits there one turn.
+- No markers = the NPC stands still.
+- People find their own way around walls and furniture between markers.
+
+**Scared.** When the ghost walks into a person, they run away from him for a few turns, then go
+back to their route. Anyone who can see a running person (same row or column, within 4 tiles,
+nothing in between) panics too. Guards walk over to see what's going on instead. A running person
+who bumps into a fragile prop knocks it over.
+
+**Music.** While a gramophone plays, calm people within its radius walk over and stand next to it.
+Guards don't, and neither does anyone with **Ignores Music** ticked. When it stops, they go back
+to what they were doing. Fear beats music.
+
+**Next move.** In the game, blue footsteps show where each person steps next turn, red footsteps
+where they came from. That's how the player plans, so test that your room is readable with them.
+
+### Scripted people (like the shop's buyer)
+
+For someone who does a sequence of things instead of looping, set **Script File** to a JSON file
+in `data/npc_scripts/`. Copy `shop_buyer.json` and change it:
+
+```json
+{
+  "exit_waypoint": "FrontDoor",
+  "steps": [
+    {"do": "walk", "to": "AtDisplay"},
+    {"do": "take", "item": "RecordA"},
+    {"do": "walk", "to": "CounterFront"},
+    {"do": "put",  "item": "RecordA", "on": "Counter"},
+    {"do": "wait", "turns": 3},
+    {"do": "bag",  "item": "RecordA"},
+    {"do": "take", "item": "RecordA"},
+    {"do": "walk", "to": "FrontDoor"},
+    {"do": "exit"}
+  ],
+  "when_scared": [
+    {"if": "carrying_unbagged", "then": "break_item_and_leave"},
+    {"if": "carrying_bagged",   "then": "throw_item"},
+    {"else": "resume"}
+  ]
+}
+```
+
+- **Steps:** `walk` (to a waypoint), `take` (an item on or next to her tile), `put` (an item on a
+  waypoint, which can be a counter tile), `wait` (some turns), `bag` (wrap the item), `exit`
+  (leave the room with whatever she holds).
+- **`when_scared`**: the first rule that matches wins. Conditions: `carrying`,
+  `carrying_unbagged`, `carrying_bagged`. Actions: `resume`, `leave`, `break_item_and_leave`,
+  `drop_item`, `throw_item`.
+- `"to"`, `"on"` and `exit_waypoint` are **waypoint names**: add `waypoint.tscn` under the room's
+  **Waypoints** node and name it. `"item"` is an item's node name.
+- If an NPC walks out with the record, or breaks it and leaves, the room is lost (the player
+  can still rewind).
+
+---
+
+## The ghost's powers
+
+The ghost starts with **move, wait, scare, take (E), rewind (Z), reset (R)**. Powers are learned
+from an `ability_pickup.tscn` in the room. To test a room as if he already had one, add it to the
+ghost's **Start Abilities** (`possess`, `poltergeist` or `phase`).
+
+| Power | What it does | What you build for it |
+|---|---|---|
+| **Possess** | Face a gramophone, press E: it plays (or stops) | `gramophone.tscn` with people nearby |
+| **Poltergeist** | Walk into a light prop: it slides one tile. Pushed into a fragile prop, it knocks that over | `light_prop.tscn`, or **Light** on any prop |
+| **Phase** | Walk through thin walls | the *Thin wall (Phase)* tile |
+
+Without the power, trying it shows a short hint at the bottom of the screen. A **rewind** keeps a
+power the ghost has learned; a **reset** takes away powers learned in this room.
+
+---
+
+## Switches and gates
+
+1. Put a `gate.tscn` in a doorway or gap.
+2. Put a `switch.tscn` somewhere, and add the gate's node name to its **Targets**.
+3. In the game, face the switch and press E: every target gate opens or closes. A gate won't close
+   on someone standing in it; it waits until the tile is clear.
+
+One switch can work several gates, and several switches can work one gate.
+
+---
+
+## Tuning numbers
+
+`data/balance.tres` (open it in the Inspector): rewind charges and recharge, how long people flee,
+how far they see, how long guards investigate, how far a bag is thrown, and whether the ghost
+follows a prop he pushes. These are global for the whole game, so mention it to the team if you
+change one.
+
+---
+
+## Trying out your room
+
+- **F6** plays the scene you have open. **F1** in the game shows turn count and NPC script progress.
+- If something's wrong, look at the **Output** panel for lines starting with **`Sim:`**:
+
+| Message | Meaning |
+|---|---|
+| `duplicate id 'X'` | Two pieces share a name or Sim Id. Rename one. |
+| `'X' registered after the room started` | A piece was added while the game runs. Place everything in the editor. |
+| `X's script: step N: no waypoint named 'Y'` | The JSON names a waypoint that isn't under Waypoints (check spelling). |
+| `X's script: step N: no item named 'Y'` | The JSON names an item that isn't in the room. |
+| `duplicate waypoint 'X'` | Two waypoints share a name. |
+
+- Play it like a player: can you see what each person will do next? Is there a moment where a
+  rewind is the clever move? Then hand it to someone who hasn't seen it.
+
+## Team rules
+
+- **One person per room scene at a time.** `.tscn` files merge badly. Say in chat which room
+  you're working on.
+- Work on a branch per room, and merge to `main` when it plays.
+- **Don't edit `room_base.tscn` or the files in `scenes/elements/`** without a heads-up: every
+  room uses them. To change one piece in your room, change it in your room (the Inspector).
+
+## Design tips
+
+- One new idea per room. The shop teaches scare + rewind; the next room adds one thing.
+- Make the next move readable: routes that are easy to follow beat clever ones.
+- Give rewind a reason: a moment where the player's first try goes wrong in an interesting way.
+- Keep rooms small. 12 × 10 tiles is plenty.
