@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://s1rtleo78hif"
+path="res://.godot/imported/Erik Satie - Gymnopédie No.1.mp3-f89e37ce9aa98632d5d54cd1f781909f.mp3str"
+
+[deps]
+
+source_file="res://assets/art/Music/Erik Satie - Gymnopédie No.1.mp3"
+dest_files=["res://.godot/imported/Erik Satie - Gymnopédie No.1.mp3-f89e37ce9aa98632d5d54cd1f781909f.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

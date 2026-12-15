@@ -5,6 +5,9 @@ extends Control
 @onready var settings_button = $MC/VB/PC/MC/VB/SettingsButton
 @onready var credits_button = $MC/VB/PC/MC/VB/CreditsButton
 
+const MENU_CLICK: AudioStream = preload("res://assets/art/SFX/option selected.wav")
+const MENU_HOVER: AudioStream = preload("res://assets/art/SFX/option hover.wav")
+
 func _ready() -> void:
 	new_game_button.pressed.connect(_on_new_game_pressed)
 	continue_button.pressed.connect(_on_continue_pressed)
@@ -20,20 +23,27 @@ func _ready() -> void:
 
 func _on_new_game_pressed() -> void:
 	# The shop is the first level. Swap for the hub world once it exists.
+	_on_option_sfx_pressed()
 	get_tree().change_scene_to_file("res://scenes/rooms/shop.tscn")
 
 
 func _on_continue_pressed() -> void:
+	_on_option_sfx_pressed()
 	SaveManager.load_game()
 	# get_tree().change_scene_to_packed(HUB_WORLD)
 	pass
 
 
 func _on_settings_pressed() -> void:
+	_on_option_sfx_pressed()
 	# get_tree().change_scene_to_packed(SETTINGS)
 	pass
 
 
 func _on_credits_pressed() -> void:
+	_on_option_sfx_pressed()
 	# get_tree().change_scene_to_packed(CREDITS)
 	pass
+
+func _on_option_sfx_pressed() -> void:
+	AudioManager.play_sfx.emit(MENU_CLICK)
