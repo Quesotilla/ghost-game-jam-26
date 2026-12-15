@@ -4,7 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://dfo0d0cvaoepi" path="res://assets/art/wall_tiles_16wX32h_3_var.png" id="2_bb07o"]
 [ext_resource type="Texture2D" uid="uid://btt6a4fl1yw61" path="res://assets/art/counter_16x_tile_3_var.png" id="3_8xx63"]
 [ext_resource type="Texture2D" uid="uid://dc7ggs8vmd2mf" path="res://assets/art/left_to_right_counter_16x_tile_3_var.png" id="4_bm1qk"]
-[ext_resource type="Texture2D" path="res://assets/placeholder/thin_wall.png" id="5_thin"]
+[ext_resource type="Texture2D" uid="uid://xoc5ociqgupy" path="res://assets/placeholder/thin_wall.png" id="5_thin"]
+[ext_resource type="Texture2D" uid="uid://camvycue2fwnv" path="res://assets/art/corner_counter_down.png" id="6_cdown"]
+[ext_resource type="Texture2D" uid="uid://uu1os81qplo1" path="res://assets/art/corner_counter_up.png" id="7_cup"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g3ug1"]
 resource_name = "Wood floor"
@@ -62,6 +64,31 @@ texture = ExtResource("5_thin")
 0:0/0/custom_data_0 = true
 0:0/0/custom_data_1 = true
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cdown"]
+resource_name = "Corner counter (flap closed)"
+texture = ExtResource("6_cdown")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+1:1/0 = 0
+1:1/0/custom_data_0 = true
+2:1/0 = 0
+2:1/0/custom_data_0 = true
+1:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cup"]
+resource_name = "Corner counter (flap open)"
+texture = ExtResource("7_cup")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+1:1/0 = 0
+1:1/0/custom_data_0 = true
+2:0/0 = 0
+2:1/0 = 0
+
 [resource]
 custom_data_layer_0/name = "solid"
 custom_data_layer_0/type = 1
@@ -72,3 +99,5 @@ sources/1 = SubResource("TileSetAtlasSource_ujk6t")
 sources/2 = SubResource("TileSetAtlasSource_lhsdf")
 sources/3 = SubResource("TileSetAtlasSource_io1fb")
 sources/4 = SubResource("TileSetAtlasSource_thin")
+sources/5 = SubResource("TileSetAtlasSource_cdown")
+sources/6 = SubResource("TileSetAtlasSource_cup")

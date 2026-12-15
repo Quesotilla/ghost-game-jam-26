@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://byvc7dfqefyw0" path="res://scripts/room/debug_hud.gd" id="4_ql374"]
 [ext_resource type="PackedScene" path="res://scenes/ui/room_overlay.tscn" id="5_overlay"]
 [ext_resource type="Script" path="res://scripts/room/footsteps_overlay.gd" id="6_steps"]
+[ext_resource type="Script" path="res://scripts/room/blockers_layer.gd" id="7_block"]
+[ext_resource type="TileSet" path="res://assets/tilesets/blockers_tileset.tres" id="8_blockts"]
 
 [node name="Room" type="Node2D" unique_id=28050195]
 script = ExtResource("1_8w0xn")
@@ -29,6 +31,11 @@ script = ExtResource("6_steps")
 y_sort_enabled = true
 
 [node name="Waypoints" type="Node2D" parent="." unique_id=2141456324]
+
+[node name="Blockers" type="TileMapLayer" parent="." unique_id=1859230741]
+z_index = 100
+tile_set = ExtResource("8_blockts")
+script = ExtResource("7_block")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1205443591]
 

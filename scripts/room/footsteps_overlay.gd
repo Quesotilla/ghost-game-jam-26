@@ -4,13 +4,15 @@ extends Node2D
 ## ghost just waits), red footsteps on the tile they came from. Lives in room_base.tscn, between
 ## the tile layers and Entities, so it draws on the floor under everyone.
 ##
-## Sheets: one row of frames (a pulse), footsteps pointing UP; they're rotated to the direction
-## of the step. An NPC that stays put gets no footsteps.
+## Sheets: one row of frames (a pulse), footsteps pointing the way `art_facing` says; they're
+## rotated to the direction of the step. An NPC that stays put gets no footsteps.
 
 @export var next_sheet: Texture2D = preload("res://assets/art/Blue_Footsteps-Sheet.png")
 @export var last_sheet: Texture2D = preload("res://assets/art/Red_Footsteps-Sheet.png")
 @export var frames := 4
 @export var fps := 4.0
+## Which way the footsteps point in the art. If they show backwards in the game, flip this.
+@export var art_facing := Vector2i.RIGHT
 ## Show the red "last step" marks too.
 @export var show_last := true
 
@@ -67,13 +69,14 @@ func _draw() -> void:
 		var fw := sheet.get_width() / float(frames)
 		var fh := float(sheet.get_height())
 		var pos := to_local(Sim.cell_to_pos(m[0]))
-		draw_set_transform(pos, _angle(m[1]))
+		draw_set_transform(pos, _angle(m[1]) - _angle(art_facing))
 		draw_texture_rect_region(sheet, Rect2(-fw / 2, -fh / 2, fw, fh), Rect2(fw * frame, 0, fw, fh))
 	draw_set_transform(Vector2.ZERO)
 
 
+## Angle of a direction, 0 = up, clockwise. A step of more than one tile (rare) uses its main
+## direction.
 static func _angle(dir: Vector2i) -> float:
-	# The art points up. A step of more than one tile (rare) uses its main direction.
 	if absi(dir.x) > absi(dir.y):
 		return PI / 2 if dir.x > 0 else -PI / 2
 	return PI if dir.y > 0 else 0.0
