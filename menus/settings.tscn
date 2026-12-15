@@ -1,0 +1,97 @@
+[gd_scene format=3 uid="uid://cyr32we7vf6rf"]
+
+[ext_resource type="Theme" uid="uid://behee85t1ahsx" path="res://assets/theme/settings.tres" id="1_kot5a"]
+[ext_resource type="Texture2D" uid="uid://dyc0f1ythsejr" path="res://assets/art/icons.png" id="2_0uirt"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_reor8"]
+atlas = ExtResource("2_0uirt")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n2obo"]
+atlas = ExtResource("2_0uirt")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fjsd2"]
+atlas = ExtResource("2_0uirt")
+region = Rect2(32, 0, 16, 16)
+
+[node name="Settings" type="Control" unique_id=1384016760]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_kot5a")
+
+[node name="Panel" type="Panel" parent="." unique_id=1240766105]
+custom_minimum_size = Vector2(500, 300)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Panel" unique_id=429564732]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_right = 50
+
+[node name="VB" type="VBoxContainer" parent="Panel/MarginContainer" unique_id=375563652]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="Master" type="HBoxContainer" parent="Panel/MarginContainer/VB" unique_id=1199048242]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Icon" type="TextureRect" parent="Panel/MarginContainer/VB/Master" unique_id=826120876]
+layout_mode = 2
+texture = SubResource("AtlasTexture_reor8")
+
+[node name="HSlider" type="HSlider" parent="Panel/MarginContainer/VB/Master" unique_id=1908528658]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Panel/MarginContainer/VB/Master" unique_id=1812006178]
+layout_mode = 2
+
+[node name="Music" type="HBoxContainer" parent="Panel/MarginContainer/VB" unique_id=192933392]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Icon" type="TextureRect" parent="Panel/MarginContainer/VB/Music" unique_id=1711317990]
+layout_mode = 2
+texture = SubResource("AtlasTexture_n2obo")
+
+[node name="HSlider" type="HSlider" parent="Panel/MarginContainer/VB/Music" unique_id=887529405]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Panel/MarginContainer/VB/Music" unique_id=686285933]
+layout_mode = 2
+
+[node name="SFX" type="HBoxContainer" parent="Panel/MarginContainer/VB" unique_id=893389800]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Icon" type="TextureRect" parent="Panel/MarginContainer/VB/SFX" unique_id=1109277982]
+layout_mode = 2
+texture = SubResource("AtlasTexture_fjsd2")
+
+[node name="HSlider" type="HSlider" parent="Panel/MarginContainer/VB/SFX" unique_id=1682380167]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Panel/MarginContainer/VB/SFX" unique_id=907192970]
+layout_mode = 2

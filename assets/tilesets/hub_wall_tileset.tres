@@ -1,0 +1,11 @@
+[gd_resource type="TileSet" format=3 uid="uid://co32hmkj6ga11"]
+
+[ext_resource type="Texture2D" uid="uid://duvcgaq8nk3d5" path="res://assets/art/hubworldWall.png" id="1_2w5tc"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7ia2i"]
+texture = ExtResource("1_2w5tc")
+0:0/size_in_atlas = Vector2i(66, 20)
+0:0/0 = 0
+
+[resource]
+sources/0 = SubResource("TileSetAtlasSource_7ia2i")

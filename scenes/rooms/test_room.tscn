@@ -1,11 +1,11 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://25okls37e8ws"]
 
-[ext_resource type="Script" path="res://scripts/room/room.gd" id="1_nnide"]
-[ext_resource type="TileSet" path="res://assets/placeholder/placeholder_tileset.tres" id="2_vf0v6"]
-[ext_resource type="Script" path="res://scripts/view/ghost_view.gd" id="3_dp88d"]
-[ext_resource type="Script" path="res://scripts/view/npc_view.gd" id="4_vmham"]
-[ext_resource type="Script" path="res://scripts/view/prop_view.gd" id="5_suhbj"]
-[ext_resource type="Script" path="res://scripts/room/debug_hud.gd" id="6_lumvt"]
+[ext_resource type="Script" uid="uid://bq73twwihqmx0" path="res://scripts/room/room.gd" id="1_nnide"]
+[ext_resource type="TileSet" uid="uid://b48ltpcprcbte" path="res://assets/placeholder/placeholder_tileset.tres" id="2_vf0v6"]
+[ext_resource type="Script" uid="uid://cfaf5ragqeq3r" path="res://scripts/view/ghost_view.gd" id="3_dp88d"]
+[ext_resource type="Script" uid="uid://gjb5fln712c2" path="res://scripts/view/npc_view.gd" id="4_vmham"]
+[ext_resource type="Script" uid="uid://ca16voviqpyv5" path="res://scripts/view/prop_view.gd" id="5_suhbj"]
+[ext_resource type="Script" uid="uid://byvc7dfqefyw0" path="res://scripts/room/debug_hud.gd" id="6_lumvt"]
 
 [node name="TestRoom" type="Node2D" unique_id=773403862]
 script = ExtResource("1_nnide")
@@ -23,6 +23,7 @@ tile_set = ExtResource("2_vf0v6")
 [node name="Ghost" type="Node2D" parent="Entities" unique_id=844423703]
 position = Vector2(60, 180)
 script = ExtResource("3_dp88d")
+sim_id = &"ghost"
 kind = &"ghost"
 placeholder_color = Color(0.37, 0.89, 0.85, 0.7)
 placeholder_letter = "G"
@@ -33,6 +34,7 @@ script = ExtResource("4_vmham")
 kind = &"npc"
 placeholder_color = Color(0.75, 0.45, 0.35, 1)
 placeholder_letter = "C"
+placeholder_round = true
 
 [node name="Route0" type="Marker2D" parent="Entities/CustomerA" unique_id=1697215971]
 
@@ -51,6 +53,7 @@ script = ExtResource("4_vmham")
 kind = &"npc"
 placeholder_color = Color(0.55, 0.45, 0.7, 1)
 placeholder_letter = "C"
+placeholder_round = true
 
 [node name="Route0" type="Marker2D" parent="Entities/CustomerB" unique_id=1269933733]
 
@@ -66,6 +69,7 @@ is_guard = true
 kind = &"guard"
 placeholder_color = Color(0.3, 0.4, 0.6, 1)
 placeholder_letter = "K"
+placeholder_round = true
 
 [node name="Bin7" type="Node2D" parent="Entities" unique_id=813356990]
 position = Vector2(180, 108)
