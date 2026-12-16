@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://i3gnen12slg2"]
+
+[ext_resource type="Theme" uid="uid://ck6kntq3bkxp8" path="res://assets/theme/menu_theme.tres" id="1_hkd64"]
+[ext_resource type="Script" uid="uid://bkkyjtxsnj70f" path="res://menus/main_menu.gd" id="2_3tloa"]
+[ext_resource type="Texture2D" uid="uid://dv20ilc11t47g" path="res://assets/art/MainMenuBackground.png" id="3_hvulq"]
+
+[node name="MainMenu" type="Control" unique_id=504133945]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("1_hkd64")
+script = ExtResource("2_3tloa")
+
+[node name="Background" type="TextureRect" parent="." unique_id=874458201]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_hvulq")
+
+[node name="MC" type="MarginContainer" parent="." unique_id=2054332826]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 30
+
+[node name="VB" type="VBoxContainer" parent="MC" unique_id=1897986773]
+layout_mode = 2
+alignment = 1
+
+[node name="Title" type="Label" parent="MC/VB" unique_id=1719312371]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Untitled Ghost Game"
+
+[node name="PC" type="PanelContainer" parent="MC/VB" unique_id=2064812277]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="MC" type="MarginContainer" parent="MC/VB/PC" unique_id=1141569025]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 30
+
+[node name="VB" type="VBoxContainer" parent="MC/VB/PC/MC" unique_id=1882984141]
+layout_mode = 2
+
+[node name="NewGameButton" type="Button" parent="MC/VB/PC/MC/VB" unique_id=1337138477]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "New Game"
+alignment = 0
+
+[node name="ContinueButton" type="Button" parent="MC/VB/PC/MC/VB" unique_id=1351263493]
+layout_mode = 2
+size_flags_horizontal = 0
+disabled = true
+text = "Continue"
+alignment = 0
+
+[node name="SettingsButton" type="Button" parent="MC/VB/PC/MC/VB" unique_id=1670700198]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Settings"
+alignment = 0
+
+[node name="CreditsButton" type="Button" parent="MC/VB/PC/MC/VB" unique_id=528096636]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Credits"
+alignment = 0
+
+[connection signal="mouse_entered" from="MC/VB/PC/MC/VB/NewGameButton" to="." method="_on_new_game_button_mouse_entered"]

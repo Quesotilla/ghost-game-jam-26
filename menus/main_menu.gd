@@ -56,3 +56,18 @@ func _on_credits_pressed() -> void:
 
 func _on_option_sfx_pressed() -> void:
 	AudioManager.play_sfx.emit(MENU_CLICK)
+	
+func on_hover_sfx() -> void:
+	AudioManager.play_sfx.emit(MENU_HOVER)
+
+func _on_new_game_button_mouse_entered():
+	on_hover_sfx()
+
+func _on_continue_button_mouse_entered():
+	on_hover_sfx()
+
+func _on_settings_button_mouse_entered():
+	on_hover_sfx()
+
+func _on_credits_button_mouse_entered():
+	on_hover_sfx()
