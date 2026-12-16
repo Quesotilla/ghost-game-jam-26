@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://0cjbg2182vdg"
+path="res://.godot/imported/OBJPack_Big Cardboard Box Impact_ 02_MWSFX_CDAP.wav-2860e94181b7925578b4833a39587acc.sample"
+
+[deps]
+
+source_file="res://assets/art/SFX/OBJPack_Big Cardboard Box Impact_ 02_MWSFX_CDAP.wav"
+dest_files=["res://.godot/imported/OBJPack_Big Cardboard Box Impact_ 02_MWSFX_CDAP.wav-2860e94181b7925578b4833a39587acc.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
