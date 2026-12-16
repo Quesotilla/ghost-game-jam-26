@@ -13,7 +13,7 @@
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_aijma"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3tloa"]
-bg_color = Color(0, 0, 0, 0.28235295)
+bg_color = Color(0, 0, 0, 0.69803923)
 
 [resource]
 default_font = ExtResource("1_xoe76")
