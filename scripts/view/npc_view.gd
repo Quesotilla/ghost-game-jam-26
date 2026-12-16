@@ -176,4 +176,4 @@ func _draw() -> void:
 		var sprite := _sprite()
 		if sprite and sprite.texture:
 			top = sprite.position.y - sprite.texture.get_height() / float(sprite.vframes) / 2.0 - 1.0
-		draw_string(ThemeDB.fallback_font, Vector2(-3, top), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, int(s.y * 0.6), Color(1, 0.9, 0.3))
+		draw_bubble(Vector2(0, top), mark, Color(0.69, 0.23, 0.28) if mark == "!" else BUBBLE_INK)

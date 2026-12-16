@@ -23,7 +23,6 @@ extends SimObject
 ## The "press E" bubble over his head: bright when he faces something he can use, faded when
 ## something usable is next to him but he isn't facing it.
 @export var show_interact_hint := true
-@export var hint_color := Color(0.85, 1.0, 0.95)
 
 var _facing := Vector2i.DOWN
 var _carrying := false
@@ -80,19 +79,14 @@ func _draw() -> void:
 	super()
 	if _hint == 0 or Engine.is_editor_hint():
 		return
-	# A little key cap with "E" on it, above his head; it bobs gently while he faces the thing.
+	# The bubble with "E" in it above his head; it bobs gently while he faces the thing.
 	var s := tile_size()
 	var top := -s.y * 0.5
 	var sprite := _sheet()
 	if sprite and sprite.texture:
 		top = sprite.position.y - sprite.texture.get_height() / float(sprite.vframes) / 2.0
 	var bob := roundf(sin(_bob_time * 4.0)) if _hint == 2 else 0.0
-	var box := Rect2(-4, top - 10 + bob, 8, 9)
-	var a := 1.0 if _hint == 2 else 0.45
-	draw_rect(box, Color(0.1, 0.08, 0.07, 0.85 * a))
-	draw_rect(box, Color(hint_color, a), false, 1.0)
-	draw_string(ThemeDB.fallback_font, Vector2(box.position.x + 1.5, box.end.y - 1.5), "E",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(hint_color, a))
+	draw_bubble(Vector2(0, top - 1 + bob), "E", BUBBLE_INK, 1.0 if _hint == 2 else 0.5)
 
 
 func _process(delta: float) -> void:

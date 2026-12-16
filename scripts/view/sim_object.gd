@@ -81,6 +81,34 @@ func _snap_to_grid() -> void:
 	GridSnap.snap(self)
 
 
+## Speech bubble for marks over heads ("?", "!", "z", "E"). 8x8, tail at the bottom right.
+const BUBBLE := preload("res://assets/art/bubble.png")
+const BUBBLE_INK := Color(0.17, 0.16, 0.13)
+
+
+## 3x5 pixel letters for the bubble ("#" = ink). Add more marks here.
+const BUBBLE_GLYPHS := {
+	"?": ["##.", "..#", ".#.", "...", ".#."],
+	"!": [".#.", ".#.", ".#.", "...", ".#."],
+	"z": ["...", "###", "..#", ".#.", "###"],
+	"E": ["###", "#..", "##.", "#..", "###"],
+}
+
+
+## Draws the bubble with `mark` in it so its tail sits just above `head` (top-centre of the sprite).
+func draw_bubble(head: Vector2, mark: String, ink := BUBBLE_INK, alpha := 1.0) -> void:
+	var size := Vector2(BUBBLE.get_size())
+	var pos := (head + Vector2(-size.x + 2, -size.y)).round()
+	draw_texture(BUBBLE, pos, Color(1, 1, 1, alpha))
+	var rows: Array = BUBBLE_GLYPHS.get(mark, [])
+	# The round part is the top 7 rows, 8 wide: a 3x5 letter sits at (2, 1)... (3, 1) looks centred.
+	var origin := pos + Vector2(3, 1)
+	for y in rows.size():
+		for x in String(rows[y]).length():
+			if rows[y][x] == "#":
+				draw_rect(Rect2(origin + Vector2(x, y), Vector2.ONE), Color(ink, alpha))
+
+
 func tile_size() -> Vector2:
 	return GridSnap.tile_size(self)
 
