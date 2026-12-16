@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/elements/npc.tscn" id="1_base"]
+
+[node name="Patron" instance=ExtResource("1_base")]
+ignores_music = true
+placeholder_color = Color(0.55, 0.4, 0.6, 1)

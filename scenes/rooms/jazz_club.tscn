@@ -1,5 +1,207 @@
-[gd_scene format=3 uid="uid://c0ae4kbw4pkkx"]
+[gd_scene format=4 uid="uid://c0ae4kbw4pkkx"]
 
 [ext_resource type="PackedScene" uid="uid://cu03x8bcynno0" path="res://scenes/rooms/room_base.tscn" id="1_d33kd"]
+[ext_resource type="PackedScene" path="res://scenes/elements/ghost.tscn" id="2_3r6o6"]
+[ext_resource type="PackedScene" path="res://scenes/elements/piano.tscn" id="3_3jinq"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_stagehand.tscn" id="4_y0xql"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_musician.tscn" id="5_bxndt"]
+[ext_resource type="PackedScene" path="res://scenes/elements/instrument_bass.tscn" id="6_165er"]
+[ext_resource type="PackedScene" path="res://scenes/elements/waypoint.tscn" id="7_3jinq"]
+[ext_resource type="TileSet" uid="uid://c0eiitus02sqo" path="res://assets/tilesets/shop_tileset.tres" id="9_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/elements/jazz_club/bar_stool.tscn" id="20_jz"]
+[ext_resource type="PackedScene" path="res://scenes/elements/jazz_club/club_chair.tscn" id="21_jz"]
+[ext_resource type="PackedScene" path="res://scenes/elements/jazz_club/club_table.tscn" id="22_jz"]
+[ext_resource type="PackedScene" path="res://scenes/elements/jazz_club/dressing_table.tscn" id="23_jz"]
+[ext_resource type="PackedScene" path="res://scenes/elements/jazz_club/instrument_case.tscn" id="24_jz"]
+[ext_resource type="PackedScene" path="res://scenes/elements/jazz_club/music_stand.tscn" id="25_jz"]
+[ext_resource type="PackedScene" path="res://scenes/elements/jazz_club/piano_stool.tscn" id="26_jz"]
+[ext_resource type="PackedScene" path="res://scenes/elements/jazz_club/potted_palm.tscn" id="27_jz"]
+[ext_resource type="PackedScene" path="res://scenes/elements/jazz_club/sofa.tscn" id="28_jz"]
+[ext_resource type="PackedScene" path="res://scenes/elements/jazz_club/steamer_trunk.tscn" id="29_jz"]
+[ext_resource type="PackedScene" path="res://scenes/elements/instrument_trumpet.tscn" id="30_tr"]
+[ext_resource type="PackedScene" path="res://scenes/elements/instrument_sax.tscn" id="31_sx"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_patron.tscn" id="32_pa"]
+[ext_resource type="PackedScene" path="res://scenes/elements/door_exit.tscn" id="33_dr"]
+[ext_resource type="PackedScene" path="res://scenes/elements/item_record.tscn" id="34_rc"]
 
 [node name="Jazz Club" unique_id=28050195 instance=ExtResource("1_d33kd")]
+
+[node name="Floor" parent="." index="0" unique_id=82707802]
+tile_map_data = PackedByteArray("AAAAAPb/CAAAAAAAAAAAAPf/CAACAAAAAAAAAPj/CAABAAAAAAAAAPn/CAAAAAAAAAAAAPr/CAAAAAAAAAAAAPv/CAAAAAAAAAAAAPz/CAABAAAAAAAAAP3/CAABAAAAAAAAAP7/CAABAAAAAAAAAP//CAACAAAAAAABAPb/CAAAAAAAAAABAPf/CAACAAAAAAABAPj/CAABAAAAAAABAPn/CAAAAAAAAAABAPr/CAACAAAAAAABAPv/CAABAAAAAAABAPz/CAACAAAAAAABAP3/CAAAAAAAAAABAP7/CAAAAAAAAAABAP//CAAAAAAAAAACAPb/CAACAAAAAAACAPf/CAABAAAAAAACAPj/CAAAAAAAAAACAPn/CAAAAAAAAAACAPr/CAABAAAAAAACAPv/CAACAAAAAAACAPz/CAABAAAAAAACAP3/CAABAAAAAAACAP7/CAABAAAAAAACAP//CAACAAAAAAADAPb/CAAAAAAAAAADAPf/CAACAAAAAAADAPj/CAACAAAAAAADAPn/CAAAAAAAAAADAPr/CAAAAAAAAAADAPv/CAABAAAAAAADAPz/CAABAAAAAAADAP3/CAAAAAAAAAADAP7/CAABAAAAAAADAP//CAABAAAAAAAEAPb/CAABAAAAAAAEAPf/CAABAAAAAAAEAPj/CAABAAAAAAAEAPn/CAAAAAAAAAAEAPr/CAAAAAAAAAAEAPv/CAABAAAAAAAEAPz/CAABAAAAAAAEAP3/CAACAAAAAAAEAP7/CAAAAAAAAAAEAP//CAABAAAAAAAFAPb/CAABAAAAAAAFAPf/CAABAAAAAAAFAPj/CAAAAAAAAAAFAPn/CAABAAAAAAAFAPr/CAABAAAAAAAFAPv/CAABAAAAAAAFAPz/CAABAAAAAAAFAP3/CAABAAAAAAAFAP7/CAABAAAAAAAFAP//CAACAAAAAAAGAPb/CAACAAAAAAAGAPf/CAABAAAAAAAGAPj/CAACAAAAAAAGAPn/CAAAAAAAAAAGAPr/CAACAAAAAAAGAPv/CAABAAAAAAAGAPz/CAABAAAAAAAGAP3/CAABAAAAAAAGAP7/CAAAAAAAAAAGAP//CAACAAAAAAAHAPb/CAACAAAAAAAHAPf/CAAAAAAAAAAHAPj/CAAAAAAAAAAHAPn/CAABAAAAAAAHAPr/CAAAAAAAAAAHAPv/CAABAAAAAAAHAPz/CAABAAAAAAAHAP3/CAABAAAAAAAHAP7/CAACAAAAAAAHAP//CAABAAAAAAAIAPb/CAAAAAAAAAAIAPf/CAABAAAAAAAIAPj/CAAAAAAAAAAIAPn/CAACAAAAAAAIAPr/CAACAAAAAAAIAPv/CAAAAAAAAAAIAPz/CAACAAAAAAAIAP3/CAACAAAAAAAIAP7/CAAAAAAAAAAIAP//CAAAAAAAAAAJAPb/CAABAAAAAAAJAPf/CAAAAAAAAAAJAPj/CAAAAAAAAAAJAPn/CAACAAAAAAAJAPr/CAACAAAAAAAJAPv/CAAAAAAAAAAJAPz/CAAAAAAAAAAJAP3/CAABAAAAAAAJAP7/CAABAAAAAAAJAP//CAACAAAAAAAKAPb/CAABAAAAAAAKAPf/CAACAAAAAAAKAPj/CAACAAAAAAAKAPn/CAABAAAAAAAKAPr/CAAAAAAAAAAKAPv/CAACAAAAAAAKAPz/CAABAAAAAAAKAP3/CAABAAAAAAAKAP7/CAABAAAAAAAKAP//CAACAAAAAAALAPb/CAACAAAAAAALAPf/CAAAAAAAAAALAPj/CAAAAAAAAAALAPn/CAABAAAAAAALAPr/CAACAAAAAAALAPv/CAABAAAAAAALAPz/CAAAAAAAAAALAP3/CAABAAAAAAALAP7/CAABAAAAAAALAP//CAACAAAAAAAMAPb/CAABAAAAAAAMAPf/CAAAAAAAAAAMAPj/CAABAAAAAAAMAPn/CAACAAAAAAAMAPr/CAACAAAAAAAMAPv/CAAAAAAAAAAMAPz/CAAAAAAAAAAMAP3/CAAAAAAAAAAMAP7/CAACAAAAAAAMAP//CAABAAAAAAANAPb/CAACAAAAAAANAPf/CAACAAAAAAANAPj/CAAAAAAAAAANAPn/CAACAAAAAAANAPr/CAAAAAAAAAANAPv/CAABAAAAAAANAPz/CAAAAAAAAAANAP3/CAABAAAAAAANAP7/CAACAAAAAAANAP//CAACAAAAAAAOAPb/CAABAAAAAAAOAPf/CAACAAAAAAAOAPj/CAACAAAAAAAOAPn/CAAAAAAAAAAOAPr/CAACAAAAAAAOAPv/CAAAAAAAAAAOAPz/CAACAAAAAAAOAP3/CAACAAAAAAAOAP7/CAABAAAAAAAOAP//CAABAAAAAAAPAPb/CAABAAAAAAAPAPf/CAAAAAAAAAAPAPj/CAABAAAAAAAPAPn/CAABAAAAAAAPAPr/CAAAAAAAAAAPAPv/CAABAAAAAAAPAPz/CAACAAAAAAAPAP3/CAACAAAAAAAPAP7/CAACAAAAAAAPAP//CAACAAAAAAAQAPb/CAAAAAAAAAAQAPf/CAABAAAAAAAQAPj/CAACAAAAAAAQAPn/CAACAAAAAAAQAPr/CAACAAAAAAAQAPv/CAAAAAAAAAAQAPz/CAACAAAAAAAQAP3/CAACAAAAAAAQAP7/CAACAAAAAAAQAP//CAACAAAAAAARAPb/CAAAAAAAAAARAPf/CAACAAAAAAARAPj/CAACAAAAAAARAPn/CAAAAAAAAAARAPr/CAABAAAAAAARAPv/CAABAAAAAAARAPz/CAAAAAAAAAARAP3/CAACAAAAAAARAP7/CAAAAAAAAAARAP//CAAAAAAAAAASAPb/CAAAAAAAAAASAPf/CAAAAAAAAAASAPj/CAACAAAAAAASAPn/CAABAAAAAAASAPr/CAACAAAAAAASAPv/CAAAAAAAAAASAPz/CAACAAAAAAASAP3/CAACAAAAAAASAP7/CAACAAAAAAASAP//CAACAAAAAAATAPb/CQABAAAAAAATAPf/CQAAAAAAAAATAPj/CQABAAAAAAATAPn/CQACAAAAAAATAPr/CQABAAAAAAATAPv/CQAAAAAAAAATAPz/CQABAAAAAAATAP3/CQABAAAAAAATAP7/CQABAAAAAAATAP//CQACAAAAAAAUAPb/CQACAAAAAAAUAPf/CQACAAAAAAAUAPj/CQABAAAAAAAUAPn/CQAAAAAAAAAUAPr/CQAAAAAAAAAUAPv/CQACAAAAAAAUAPz/CQACAAAAAAAUAP3/CQACAAAAAAAUAP7/CQABAAAAAAAUAP//CQABAAAAAAAVAPb/CQABAAAAAAAVAPf/CQACAAAAAAAVAPj/CQABAAAAAAAVAPn/CQAAAAAAAAAVAPr/CQAAAAAAAAAVAPv/CQACAAAAAAAVAPz/CQAAAAAAAAAVAP3/CQAAAAAAAAAVAP7/CQAAAAAAAAAVAP//CQACAAAAAAAWAPb/CQACAAAAAAAWAPf/CQAAAAAAAAAWAPj/CQACAAAAAAAWAPn/CQACAAAAAAAWAPr/CQACAAAAAAAWAPv/CQAAAAAAAAAWAPz/CQAAAAAAAAAWAP3/CQACAAAAAAAWAP7/CQAAAAAAAAAWAP//CQABAAAAAAAXAPb/CQAAAAAAAAAXAPf/CQACAAAAAAAXAPj/CQACAAAAAAAXAPn/CQAAAAAAAAAXAPr/CQACAAAAAAAXAPv/CQAAAAAAAAAXAPz/CQAAAAAAAAAXAP3/CQACAAAAAAAXAP7/CQAAAAAAAAAXAP//CQABAAAAAAAYAPb/CQAAAAAAAAAYAPf/CQACAAAAAAAYAPj/CQAAAAAAAAAYAPn/CQABAAAAAAAYAPr/CQABAAAAAAAYAPv/CQAAAAAAAAAYAPz/CQABAAAAAAAYAP3/CQAAAAAAAAAYAP7/CQACAAAAAAAYAP//CQABAAAAAAAZAPb/CQACAAAAAAAZAPf/CQABAAAAAAAZAPj/CQACAAAAAAAZAPn/CQABAAAAAAAZAPr/CQAAAAAAAAAZAPv/CQAAAAAAAAAZAPz/CQABAAAAAAAZAP3/CQAAAAAAAAAZAP7/CQAAAAAAAAAZAP//CQACAAAAAAD///L/DwAAAAAAAAAAAPL/DwAAAAAAAAABAPL/DwAAAAAAAAACAPL/DwAAAAAAAAADAPL/DwAAAAAAAAAEAPL/DwAAAAAAAAAFAPL/DwAAAAAAAAAGAPL/DwAAAAAAAAAHAPL/DwAAAAAAAAAIAPL/DwAAAAAAAAAJAPL/DwAAAAAAAAAKAPL/DwAAAAAAAAALAPL/DwAAAAAAAAAMAPL/DwAAAAAAAAANAPL/DwAAAAAAAAAOAPL/DwAAAAAAAAAPAPL/DwAAAAAAAAAQAPL/DwAAAAAAAAARAPL/DwAAAAAAAAASAPL/DwAAAAAAAAATAPL/DwAAAAAAAAAUAPL/DwAAAAAAAAAVAPL/DwAAAAAAAAAWAPL/DwAAAAAAAAAXAPL/DwAAAAAAAAAYAPL/DwAAAAAAAAAZAPL/DwAAAAAAAAAaAPL/DwAAAAAAAAD///P/DwAAAAAAAAAAAPP/DwAAAAAAAAABAPP/DwAAAAAAAAACAPP/DwAAAAAAAAADAPP/DwAAAAAAAAAEAPP/DwAAAAAAAAAFAPP/DwAAAAAAAAAGAPP/DwAAAAAAAAAHAPP/DwAAAAAAAAAIAPP/DwAAAAAAAAAJAPP/DwAAAAAAAAAKAPP/DwAAAAAAAAALAPP/DwAAAAAAAAAMAPP/DwAAAAAAAAANAPP/DwAAAAAAAAAOAPP/DwAAAAAAAAAPAPP/DwAAAAAAAAAQAPP/DwAAAAAAAAARAPP/DwAAAAAAAAATAPP/DwAAAAAAAAAUAPP/DwAAAAAAAAAVAPP/DwAAAAAAAAAWAPP/DwAAAAAAAAAXAPP/DwAAAAAAAAAYAPP/DwAAAAAAAAAZAPP/DwAAAAAAAAAaAPP/DwAAAAAAAAD///T/DwAAAAAAAAAaAPT/DwAAAAAAAAD///X/DwAAAAAAAAAAAPX/DwAAAAAAAAABAPX/DwAAAAAAAAACAPX/DwAAAAAAAAADAPX/DwAAAAAAAAAEAPX/DwAAAAAAAAAFAPX/DwAAAAAAAAAGAPX/DwAAAAAAAAAHAPX/DwAAAAAAAAAIAPX/DwAAAAAAAAAJAPX/DwAAAAAAAAAKAPX/DwAAAAAAAAALAPX/DwAAAAAAAAAMAPX/DwAAAAAAAAANAPX/DwAAAAAAAAAOAPX/DwAAAAAAAAAPAPX/DwAAAAAAAAAQAPX/DwAAAAAAAAARAPX/DwAAAAAAAAATAPX/DwAAAAAAAAAUAPX/DwAAAAAAAAAVAPX/DwAAAAAAAAAWAPX/DwAAAAAAAAAXAPX/DwAAAAAAAAAYAPX/DwAAAAAAAAAZAPX/DwAAAAAAAAAaAPX/DwAAAAAAAAD///b/DwAAAAAAAAAaAPb/DwAAAAAAAAD///f/DwAAAAAAAAAaAPf/DwAAAAAAAAD///j/DwAAAAAAAAAaAPj/DwAAAAAAAAD///n/DwAAAAAAAAAaAPn/DwAAAAAAAAD///r/DwAAAAAAAAAaAPr/DwAAAAAAAAD///v/DwAAAAAAAAAaAPv/DwAAAAAAAAD///z/DwAAAAAAAAAaAPz/DwAAAAAAAAD///3/DwAAAAAAAAAaAP3/DwAAAAAAAAD///7/DwAAAAAAAAAaAP7/DwAAAAAAAAD/////DwAAAAAAAAAaAP//DwAAAAAAAAD//wAADwAAAAAAAAAAAAAADwAAAAAAAAABAAAADwAAAAAAAAACAAAADwAAAAAAAAADAAAADwAAAAAAAAAEAAAADwAAAAAAAAAFAAAADwAAAAAAAAAGAAAADwAAAAAAAAAHAAAADwAAAAAAAAAIAAAADwAAAAAAAAAJAAAADwAAAAAAAAAKAAAADwAAAAAAAAALAAAADwAAAAAAAAAMAAAADwAAAAAAAAANAAAADwAAAAAAAAAOAAAADwAAAAAAAAAPAAAADwAAAAAAAAAQAAAADwAAAAAAAAARAAAADwAAAAAAAAASAAAADwAAAAAAAAATAAAADwAAAAAAAAAUAAAADwAAAAAAAAAVAAAADwAAAAAAAAAWAAAADwAAAAAAAAAXAAAADwAAAAAAAAAYAAAADwAAAAAAAAAZAAAADwAAAAAAAAAaAAAADwAAAAAAAAA=")
+
+[node name="Walls" parent="." index="1" unique_id=1422147906]
+tile_map_data = PackedByteArray("AAASAPT/CwAAAAEAAAAQAPT/BwAEAAAAAAARAPT/BwAFAAAAAAABAPT/BwAEAAAAAAACAPT/BwAFAAAAAAAAAPT/BwADAAAAAAADAPT/BwAAAAAAAAAEAPT/BwABAAAAAAAFAPT/BwACAAAAAAANAPT/BwAAAAAAAAAOAPT/BwABAAAAAAAPAPT/BwACAAAAAAAGAPT/BwAEAAAAAAAHAPT/BwAFAAAAAAALAPT/BwAEAAAAAAAMAPT/BwAFAAAAAAAIAPT/BwAAAAAAAAAJAPT/BwABAAAAAAAKAPT/BwACAAAAAAATAPT/CgAAAAAAAAAUAPT/CgAAAAAAAAAVAPT/CgAAAAAAAAAWAPT/CgAAAAAAAAAXAPT/CgAAAAAAAAAYAPT/CgAAAAAAAAAZAPT/CgAAAAAAAAASAPP/CwAAAAEAAAASAPX/CwAAAAEAAAASAPb/CwAAAAEAAAASAPf/CwAAAAEAAAASAPj/CwAAAAEAAAASAPn/CwAAAAEAAAASAPr/CwAAAAIAAAASAPz/CwAAAAAAAAASAP3/CwAAAAEAAAASAP7/CwAAAAEAAAASAP//CwAAAAEAAAA=")
+
+[node name="Furniture" parent="." index="2" unique_id=34110637]
+tile_map_data = PackedByteArray("AAADAP7/DAABAAEAAAADAPr/DAABAAAAAAACAP7/AwABAAAAAAABAP7/AwABAAAAAAAAAP7/AwABAAAAAAACAPr/AwABAAAAAAABAPr/AwABAAAAAAAAAPr/AwABAAAAAAADAPv/AgAAAAEAAAADAPz/AgAAAAEAAAADAP3/AgAAAAEAAAAFAPb/DQAAAAAAAAALAPb/DQABAAAAAAAKAPb/DQABAAAAAAAJAPb/DQABAAAAAAAIAPb/DQABAAAAAAAHAPb/DQABAAAAAAAGAPb/DQABAAAAAAAMAPb/DQACAAAAAAAFAPf/DQAAAAIAAAAMAPf/DQACAAIAAAAGAPf/DQABAAIAAAAHAPf/DQABAAIAAAAIAPf/DQABAAIAAAAJAPf/DQABAAIAAAAKAPf/DQABAAIAAAALAPf/DQABAAIAAAA=")
+
+[node name="Decor" type="TileMapLayer" parent="." index="3" unique_id=546144750]
+tile_map_data = PackedByteArray("AAADAPv/DgAAAAAAAAADAPz/DgABAAAAAAADAP3/DgACAAEAAAAAAPr/DgAAAAEAAAABAPr/DgABAAEAAAABAP7/DgAAAAIAAAACAP7/DgACAAIAAAA=")
+tile_set = ExtResource("9_tiles")
+
+[node name="TileGrid" parent="." index="4" unique_id=1128257633]
+visible = false
+show_in_editor = false
+
+[node name="Ghost" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="0" unique_id=2033896878 instance=ExtResource("2_3r6o6")]
+position = Vector2(152, -24)
+sim_id = &"ghost"
+start_abilities = Array[StringName]([&"possess"])
+
+[node name="Piano" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="1" unique_id=953953926 instance=ExtResource("3_3jinq")]
+position = Vector2(120, -152)
+radius = 16
+play_turns = 14
+
+[node name="Stagehand" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="2" unique_id=1316282171 instance=ExtResource("4_y0xql")]
+position = Vector2(280, -72)
+post_when_awake = Array[StringName]([&"Musician_trumpet", &"Musician_bass", &"Musician_sax"])
+new_post = &"StageSide"
+
+[node name="Musician_bass" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="3" unique_id=1221127592 instance=ExtResource("5_bxndt")]
+position = Vector2(344, -120)
+
+[node name="Bass" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="4" unique_id=689122866 instance=ExtResource("6_165er")]
+position = Vector2(360, -120)
+wakes = Array[StringName]([&"Musician_bass"])
+radius = 1
+
+[node name="PianoStool" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="5" unique_id=1365640224 instance=ExtResource("26_jz")]
+position = Vector2(104, -152)
+
+[node name="MusicStand" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="6" unique_id=873285563 instance=ExtResource("25_jz")]
+position = Vector2(168, -152)
+
+[node name="MusicStand2" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="7" unique_id=342816153 instance=ExtResource("25_jz")]
+position = Vector2(184, -152)
+
+[node name="PalmBar" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="8" unique_id=1400065621 instance=ExtResource("27_jz")]
+position = Vector2(8, -152)
+
+[node name="PalmStage" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="9" unique_id=326253585 instance=ExtResource("27_jz")]
+position = Vector2(280, -152)
+
+[node name="PalmDoor" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="10" unique_id=79773526 instance=ExtResource("27_jz")]
+position = Vector2(280, -8)
+
+[node name="BarStool" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="11" unique_id=721974161 instance=ExtResource("20_jz")]
+position = Vector2(72, -72)
+
+[node name="BarStool2" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="12" unique_id=1212507119 instance=ExtResource("20_jz")]
+position = Vector2(72, -40)
+
+[node name="Table" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="13" unique_id=1177786016 instance=ExtResource("22_jz")]
+position = Vector2(120, -88)
+
+[node name="Chair" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="14" unique_id=1169986122 instance=ExtResource("21_jz")]
+position = Vector2(104, -88)
+
+[node name="Chair2" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="15" unique_id=1544336768 instance=ExtResource("21_jz")]
+position = Vector2(136, -88)
+
+[node name="Table2" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="16" unique_id=803698881 instance=ExtResource("22_jz")]
+position = Vector2(184, -88)
+
+[node name="Chair3" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="17" unique_id=290370522 instance=ExtResource("21_jz")]
+position = Vector2(168, -88)
+
+[node name="Chair4" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="18" unique_id=1368656140 instance=ExtResource("21_jz")]
+position = Vector2(200, -88)
+
+[node name="Table3" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="19" unique_id=216341937 instance=ExtResource("22_jz")]
+position = Vector2(232, -40)
+
+[node name="Chair5" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="20" unique_id=1925981672 instance=ExtResource("21_jz")]
+position = Vector2(216, -40)
+
+[node name="Chair6" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="21" unique_id=474587092 instance=ExtResource("21_jz")]
+position = Vector2(248, -40)
+
+[node name="Sofa" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="22" unique_id=1337316804 instance=ExtResource("28_jz")]
+position = Vector2(376, -152)
+
+[node name="DressingTable" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="23" unique_id=1881452833 instance=ExtResource("23_jz")]
+position = Vector2(328, -152)
+
+[node name="Trunk" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="24" unique_id=982279370 instance=ExtResource("29_jz")]
+position = Vector2(408, -8)
+
+[node name="InstrumentCase" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="25" unique_id=98998380 instance=ExtResource("24_jz")]
+position = Vector2(392, -8)
+
+[node name="Musician_trumpet" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("5_bxndt")]
+position = Vector2(392, -136)
+
+[node name="Trumpet" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("30_tr")]
+position = Vector2(408, -136)
+wakes = Array[StringName]([&"Musician_trumpet"])
+
+[node name="Musician_sax" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("5_bxndt")]
+position = Vector2(344, -40)
+
+[node name="Sax" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("31_sx")]
+position = Vector2(360, -40)
+wakes = Array[StringName]([&"Musician_sax"])
+
+[node name="Record" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("34_rc")]
+position = Vector2(360, -88)
+appears_when_awake = Array[StringName]([&"Musician_trumpet", &"Musician_bass", &"Musician_sax"])
+
+[node name="Door" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("33_dr")]
+position = Vector2(152, -8)
+needs_item = &"Record"
+needs_awake = Array[StringName]([&"Musician_trumpet", &"Musician_bass", &"Musician_sax"])
+locked_note = "Not without the band and the record."
+
+[node name="PatronA" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("32_pa")]
+position = Vector2(120, -104)
+
+[node name="Route0" type="Marker2D" parent="Entities/PatronA"]
+
+[node name="Route1" type="Marker2D" parent="Entities/PatronA"]
+
+[node name="Route2" type="Marker2D" parent="Entities/PatronA"]
+position = Vector2(-48, 48)
+
+[node name="Route3" type="Marker2D" parent="Entities/PatronA"]
+position = Vector2(-48, 48)
+
+[node name="PatronB" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("32_pa")]
+position = Vector2(184, -104)
+
+[node name="Route0" type="Marker2D" parent="Entities/PatronB"]
+
+[node name="Route1" type="Marker2D" parent="Entities/PatronB"]
+
+[node name="Route2" type="Marker2D" parent="Entities/PatronB"]
+
+[node name="Route3" type="Marker2D" parent="Entities/PatronB"]
+position = Vector2(-96, 48)
+
+[node name="Route4" type="Marker2D" parent="Entities/PatronB"]
+position = Vector2(-96, 48)
+
+[node name="PatronC" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("32_pa")]
+position = Vector2(232, -24)
+
+[node name="Route0" type="Marker2D" parent="Entities/PatronC"]
+
+[node name="Route1" type="Marker2D" parent="Entities/PatronC"]
+
+[node name="Route2" type="Marker2D" parent="Entities/PatronC"]
+position = Vector2(-160, 0)
+
+[node name="Route3" type="Marker2D" parent="Entities/PatronC"]
+position = Vector2(-160, 0)
+
+[node name="FrontDoor" parent="Waypoints" parent_id_path=PackedInt32Array(2141456324) index="0" unique_id=1221730226 instance=ExtResource("7_3jinq")]
+position = Vector2(152, -8)
+
+[node name="StageSide" parent="Waypoints" parent_id_path=PackedInt32Array(2141456324) instance=ExtResource("7_3jinq")]
+position = Vector2(152, -120)
+
+[node name="Blockers" parent="." index="8" unique_id=1859230741]
+tile_map_data = PackedByteArray("AAAZAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAXAAAAAAAAAAAAAAAWAAAAAAAAAAAAAAAVAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAATAAAAAAAAAAAAAAASAAAAAAAAAAAAAAARAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAANAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAALAAAAAAAAAAAAAAAKAAAAAAAAAAAAAAAJAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAFAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAADAAAAAAAAAAAAAAACAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//wAAAAAAAAAAAAD/////AAAAAAAAAAD///7/AAAAAAAAAAD///3/AAAAAAAAAAD///z/AAAAAAAAAAD///v/AAAAAAAAAAD///r/AAAAAAAAAAD///n/AAAAAAAAAAD///j/AAAAAAAAAAD///f/AAAAAAAAAAD///b/AAAAAAAAAAD///X/AAAAAAAAAAD///T/AAAAAAAAAAAaAPT/AAAAAAAAAAAaAPX/AAAAAAAAAAAaAPb/AAAAAAAAAAAaAPf/AAAAAAAAAAAaAPj/AAAAAAAAAAAaAPn/AAAAAAAAAAAaAPr/AAAAAAAAAAAaAPv/AAAAAAAAAAAaAPz/AAAAAAAAAAAaAP3/AAAAAAAAAAAaAP7/AAAAAAAAAAAaAP//AAAAAAAAAAAaAAAAAAAAAAAAAAAYAPb/AAAAAAAAAAAIAPb/AAAAAAAAAAA=")
+
+[node name="HUD" parent="." index="10" unique_id=260999831]
+visible = false

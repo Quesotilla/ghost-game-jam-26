@@ -13,16 +13,22 @@ extends EntityRules
 
 func setup(_sim: SimWorld, e: Dictionary) -> void:
 	e.merge({"solid": true, "playing": false, "radius": 4, "play_turns": 0, "turns_left": 0,
-		"needs_ability": &"possess"}, false)
+		"needs_ability": &"possess", "wakes": []}, false)
 
 
 func can_interact(_e: Dictionary) -> bool:
 	return true
 
 
-func on_interact(_sim: SimWorld, _id: StringName, e: Dictionary) -> bool:
+func on_interact(sim: SimWorld, _id: StringName, e: Dictionary) -> bool:
 	e.playing = not e.playing
 	e.turns_left = e.play_turns if e.playing else 0
+	if e.playing:
+		for npc_id in e.wakes:
+			var n: Dictionary = sim.entities.get(StringName(npc_id), {})
+			if n.get("asleep", false):
+				n.asleep = false
+				sim.npc_woke(StringName(npc_id))
 	return true
 
 

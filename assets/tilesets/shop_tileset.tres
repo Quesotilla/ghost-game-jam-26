@@ -3,10 +3,19 @@
 [ext_resource type="Texture2D" uid="uid://c011vkfgbg8wq" path="res://assets/art/wood_floor_16x_tile_9_var.png" id="1_hj412"]
 [ext_resource type="Texture2D" uid="uid://dfo0d0cvaoepi" path="res://assets/art/wall_tiles_16wX32h_3_var.png" id="2_bb07o"]
 [ext_resource type="Texture2D" uid="uid://btt6a4fl1yw61" path="res://assets/art/counter_16x_tile_3_var.png" id="3_8xx63"]
+[ext_resource type="Texture2D" uid="uid://cbx7s14k3cqwh" path="res://assets/art/jazz_club_backroom_wall.png" id="3_jc24n"]
 [ext_resource type="Texture2D" uid="uid://dc7ggs8vmd2mf" path="res://assets/art/left_to_right_counter_16x_tile_3_var.png" id="4_bm1qk"]
+[ext_resource type="Texture2D" uid="uid://4dv1tjsuy1h4" path="res://assets/art/jazz_club_inside_wall.png" id="4_uj4j7"]
+[ext_resource type="Texture2D" uid="uid://b4048r51cmevr" path="res://assets/art/counter_corners.png" id="5_eyewu"]
 [ext_resource type="Texture2D" uid="uid://xoc5ociqgupy" path="res://assets/placeholder/thin_wall.png" id="5_thin"]
 [ext_resource type="Texture2D" uid="uid://camvycue2fwnv" path="res://assets/art/corner_counter_down.png" id="6_cdown"]
+[ext_resource type="Texture2D" uid="uid://bxs4c42es0a8g" path="res://assets/art/jazz_club_stage.png" id="6_hve2g"]
 [ext_resource type="Texture2D" uid="uid://uu1os81qplo1" path="res://assets/art/corner_counter_up.png" id="7_cup"]
+[ext_resource type="Texture2D" uid="uid://djad4ecnne5sy" path="res://assets/art/jazz_club_front_room_wall.png" id="10_eyewu"]
+[ext_resource type="Texture2D" uid="uid://bubjjribt8qow" path="res://assets/art/blue_tiles_for_jazz_club.png" id="11_hve2g"]
+[ext_resource type="Texture2D" uid="uid://dpx6oa5nml7ry" path="res://assets/art/jazz_club_back_room.png" id="12_427et"]
+[ext_resource type="Texture2D" uid="uid://3dllr0i8tus5" path="res://assets/art/jazz_club/drinks_16x16.png" id="13_drinks"]
+[ext_resource type="Texture2D" path="res://assets/art/off_map_dark_tile_16x.png" id="14_offmap"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g3ug1"]
 resource_name = "Wood floor"
@@ -36,6 +45,56 @@ texture = ExtResource("2_bb07o")
 1:1/0/custom_data_0 = true
 2:1/0 = 0
 2:1/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5kaky"]
+texture = ExtResource("3_jc24n")
+texture_region_size = Vector2i(16, 48)
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fdwk7"]
+texture = ExtResource("4_uj4j7")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+0:2/0 = 0
+0:2/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_427et"]
+texture = ExtResource("5_eyewu")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+1:0/0 = 0
+1:0/0/custom_data_0 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+1:1/0 = 0
+1:1/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fog2y"]
+texture = ExtResource("6_hve2g")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_drinks"]
+texture = ExtResource("13_drinks")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+2:2/0 = 0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lhsdf"]
 resource_name = "Counter (top to bottom)"
@@ -89,6 +148,40 @@ texture = ExtResource("7_cup")
 2:0/0 = 0
 2:1/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_0qlh2"]
+texture = ExtResource("10_eyewu")
+texture_region_size = Vector2i(16, 48)
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+1:0/0 = 0
+1:0/0/custom_data_0 = true
+2:0/0 = 0
+2:0/0/custom_data_0 = true
+3:0/0 = 0
+3:0/0/custom_data_0 = true
+4:0/0 = 0
+4:0/0/custom_data_0 = true
+5:0/0 = 0
+5:0/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_q575p"]
+texture = ExtResource("11_hve2g")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_il5n5"]
+texture = ExtResource("12_427et")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_offmap"]
+resource_name = "Off map (dark, solid)"
+texture = ExtResource("14_offmap")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+
 [resource]
 custom_data_layer_0/name = "solid"
 custom_data_layer_0/type = 1
@@ -101,3 +194,12 @@ sources/3 = SubResource("TileSetAtlasSource_io1fb")
 sources/4 = SubResource("TileSetAtlasSource_thin")
 sources/5 = SubResource("TileSetAtlasSource_cdown")
 sources/6 = SubResource("TileSetAtlasSource_cup")
+sources/7 = SubResource("TileSetAtlasSource_0qlh2")
+sources/8 = SubResource("TileSetAtlasSource_q575p")
+sources/9 = SubResource("TileSetAtlasSource_il5n5")
+sources/10 = SubResource("TileSetAtlasSource_5kaky")
+sources/11 = SubResource("TileSetAtlasSource_fdwk7")
+sources/12 = SubResource("TileSetAtlasSource_427et")
+sources/13 = SubResource("TileSetAtlasSource_fog2y")
+sources/14 = SubResource("TileSetAtlasSource_drinks")
+sources/15 = SubResource("TileSetAtlasSource_offmap")
