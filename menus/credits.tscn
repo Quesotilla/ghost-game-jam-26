@@ -1,0 +1,95 @@
+[gd_scene format=3 uid="uid://c0ioegr1agtfl"]
+
+[ext_resource type="Theme" uid="uid://behee85t1ahsx" path="res://assets/theme/settings.tres" id="1_jkw7x"]
+[ext_resource type="Theme" uid="uid://ck6kntq3bkxp8" path="res://assets/theme/menu_theme.tres" id="2_5jbn1"]
+[ext_resource type="Script" uid="uid://dqouac14qjxhv" path="res://menus/credits.gd" id="2_gknjt"]
+
+[node name="Credits" type="Control" unique_id=255487933]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_jkw7x")
+script = ExtResource("2_gknjt")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1591605599]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6156863)
+
+[node name="Panel" type="Panel" parent="." unique_id=966908855]
+custom_minimum_size = Vector2(700, 500)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MC" type="MarginContainer" parent="Panel" unique_id=255610193]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_right = 50
+
+[node name="VB" type="VBoxContainer" parent="Panel/MC" unique_id=138394577]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="Label" type="Label" parent="Panel/MC/VB" unique_id=73706277]
+layout_mode = 2
+theme_override_font_sizes/font_size = 60
+text = "Credits"
+horizontal_alignment = 1
+
+[node name="Scrolling" type="ScrollContainer" parent="Panel/MC/VB" unique_id=1036846192]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="Panel/MC/VB/Scrolling" unique_id=326231591]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 30
+theme_override_font_sizes/bold_font_size = 30
+theme_override_font_sizes/bold_italics_font_size = 30
+theme_override_font_sizes/italics_font_size = 30
+theme_override_font_sizes/mono_font_size = 30
+text = "
+
+
+Code Monkey
+Sam Huff
+
+Art & UI
+Tanner Stokes
+
+Music & SFX
+John Tholen
+
+Level Design
+Micah Swedberg
+
+Playtesters
+"
+horizontal_alignment = 1
+
+[node name="Back" type="Button" parent="Panel/MC/VB" unique_id=553303837]
+layout_mode = 2
+theme = ExtResource("2_5jbn1")
+theme_override_font_sizes/font_size = 30
+text = "Back"
