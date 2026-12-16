@@ -81,3 +81,8 @@ layout_mode = 2
 size_flags_horizontal = 0
 text = "Credits"
 alignment = 0
+
+[connection signal="mouse_entered" from="MC/VB/PC/MC/VB/NewGameButton" to="." method="_on_new_game_button_mouse_entered"]
+[connection signal="mouse_entered" from="MC/VB/PC/MC/VB/ContinueButton" to="." method="_on_continue_button_mouse_entered"]
+[connection signal="mouse_entered" from="MC/VB/PC/MC/VB/SettingsButton" to="." method="_on_settings_button_mouse_entered"]
+[connection signal="mouse_entered" from="MC/VB/PC/MC/VB/CreditsButton" to="." method="_on_credits_button_mouse_entered"]
