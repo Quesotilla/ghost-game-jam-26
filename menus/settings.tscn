@@ -73,10 +73,9 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
 theme_override_font_sizes/font_size = 30
-current_tab = 1
+current_tab = 0
 
 [node name="Audio" type="MarginContainer" parent="Panel/MarginContainer/VB/TabC" unique_id=651260202]
-visible = false
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 10
@@ -165,6 +164,7 @@ text = "80%"
 horizontal_alignment = 2
 
 [node name="Controls" type="MarginContainer" parent="Panel/MarginContainer/VB/TabC" unique_id=504407314]
+visible = false
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 10
