@@ -48,6 +48,11 @@ func _ready() -> void:
 	Sim.state_changed.connect(_on_state_changed)
 
 
+func _exit_tree() -> void:
+	if not Engine.is_editor_hint():
+		Sim.unregister(self)
+
+
 ## Starting data for the Sim. Called once, by Sim.start_room(). Add your exports here.
 func to_sim() -> Dictionary:
 	return {"cell": Sim.pos_to_cell(global_position), "turn_order": turn_order}

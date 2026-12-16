@@ -104,6 +104,13 @@ func register(obj: Node) -> void:
 	_pending.append(obj)
 
 
+## Called by a SimObject leaving the tree. Drops it from the queue if the room hasn't started,
+## so a SimObject outside a room (the ghost on the main menu) doesn't linger once it's freed.
+func unregister(obj: Node) -> void:
+	if not started:
+		_pending.erase(obj)
+
+
 ## Called by each Waypoint in its _ready(). Read in start_room().
 func register_waypoint(wp: Node) -> void:
 	for p in _pending_waypoints:
