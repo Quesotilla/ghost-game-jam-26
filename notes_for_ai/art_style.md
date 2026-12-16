@@ -22,7 +22,7 @@ comes from details and NPC behaviour.
 
 Two palettes Tanner found, plus ramps of our own where they fall short. Files are in
 [palettes/](palettes/). The colour groups are listed in [palettes/groups.txt](palettes/groups.txt). For Aseprite, use
-[palettes/ghost-jam.gpl](palettes/ghost-jam.gpl): all 51 colours in ramp order, each with a name.
+[palettes/ghost-jam.gpl](palettes/ghost-jam.gpl): all 67 colours in ramp order, each with a name.
 
 | Source | File | Colours | For |
 |---|---|---|---|
@@ -30,6 +30,7 @@ Two palettes Tanner found, plus ramps of our own where they fall short. Files ar
 | Soapy 10 (Lospec) | `soapy-10.hex` | 10 | Ghosts and supernatural things only |
 | Ours | `deco-ramps.hex` | 14 | Brass, gold, chrome, polished wood, paper highlight |
 | Ours | `npc-ramps.hex` | 14 | Three skin ramps, navy uniform, bellhop red, green/charcoal |
+| Ours | `jazz-ramps.hex` | 16 | Velvet red, plant green, bright brass, stage wood grain (added for the jazz club) |
 
 **Credit both Lospec palettes' authors** in the game credits (look them up on lospec.com).
 
@@ -40,6 +41,7 @@ Working sets: which colours to use for which kind of sprite (each is also a `.he
 | `world` | woodblock + deco ramps (26) | Props, furniture, buildings, machines |
 | `npc` | woodblock without `e0c872` + chrome/wood/paper + NPC ramps (32) | Living people. Brass, gold and woodblock yellow are left out because they pull skin yellow. Buttons and badges go orange; that's fine. |
 | `spirit` | soapy + ink + glow `d8fff2` (12), navy outline | The hero and other ghosts |
+| `jazz` | world + jazz ramps (42) | Jazz club props: velvet seats, palms, brass lamps. Keep the velvet red off plain wood, or mahogany turns red. |
 | `haunted` | world + soapy + glow (37) | Mixed objects: spirit barrier in a brass frame, haunted furniture |
 
 The rule that makes it read: **soapy colours appear only on supernatural things.** Woodblock is

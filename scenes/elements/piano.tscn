@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/music_view.gd" id="1_music"]
+[ext_resource type="Texture2D" path="res://assets/art/piano_upright_32x32.png" id="2_art"]
+
+[node name="Piano" type="Node2D"]
+script = ExtResource("1_music")
+radius = 6
+play_turns = 6
+kind = &"music"
+placeholder_color = Color(0.3, 0.2, 0.15, 1)
+placeholder_letter = "P"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(8, -8)
+texture = ExtResource("2_art")

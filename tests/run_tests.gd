@@ -28,7 +28,9 @@ func _initialize() -> void:
 		"test_ghost_wins_the_bag_race", "test_script_file_loads",
 		"test_door_needs_the_record", "test_lost_blocks_turns_until_rewind", "test_sealed_item",
 		"test_preview_next", "test_ability_pickup_and_reset", "test_phase", "test_poltergeist",
-		"test_music", "test_switch_and_gate",
+		"test_music", "test_switch_and_gate", "test_sleeper_and_instrument",
+		"test_guard_holds_post", "test_guard_lured_by_music", "test_door_needs_awake",
+		"test_can_interact_at",
 	]:
 		current = t
 		call(t)
@@ -37,6 +39,8 @@ func _initialize() -> void:
 	await test_room_scene_registers()
 	current = "test_shop_scene"
 	await test_shop_scene()
+	current = "test_jazz_club_solution"
+	await test_jazz_club_solution()
 	print("\n%d checks, %d failed" % [checks, failed])
 	quit(failed)
 
@@ -236,6 +240,20 @@ func test_music() -> void:
 	sim.free()
 
 
+func test_can_interact_at() -> void:
+	var sim := make_sim({"ghost": ghost_with(Vector2i(1, 1), []),
+		"gramo": {"kind": &"music", "cell": Vector2i(1, 2), "needs_ability": &"possess"},
+		"rec": {"kind": &"item", "cell": Vector2i(2, 1)},
+		"box": {"kind": &"prop", "cell": Vector2i(0, 1)}})
+	check(not sim.can_interact_at(Vector2i(1, 2)), "no prompt for music without Possess")
+	sim.ghost.abilities.append(&"possess")
+	check(sim.can_interact_at(Vector2i(1, 2)), "prompt for music with Possess")
+	check(sim.can_interact_at(Vector2i(2, 1)), "prompt for a free item")
+	check(not sim.can_interact_at(Vector2i(0, 1)), "no prompt for a plain prop")
+	check(not sim.can_interact_at(Vector2i(1, 0)), "no prompt for an empty cell")
+	sim.free()
+
+
 func test_switch_and_gate() -> void:
 	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 1)),
 		"lever": {"kind": &"switch", "cell": Vector2i(1, 2), "targets": [&"gate"]},
@@ -252,6 +270,91 @@ func test_switch_and_gate() -> void:
 	check(not sim.entities.gate.open, "closes once he's out")
 	sim.rewind()
 	check(sim.entities.gate.open, "rewind reopens it")
+	sim.free()
+
+
+func test_sleeper_and_instrument() -> void:
+	var sim := make_sim_in(ROOM, {"ghost": ghost_with(Vector2i(3, 2), [&"possess"]),
+		"bassist": {"kind": &"npc", "cell": Vector2i(4, 2), "asleep": true,
+			"steps": [{"do": "walk", "to": "FrontDoor"}, {"do": "exit"}]},
+		"bass": {"kind": &"music", "cell": Vector2i(3, 3), "radius": 0, "play_turns": 2,
+			"wakes": [&"bassist"]}}, {"FrontDoor": Vector2i(8, 2)})
+	check(not sim.do_turn(&"move_right"), "walking into a sleeper is just a bump")
+	check(sim.entities.bassist.mood == &"calm", "a sleeper can't be scared")
+	waits(sim, 2)
+	check(sim.entities.bassist.cell == Vector2i(4, 2), "a sleeper stays put")
+	sim.ghost.facing = Vector2i.DOWN
+	check(sim.do_turn(&"interact") and sim.entities.bass.playing, "Possess the instrument")
+	check(not sim.entities.bassist.asleep, "its player wakes up")
+	check(sim.entities.bassist.cell == Vector2i(5, 2), "and gets going the same turn")
+	sim.rewind()
+	check(sim.entities.bassist.asleep, "rewind puts him back to sleep")
+	sim.do_turn(&"interact")
+	waits(sim, 4)
+	check(sim.entities.bassist.exited, "he follows his script out")
+	sim.free()
+
+
+func test_guard_holds_post() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 2)),
+		"a": npc(Vector2i(2, 2)), "stagehand": {"kind": &"guard", "cell": Vector2i(5, 2),
+			"holds_post": true}})
+	sim.do_turn(&"move_right")
+	check(sim.entities.stagehand.mood == &"investigate", "he notices the commotion")
+	waits(sim, 2)
+	check(sim.entities.stagehand.cell == Vector2i(5, 2), "but doesn't leave his post")
+	sim.free()
+
+
+func test_guard_lured_by_music() -> void:
+	var sim := make_sim({"ghost": ghost_with(Vector2i(1, 1), [&"possess"]),
+		"piano": {"kind": &"music", "cell": Vector2i(1, 2), "radius": 8, "play_turns": 6},
+		"a": npc(Vector2i(8, 4)),
+		"stagehand": {"kind": &"guard", "cell": Vector2i(6, 2), "holds_post": true,
+			"follows_music": true}})
+	sim.ghost.facing = Vector2i.DOWN
+	sim.do_turn(&"interact")
+	waits(sim, 3)
+	var d: Vector2i = sim.entities.stagehand.cell - Vector2i(1, 2)
+	check(absi(d.x) + absi(d.y) == 1, "the piano pulled him off his post")
+	sim.do_turn(&"move_right")   # the ghost bumps into nothing; wait out the music
+	waits(sim, 8)
+	check(sim.entities.stagehand.cell == Vector2i(6, 2), "back at his post once it stops")
+	# Lured by music that never stops, then a commotion: he heads back to his post, ignoring
+	# the music while he's on alert (investigate_turns), then drifts back to it.
+	sim.reset_room()
+	sim.entities.piano.play_turns = 0
+	sim.ghost.facing = Vector2i.DOWN
+	sim.do_turn(&"interact")
+	waits(sim, 3)
+	var lured: Vector2i = sim.entities.stagehand.cell
+	sim.entities.a.cell = lured + Vector2i(2, 0)   # in his row, so he sees her panic
+	sim.ghost.cell = lured + Vector2i(3, 0)
+	sim.do_turn(&"move_left")
+	check(sim.entities.stagehand.mood == &"investigate", "he saw the panic")
+	sim.do_turn(&"move_down")   # out of his way
+	waits(sim, 2)
+	var post := Vector2i(6, 2)
+	var dist := func(c: Vector2i) -> int: return absi(c.x - post.x) + absi(c.y - post.y)
+	check(dist.call(sim.entities.stagehand.cell) <= dist.call(lured) - 3, "on alert he heads back to his post")
+	sim.free()
+
+
+func test_door_needs_awake() -> void:
+	var sim := make_sim({"ghost": ghost_with(Vector2i(1, 1), [&"possess"]),
+		"door": {"kind": &"exit", "cell": Vector2i(2, 1), "solid": false,
+			"needs_awake": [&"trumpeter"], "locked_note": "Not without the band."},
+		"trumpeter": {"kind": &"npc", "cell": Vector2i(5, 4), "asleep": true},
+		"trumpet": {"kind": &"music", "cell": Vector2i(1, 2), "radius": 0, "wakes": [&"trumpeter"]}})
+	var locked := []
+	sim.door_locked.connect(func(d: StringName, _n: StringName) -> void: locked.append(d))
+	sim.do_turn(&"move_right")
+	check(sim.result == &"" and locked == [&"door"], "locked while the band sleeps")
+	sim.do_turn(&"move_left")
+	sim.ghost.facing = Vector2i.DOWN
+	sim.do_turn(&"interact")
+	sim.do_turn(&"move_right")
+	check(sim.result == &"won", "out once they're awake")
 	sim.free()
 
 
@@ -589,5 +692,40 @@ func test_shop_scene() -> void:
 	sim.rewind()
 	await process_frame
 	check(not room.get_node("HUD/RoomOverlay/Panel").visible, "rewind hides it")
+	room.queue_free()
+	await process_frame
+
+
+## Plays the jazz club start to finish: piano lures the stagehand off the door, the ghost wakes the
+## band (bass, sax, trumpet last), the trumpeter drops the record, the stagehand heads back to the
+## stage, and the ghost walks out the front door with it. If a layout or balance change breaks
+## this route, find a new one with the same beats and update the moves.
+func test_jazz_club_solution() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var room: Node = load("res://scenes/rooms/jazz_club.tscn").instantiate()
+	root.add_child(room)
+	await process_frame
+	var band := [&"Musician_trumpet", &"Musician_bass", &"Musician_sax"]
+	check(sim.started and sim.ghost.abilities.has(&"possess"), "jazz club started, ghost can Possess")
+	check(sim.entities.Record.hidden and sim.item_at(sim.entities.Record.cell) == &"", "record hidden at the start")
+	check(not sim.door_open(&"Door"), "front door shut while the band sleeps")
+	var post: Vector2i = sim.entities.Stagehand.post
+	var keys := {"U": &"move_up", "D": &"move_down", "L": &"move_left", "R": &"move_right", "W": &"wait", "I": &"interact"}
+	var moves := "UUUUUULLUUI" + "DDRRRRRRRRRRDDRR" + "RRRUUUI" + "DDDDI" + "RRRUUUUUI" + "WWWWWW" + "LU" \
+		+ "DDDDLLLLLLLDDDLLLLLLLLD"
+	var off_post_when_ghost_passed := false
+	for i in moves.length():
+		sim.do_turn(keys[moves[i]])
+		if sim.ghost.cell == Vector2i(18, -5) and sim.entities.Stagehand.cell != post:
+			off_post_when_ghost_passed = true
+		if i == 10:
+			check(sim.entities.Piano.playing, "piano plays after Possess")
+		if sim.result != &"":
+			break
+	check(off_post_when_ghost_passed, "stagehand was off his post when the ghost slipped through the door")
+	check(band.all(func(id: StringName) -> bool: return not sim.entities[id].asleep), "whole band awake")
+	check(sim.entities.Stagehand.post == sim.waypoints[&"StageSide"], "stagehand's post moved to the stage")
+	check(sim.result == &"won", "ghost walked out with the record (result: %s, turn %d)" % [sim.result, sim.turn])
+	print("  jazz club: solved in %d turns" % sim.turn)
 	room.queue_free()
 	await process_frame

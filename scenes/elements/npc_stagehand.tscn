@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/elements/npc.tscn" id="1_base"]
+
+[node name="Stagehand" instance=ExtResource("1_base")]
+is_guard = true
+kind = &"guard"
+lured_by_music = true
+holds_post = true
+placeholder_color = Color(0.25, 0.3, 0.45, 1)
+placeholder_letter = "S"

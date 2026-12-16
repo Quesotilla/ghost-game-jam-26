@@ -15,6 +15,9 @@ extends PropView
 ## The power needed to use it. Empty = anyone can switch it on (a radio with a big button).
 @export var needs_ability: StringName = &"possess"
 @export var glow_color := Color(0.37, 0.89, 0.85)
+## Sleeping NPCs (their sim ids, usually the node names) that wake up when this starts playing.
+## For a band member's own instrument. Set `radius` to 0 so it doesn't pull anyone over.
+@export var wakes: Array[StringName] = []
 
 var _playing := false
 var _time := 0.0
@@ -29,7 +32,8 @@ func _init() -> void:
 
 func to_sim() -> Dictionary:
 	var d := super()
-	d.merge({"radius": radius, "play_turns": play_turns, "needs_ability": needs_ability}, true)
+	d.merge({"radius": radius, "play_turns": play_turns, "needs_ability": needs_ability,
+		"wakes": wakes.duplicate()}, true)
 	return d
 
 

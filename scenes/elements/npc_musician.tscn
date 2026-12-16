@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/elements/npc.tscn" id="1_base"]
+
+[node name="Musician" instance=ExtResource("1_base")]
+asleep = true
+ignores_music = true
+script_file = "res://data/npc_scripts/band_leaves.json"
+placeholder_color = Color(0.2, 0.22, 0.35, 1)
+placeholder_letter = "B"
