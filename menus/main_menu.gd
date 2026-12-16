@@ -8,6 +8,7 @@ extends Control
 
 @onready var settings = $Settings
 @onready var credits = $Credits
+@onready var collection = $Collection
 
 @export var menu_music: AudioStreamMP3
 
@@ -18,10 +19,18 @@ func _ready() -> void:
 	AudioManager.play_music.emit(menu_music)
 	settings.visible = false
 	credits.visible = false
+	collection.visible = false
 	new_game_button.pressed.connect(_on_new_game_pressed)
 	continue_button.pressed.connect(_on_continue_pressed)
+	collection_button.pressed.connect(_on_collection_pressed)
 	settings_button.pressed.connect(_on_settings_pressed)
 	credits_button.pressed.connect(_on_credits_pressed)
+	
+	new_game_button.mouse_entered.connect(_on_new_game_button_mouse_entered)
+	continue_button.mouse_entered.connect(_on_continue_button_mouse_entered)
+	collection_button.mouse_entered.connect(_on_collection_button_mouse_entered)
+	settings_button.mouse_entered.connect(_on_settings_button_mouse_entered)
+	credits_button.mouse_entered.connect(_on_credits_button_mouse_entered)
 
 	# Check SaveManager for Save File
 	var has_save = SaveManager.has_save_file()
@@ -42,6 +51,10 @@ func _on_continue_pressed() -> void:
 	# get_tree().change_scene_to_packed(HUB_WORLD)
 	pass
 
+func _on_collection_pressed() -> void:
+	_on_option_sfx_pressed()
+	collection.visible = true
+	pass
 
 func _on_settings_pressed() -> void:
 	_on_option_sfx_pressed()
@@ -64,6 +77,10 @@ func _on_new_game_button_mouse_entered():
 	on_hover_sfx()
 
 func _on_continue_button_mouse_entered():
+	if not continue_button.disabled:
+		on_hover_sfx()
+
+func _on_collection_button_mouse_entered():
 	on_hover_sfx()
 
 func _on_settings_button_mouse_entered():

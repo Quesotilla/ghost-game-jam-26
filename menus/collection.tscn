@@ -1,0 +1,274 @@
+[gd_scene format=3 uid="uid://b242v5xc51au4"]
+
+[ext_resource type="Theme" uid="uid://behee85t1ahsx" path="res://assets/theme/settings.tres" id="1_2ofg2"]
+[ext_resource type="Script" uid="uid://c4asvtibvar6o" path="res://menus/collection.gd" id="2_2ofg2"]
+[ext_resource type="Theme" uid="uid://ck6kntq3bkxp8" path="res://assets/theme/menu_theme.tres" id="3_a7ttq"]
+[ext_resource type="Texture2D" uid="uid://ebmrfrslpr5x" path="res://assets/art/UI_Record_Player.png" id="3_go7fh"]
+[ext_resource type="AudioStream" uid="uid://3q3rhppo2q4n" path="res://assets/art/Music/Beethoven - Moonlight Sonata.mp3" id="3_u5fbn"]
+[ext_resource type="Texture2D" uid="uid://dj8vg5isrlv3u" path="res://assets/art/UI_Arm.png" id="4_a7ttq"]
+[ext_resource type="Texture2D" uid="uid://x5dnsmvx6q7m" path="res://assets/art/UI_Record_Green.png" id="4_gd5vn"]
+[ext_resource type="AudioStream" uid="uid://dle741oyyp7rq" path="res://assets/art/Music/Bye Bye Blackbird.mp3" id="4_rb5gm"]
+[ext_resource type="Texture2D" uid="uid://2j6pogbx31sc" path="res://assets/art/UI_Record.png" id="5_awr8v"]
+[ext_resource type="Texture2D" uid="uid://bp5tsmggj0k0b" path="res://assets/art/UI_Record_Light_Blue.png" id="5_lw1yb"]
+[ext_resource type="AudioStream" uid="uid://dji55xefthm8h" path="res://assets/art/Music/Canon in D.mp3" id="5_oe4od"]
+[ext_resource type="AudioStream" uid="uid://s1rtleo78hif" path="res://assets/art/Music/Erik Satie - Gymnopédie No.1.mp3" id="6_2lvau"]
+[ext_resource type="Texture2D" uid="uid://bhw7fsrsmk2c3" path="res://assets/art/UI_cover.png" id="6_ldxwo"]
+[ext_resource type="Texture2D" uid="uid://c8a5fo53wfs1k" path="res://assets/art/UI_Record_Light_Green.png" id="6_u5fbn"]
+[ext_resource type="Texture2D" uid="uid://xtqvj3kd36vh" path="res://assets/art/UI_Record_Purple.png" id="7_rb5gm"]
+[ext_resource type="AudioStream" uid="uid://bt6yi85myejht" path="res://assets/art/Music/Fats Waller - Aint Misbehavin.mp3" id="7_t2bq5"]
+[ext_resource type="AudioStream" uid="uid://bugu7e3r2mct8" path="res://assets/art/Music/I Dont Want to Set the World on Fire.mp3" id="8_ldu7n"]
+[ext_resource type="Texture2D" uid="uid://l5l5yjvko4du" path="res://assets/art/UI_Record_Red.png" id="8_oe4od"]
+[ext_resource type="AudioStream" uid="uid://dvfaifmaahxup" path="res://assets/art/Music/Louis Armstrong - West End Blues.mp3" id="9_6u73o"]
+
+[node name="Collection" type="Control" unique_id=255487933]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_2ofg2")
+script = ExtResource("2_2ofg2")
+record_titles = Array[String](["Moonlight Sonata", "Bye Bye Blackbird", "Canon in D", "Gymnopédie", "Fats Waller", "I Don't Want to Set the World on Fire", "West End Blues", "", "", "", "", "", ""])
+record_music = Array[AudioStream]([ExtResource("3_u5fbn"), ExtResource("4_rb5gm"), ExtResource("5_oe4od"), ExtResource("6_2lvau"), ExtResource("7_t2bq5"), ExtResource("8_ldu7n"), ExtResource("9_6u73o"), null, null, null, null, null, null, null])
+
+[node name="Background" type="ColorRect" parent="." unique_id=1591605599]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6156863)
+
+[node name="Panel" type="Panel" parent="." unique_id=966908855]
+custom_minimum_size = Vector2(700, 500)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MC" type="MarginContainer" parent="Panel" unique_id=255610193]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_right = 50
+
+[node name="VB" type="VBoxContainer" parent="Panel/MC" unique_id=138394577]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="Label" type="Label" parent="Panel/MC/VB" unique_id=73706277]
+layout_mode = 2
+theme_override_font_sizes/font_size = 60
+text = "Collection"
+horizontal_alignment = 1
+
+[node name="InteractivePlayer" type="Control" parent="Panel/MC/VB" unique_id=553019489]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+
+[node name="RecordPlayer" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer" unique_id=734745867]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_go7fh")
+stretch_mode = 3
+
+[node name="SnapPoint" type="Control" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1501715834]
+anchors_preset = 0
+offset_left = 140.0
+offset_top = 150.0
+offset_right = 140.0
+offset_bottom = 150.0
+
+[node name="Record1" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=732594221]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 10.0
+offset_right = 550.0
+offset_bottom = 178.0
+offset_transform_enabled = true
+texture = ExtResource("4_gd5vn")
+stretch_mode = 2
+
+[node name="Record2" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1578666577]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 22.0
+offset_right = 550.0
+offset_bottom = 190.0
+offset_transform_enabled = true
+texture = ExtResource("5_lw1yb")
+stretch_mode = 2
+
+[node name="Record3" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=465771245]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 35.0
+offset_right = 550.0
+offset_bottom = 203.0
+offset_transform_enabled = true
+texture = ExtResource("6_u5fbn")
+stretch_mode = 2
+
+[node name="Record4" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1090517144]
+layout_mode = 1
+offset_left = 382.0
+offset_top = 47.0
+offset_right = 550.0
+offset_bottom = 215.0
+offset_transform_enabled = true
+texture = ExtResource("7_rb5gm")
+stretch_mode = 2
+
+[node name="Record5" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1828639880]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 57.0
+offset_right = 550.0
+offset_bottom = 225.0
+offset_transform_enabled = true
+texture = ExtResource("8_oe4od")
+stretch_mode = 2
+
+[node name="Record6" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=355203111]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 69.0
+offset_right = 550.0
+offset_bottom = 237.0
+offset_transform_enabled = true
+texture = ExtResource("5_lw1yb")
+stretch_mode = 2
+
+[node name="Record7" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1519365754]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 82.0
+offset_right = 550.0
+offset_bottom = 250.0
+offset_transform_enabled = true
+texture = ExtResource("5_awr8v")
+stretch_mode = 2
+
+[node name="Record8" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1213945054]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 94.0
+offset_right = 550.0
+offset_bottom = 262.0
+offset_transform_enabled = true
+texture = ExtResource("5_awr8v")
+stretch_mode = 2
+
+[node name="Record9" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=2053584134]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 105.0
+offset_right = 550.0
+offset_bottom = 273.0
+offset_transform_enabled = true
+texture = ExtResource("5_awr8v")
+stretch_mode = 2
+
+[node name="Record10" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=883012997]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 115.0
+offset_right = 550.0
+offset_bottom = 283.0
+offset_transform_enabled = true
+texture = ExtResource("5_awr8v")
+stretch_mode = 2
+
+[node name="Record11" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=262776253]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 127.0
+offset_right = 550.0
+offset_bottom = 295.0
+offset_transform_enabled = true
+texture = ExtResource("5_awr8v")
+stretch_mode = 2
+
+[node name="Record12" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1199357546]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 140.0
+offset_right = 550.0
+offset_bottom = 308.0
+offset_transform_enabled = true
+texture = ExtResource("5_awr8v")
+stretch_mode = 2
+
+[node name="Record13" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=206649451]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 152.0
+offset_right = 550.0
+offset_bottom = 320.0
+offset_transform_enabled = true
+texture = ExtResource("5_awr8v")
+stretch_mode = 2
+
+[node name="Arm" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=900990334]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.44700003
+anchor_top = 0.287
+anchor_right = 0.44700003
+anchor_bottom = 0.287
+offset_left = -10.200012
+offset_top = -10.099998
+offset_right = 9.799988
+offset_bottom = 125.9
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(10, 10)
+texture = ExtResource("4_a7ttq")
+stretch_mode = 4
+
+[node name="Cover" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1119777072]
+layout_mode = 0
+offset_left = 374.0
+offset_top = 244.0
+offset_right = 558.0
+offset_bottom = 324.0
+texture = ExtResource("6_ldxwo")
+stretch_mode = 2
+
+[node name="NowPlayingLabel" type="Label" parent="Panel/MC/VB/InteractivePlayer" unique_id=1548800752]
+layout_mode = 0
+offset_left = 45.0
+offset_top = 250.0
+offset_right = 113.0
+offset_bottom = 267.0
+theme = ExtResource("1_2ofg2")
+theme_override_font_sizes/font_size = 21
+text = "Now Playing: ---"
+
+[node name="Back" type="Button" parent="Panel/MC/VB" unique_id=553303837]
+layout_mode = 2
+theme = ExtResource("3_a7ttq")
+theme_override_font_sizes/font_size = 30
+text = "Back"
+
+[node name="HoverSongLabel" type="Label" parent="." unique_id=457155064]
+layout_mode = 0
+offset_right = 1.0
+offset_bottom = 17.0
+theme_override_font_sizes/font_size = 16

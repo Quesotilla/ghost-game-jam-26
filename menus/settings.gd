@@ -21,6 +21,13 @@ func _ready() -> void:
 	music_slider.value_changed.connect(_on_music_slider_changed)
 	sfx_slider.value_changed.connect(_on_sfx_slider_changed)
 	back_button.pressed.connect(_on_back_pressed)
+	back_button.mouse_entered.connect(_on_back_mouse_entered)
+
+func _on_back_mouse_entered()  -> void:
+	on_hover_sfx()
+	
+func on_hover_sfx() -> void:
+	AudioManager.play_sfx.emit(MENU_HOVER)
 
 func _sync_bus_ui(bus_name: String, slider: HSlider, label: Label) -> void:
 	var linear_vol: float = AudioManager.get_bus_volume(bus_name)

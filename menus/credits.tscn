@@ -56,36 +56,98 @@ theme_override_font_sizes/font_size = 60
 text = "Credits"
 horizontal_alignment = 1
 
-[node name="Scrolling" type="ScrollContainer" parent="Panel/MC/VB" unique_id=1036846192]
+[node name="Scrolling" type="ColorRect" parent="Panel/MC/VB" unique_id=181028312]
 custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
+color = Color(0, 0, 0.09803922, 1)
 
-[node name="RichTextLabel" type="RichTextLabel" parent="Panel/MC/VB/Scrolling" unique_id=326231591]
-layout_mode = 2
+[node name="CreditsLabel" type="RichTextLabel" parent="Panel/MC/VB/Scrolling" unique_id=326231591]
+layout_mode = 0
+offset_right = 600.0
+offset_bottom = 300.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_font_sizes/normal_font_size = 30
-theme_override_font_sizes/bold_font_size = 30
+theme_override_font_sizes/bold_font_size = 40
 theme_override_font_sizes/bold_italics_font_size = 30
-theme_override_font_sizes/italics_font_size = 30
+theme_override_font_sizes/italics_font_size = 70
 theme_override_font_sizes/mono_font_size = 30
+bbcode_enabled = true
 text = "
 
 
+
+
+
+
+
+
+
+
+[i]Team[/i]
+
 Code Monkey
-Sam Huff
+[b]Sam Huff[/b]
 
 Art & UI
-Tanner Stokes
+[b]Tanner Stokes[/b]
 
 Music & SFX
-John Tholen
+[b]John Tholen[/b]
 
 Level Design
-Micah Swedberg
+[b]Micah Swedberg[/b]
 
 Playtesters
+[b]Haley Stokes[/b]
+
+AI Agent (Code & Art)
+[b]Claude[/b]
+
+
+
+[i]Assets[/i]
+
+Font
+[b]m6x11plus by Daniel Linsen[/b]
+
+
+
+[i]Music[/i]
+
+Moonlight Sonata
+[b]Ludwig van Beethoven[/b]
+
+Bye Bye Blackbird
+[b]Ray Henderson & Mort Dixon[/b]
+
+Canon in D
+[b]Johann Pachelbel[/b]
+
+Gymnopédie No. 1
+[b]Erik Satie[/b]
+
+Ain't Misbehavin'
+[b]Fats Waller[/b]
+
+I Don't Want to Set the World on Fire
+[b]The Ink Spots[/b]
+
+West End Blues
+[b]Louis Armstrong[/b]
+
+
+
+
+
+
+
+
+
+
+
 "
+scroll_active = false
 horizontal_alignment = 1
 
 [node name="Back" type="Button" parent="Panel/MC/VB" unique_id=553303837]
