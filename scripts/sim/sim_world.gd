@@ -28,7 +28,8 @@ signal room_started
 signal room_won(door_id: StringName)
 ## An item the room needs is gone for good (see lost_item()). Only rewind or reset now.
 signal room_lost(item_id: StringName)
-## The ghost stepped onto a door without the item it needs.
+## The ghost stepped onto a door that won't let him out yet: he lacks its item (`needs_item`, else
+## &""), or someone in its `needs_awake` is still asleep.
 signal door_locked(door_id: StringName, needs_item: StringName)
 ## The ghost picked up a power ("possess", "poltergeist", "phase").
 signal ability_gained(ability: StringName)
@@ -185,6 +186,10 @@ func _begin(data: Dictionary) -> void:
 		if entities[id].has("steps"):
 			for problem in NpcScript.validate(self, entities[id]):
 				push_error("Sim: %s's script: %s" % [id, problem])
+		for key in ["wakes", "needs_awake", "appears_when_awake", "post_when_awake"]:
+			for other in entities[id].get(key, []):
+				if not entities.has(StringName(other)):
+					push_error("Sim: %s's %s lists '%s', which isn't in the room" % [id, key, other])
 	_sync_held()
 	turn = 0
 	world_stack = [_snapshot_world()]
@@ -282,16 +287,52 @@ func _check_result() -> void:
 		return
 	var door := _door_at(ghost.cell)
 	if door != &"":
-		var needs: StringName = entities[door].get("needs_item", &"")
-		if needs == &"" or ghost.get("carrying", &"") == needs:
+		if door_open(door):
 			result = &"won"
 			room_won.emit(door)
 			return
-		door_locked.emit(door, needs)
+		door_locked.emit(door, StringName(entities[door].get("needs_item", &"")))
 	var lost := lost_item()
 	if lost != &"":
 		result = &"lost"
 		room_lost.emit(lost)
+
+
+## Called after a sleeping NPC woke up. Things waiting on a group of sleepers happen once the
+## whole group is awake: a hidden item (`appears_when_awake`) drops on the tile of whoever woke
+## last, and a guard with `post_when_awake` moves his post to the `new_post` waypoint.
+func npc_woke(npc_id: StringName) -> void:
+	for id in order:
+		var e: Dictionary = entities[id]
+		if e.kind == &"item" and e.get("hidden", false) and all_awake(e.appears_when_awake):
+			e.hidden = false
+			e.cell = entities[npc_id].cell
+		var group: Array = e.get("post_when_awake", [])
+		if not group.is_empty() and all_awake(group):
+			e.post_when_awake = []
+			var cell: Variant = waypoints.get(StringName(e.get("new_post", &"")))
+			if cell != null:
+				e.post = cell
+				if e.get("mood") == &"investigate":
+					e.mood = &"calm"
+
+
+## True when none of these NPCs is still asleep.
+func all_awake(npc_ids: Array) -> bool:
+	for npc_id in npc_ids:
+		if entities.get(StringName(npc_id), {}).get("asleep", false):
+			return false
+	return true
+
+
+## Will this exit let the ghost out right now? He must carry its `needs_item` (if any), and
+## nobody listed in its `needs_awake` may still be asleep.
+func door_open(id: StringName) -> bool:
+	var d: Dictionary = entities.get(id, {})
+	var needs := StringName(d.get("needs_item", &""))
+	if needs != &"" and ghost.get("carrying", &"") != needs:
+		return false
+	return all_awake(d.get("needs_awake", []))
 
 
 func _door_at(cell: Vector2i) -> StringName:
@@ -437,6 +478,20 @@ func _ghost_interact() -> bool:
 	return r.on_interact(self, id, e)
 
 
+## Would Interact do something on this cell right now? (Take a free item, or use a gramophone,
+## instrument, switch... that the ghost has the power for.) For the "press E" prompt.
+func can_interact_at(cell: Vector2i) -> bool:
+	if ghost.is_empty():
+		return false
+	if item_at(cell) != &"" and carried_by(GHOST_ID) == &"":
+		return true
+	var id := entity_at(cell)
+	if id == &"" or not rules_for(entities[id]).can_interact(entities[id]):
+		return false
+	var needs: StringName = StringName(entities[id].get("needs_ability", &""))
+	return needs == &"" or has_ability(needs)
+
+
 func has_ability(ability: StringName) -> bool:
 	return not ghost.is_empty() and ghost.abilities.has(ability)
 
@@ -475,7 +530,8 @@ func item_at(cell: Vector2i) -> StringName:
 
 func item_free(id: StringName) -> bool:
 	var e: Dictionary = entities.get(id, {})
-	return e.get("kind") == &"item" and e.holder == &"" and not e.broken and not e.sealed
+	return e.get("kind") == &"item" and e.holder == &"" and not e.broken and not e.sealed \
+		and not e.get("hidden", false)
 
 
 ## The item `holder_id` (an NPC id or GHOST_ID) is carrying, or &"".

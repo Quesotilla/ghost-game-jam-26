@@ -65,8 +65,13 @@ func _on_lost(item: StringName) -> void:
 
 
 func _on_won(_door: StringName) -> void:
-	_title.text = "Record recovered!"
-	_body.text = "%s is back where it belongs. Turns: %d" % [Sim.ghost.get("carrying", ""), Sim.turn]
+	var held: StringName = Sim.ghost.get("carrying", &"")
+	if held != &"":
+		_title.text = "Record recovered!"
+		_body.text = "%s is back where it belongs. Turns: %d" % [held, Sim.turn]
+	else:
+		_title.text = "Room cleared!"
+		_body.text = "Turns: %d" % Sim.turn
 	_rewind.visible = false
 	_reset.visible = true
 	_reset.text = "Play again (R)"
@@ -74,8 +79,11 @@ func _on_won(_door: StringName) -> void:
 	_panel.visible = true
 
 
-func _on_door_locked(_door: StringName, needs: StringName) -> void:
-	show_note("Not without %s." % needs)
+func _on_door_locked(door: StringName, needs: StringName) -> void:
+	var note: String = Sim.entities.get(door, {}).get("locked_note", "")
+	if note == "":
+		note = "Not without %s." % needs if needs != &"" else "Not yet."
+	show_note(note)
 
 
 ## What each power does, in one line (shown when the ghost learns it).
