@@ -101,10 +101,18 @@ text = "Master"
 [node name="Icon" type="TextureRect" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Master" unique_id=826120876]
 layout_mode = 2
 texture = SubResource("AtlasTexture_reor8")
+stretch_mode = 3
+
+[node name="Spacer" type="Control" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Master" unique_id=944658934]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
 
 [node name="HSlider" type="HSlider" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Master" unique_id=1908528658]
 layout_mode = 2
 size_flags_horizontal = 3
+step = 10.0
+tick_count = 11
+ticks_on_borders = true
 
 [node name="Percent" type="Label" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Master" unique_id=1812006178]
 custom_minimum_size = Vector2(50, 0)
@@ -126,10 +134,18 @@ text = "Music"
 [node name="Icon" type="TextureRect" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Music" unique_id=1711317990]
 layout_mode = 2
 texture = SubResource("AtlasTexture_n2obo")
+stretch_mode = 3
+
+[node name="Spacer" type="Control" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Music" unique_id=115816288]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
 
 [node name="HSlider" type="HSlider" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Music" unique_id=887529405]
 layout_mode = 2
 size_flags_horizontal = 3
+step = 10.0
+tick_count = 11
+ticks_on_borders = true
 
 [node name="Percent" type="Label" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Music" unique_id=686285933]
 custom_minimum_size = Vector2(50, 0)
@@ -151,10 +167,18 @@ text = "SFX"
 [node name="Icon" type="TextureRect" parent="Panel/MarginContainer/VB/TabC/Audio/VB/SFX" unique_id=1109277982]
 layout_mode = 2
 texture = SubResource("AtlasTexture_fjsd2")
+stretch_mode = 3
+
+[node name="Spacer" type="Control" parent="Panel/MarginContainer/VB/TabC/Audio/VB/SFX" unique_id=1324673560]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
 
 [node name="HSlider" type="HSlider" parent="Panel/MarginContainer/VB/TabC/Audio/VB/SFX" unique_id=1682380167]
 layout_mode = 2
 size_flags_horizontal = 3
+step = 10.0
+tick_count = 11
+ticks_on_borders = true
 
 [node name="Percent" type="Label" parent="Panel/MarginContainer/VB/TabC/Audio/VB/SFX" unique_id=907192970]
 custom_minimum_size = Vector2(50, 0)

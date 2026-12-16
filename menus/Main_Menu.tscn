@@ -2,11 +2,11 @@
 
 [ext_resource type="Theme" uid="uid://ck6kntq3bkxp8" path="res://assets/theme/menu_theme.tres" id="1_hkd64"]
 [ext_resource type="Script" uid="uid://bkkyjtxsnj70f" path="res://menus/main_menu.gd" id="2_3tloa"]
-[ext_resource type="AudioStream" uid="uid://dle741oyyp7rq" path="res://assets/art/Music/Bye Bye Blackbird.mp3" id="3_d3pb0"]
 [ext_resource type="Texture2D" uid="uid://cr5b163bpivc2" path="res://assets/art/hubworld.png" id="3_hvulq"]
 [ext_resource type="PackedScene" uid="uid://cyr32we7vf6rf" path="res://menus/settings.tscn" id="4_hvulq"]
 [ext_resource type="PackedScene" path="res://scenes/elements/ghost.tscn" id="4_x3o4a"]
 [ext_resource type="PackedScene" uid="uid://c0ioegr1agtfl" path="res://menus/credits.tscn" id="6_miq6v"]
+[ext_resource type="PackedScene" uid="uid://b242v5xc51au4" path="res://menus/collection.tscn" id="8_82ymk"]
 
 [node name="MainMenu" type="Control" unique_id=504133945]
 layout_mode = 3
@@ -19,7 +19,6 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("1_hkd64")
 script = ExtResource("2_3tloa")
-menu_music = ExtResource("3_d3pb0")
 
 [node name="Background" type="TextureRect" parent="." unique_id=874458201]
 layout_mode = 1
@@ -102,5 +101,9 @@ visible = false
 layout_mode = 1
 
 [node name="Credits" parent="." unique_id=255487933 instance=ExtResource("6_miq6v")]
+visible = false
+layout_mode = 1
+
+[node name="Collection" parent="." unique_id=1982939537 instance=ExtResource("8_82ymk")]
 visible = false
 layout_mode = 1

@@ -15,7 +15,7 @@
 [ext_resource type="Texture2D" uid="uid://bubjjribt8qow" path="res://assets/art/blue_tiles_for_jazz_club.png" id="11_hve2g"]
 [ext_resource type="Texture2D" uid="uid://dpx6oa5nml7ry" path="res://assets/art/jazz_club_back_room.png" id="12_427et"]
 [ext_resource type="Texture2D" uid="uid://3dllr0i8tus5" path="res://assets/art/jazz_club/drinks_16x16.png" id="13_drinks"]
-[ext_resource type="Texture2D" path="res://assets/art/off_map_dark_tile_16x.png" id="14_offmap"]
+[ext_resource type="Texture2D" uid="uid://dfssbb5mf02qo" path="res://assets/art/off_map_dark_tile_16x.png" id="14_offmap"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g3ug1"]
 resource_name = "Wood floor"
@@ -96,6 +96,12 @@ texture = ExtResource("13_drinks")
 1:2/0 = 0
 2:2/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_offmap"]
+resource_name = "Off map (dark, solid)"
+texture = ExtResource("14_offmap")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lhsdf"]
 resource_name = "Counter (top to bottom)"
 texture = ExtResource("3_8xx63")
@@ -175,12 +181,6 @@ texture = ExtResource("12_427et")
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_offmap"]
-resource_name = "Off map (dark, solid)"
-texture = ExtResource("14_offmap")
-0:0/0 = 0
-0:0/0/custom_data_0 = true
 
 [resource]
 custom_data_layer_0/name = "solid"
