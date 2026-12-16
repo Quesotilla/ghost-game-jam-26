@@ -2,6 +2,8 @@
 
 [ext_resource type="Theme" uid="uid://behee85t1ahsx" path="res://assets/theme/settings.tres" id="1_kot5a"]
 [ext_resource type="Texture2D" uid="uid://dyc0f1ythsejr" path="res://assets/art/icons.png" id="2_0uirt"]
+[ext_resource type="Script" uid="uid://b5klr16v2kkre" path="res://menus/settings.gd" id="2_hjugb"]
+[ext_resource type="Theme" uid="uid://ck6kntq3bkxp8" path="res://assets/theme/menu_theme.tres" id="4_hjugb"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_reor8"]
 atlas = ExtResource("2_0uirt")
@@ -23,9 +25,19 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_kot5a")
+script = ExtResource("2_hjugb")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1478241054]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6156863)
 
 [node name="Panel" type="Panel" parent="." unique_id=1240766105]
-custom_minimum_size = Vector2(500, 300)
+custom_minimum_size = Vector2(700, 500)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -51,47 +63,131 @@ size_flags_vertical = 4
 theme_override_constants/separation = 15
 alignment = 1
 
-[node name="Master" type="HBoxContainer" parent="Panel/MarginContainer/VB" unique_id=1199048242]
+[node name="Label" type="Label" parent="Panel/MarginContainer/VB" unique_id=257954633]
+layout_mode = 2
+theme_override_font_sizes/font_size = 60
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="TabC" type="TabContainer" parent="Panel/MarginContainer/VB" unique_id=1366256069]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+current_tab = 1
+
+[node name="Audio" type="MarginContainer" parent="Panel/MarginContainer/VB/TabC" unique_id=651260202]
+visible = false
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+metadata/_tab_index = 0
+
+[node name="VB" type="VBoxContainer" parent="Panel/MarginContainer/VB/TabC/Audio" unique_id=1147816867]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 20
+
+[node name="Master" type="HBoxContainer" parent="Panel/MarginContainer/VB/TabC/Audio/VB" unique_id=1199048242]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Icon" type="TextureRect" parent="Panel/MarginContainer/VB/Master" unique_id=826120876]
+[node name="Name" type="Label" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Master" unique_id=370607776]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Master"
+
+[node name="Icon" type="TextureRect" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Master" unique_id=826120876]
 layout_mode = 2
 texture = SubResource("AtlasTexture_reor8")
 
-[node name="HSlider" type="HSlider" parent="Panel/MarginContainer/VB/Master" unique_id=1908528658]
+[node name="HSlider" type="HSlider" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Master" unique_id=1908528658]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="Panel/MarginContainer/VB/Master" unique_id=1812006178]
+[node name="Percent" type="Label" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Master" unique_id=1812006178]
+custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "80%"
+horizontal_alignment = 2
 
-[node name="Music" type="HBoxContainer" parent="Panel/MarginContainer/VB" unique_id=192933392]
+[node name="Music" type="HBoxContainer" parent="Panel/MarginContainer/VB/TabC/Audio/VB" unique_id=192933392]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Icon" type="TextureRect" parent="Panel/MarginContainer/VB/Music" unique_id=1711317990]
+[node name="Name" type="Label" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Music" unique_id=1309607145]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Music"
+
+[node name="Icon" type="TextureRect" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Music" unique_id=1711317990]
 layout_mode = 2
 texture = SubResource("AtlasTexture_n2obo")
 
-[node name="HSlider" type="HSlider" parent="Panel/MarginContainer/VB/Music" unique_id=887529405]
+[node name="HSlider" type="HSlider" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Music" unique_id=887529405]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="Panel/MarginContainer/VB/Music" unique_id=686285933]
+[node name="Percent" type="Label" parent="Panel/MarginContainer/VB/TabC/Audio/VB/Music" unique_id=686285933]
+custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "80%"
+horizontal_alignment = 2
 
-[node name="SFX" type="HBoxContainer" parent="Panel/MarginContainer/VB" unique_id=893389800]
+[node name="SFX" type="HBoxContainer" parent="Panel/MarginContainer/VB/TabC/Audio/VB" unique_id=893389800]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Icon" type="TextureRect" parent="Panel/MarginContainer/VB/SFX" unique_id=1109277982]
+[node name="Name" type="Label" parent="Panel/MarginContainer/VB/TabC/Audio/VB/SFX" unique_id=1003197249]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "SFX"
+
+[node name="Icon" type="TextureRect" parent="Panel/MarginContainer/VB/TabC/Audio/VB/SFX" unique_id=1109277982]
 layout_mode = 2
 texture = SubResource("AtlasTexture_fjsd2")
 
-[node name="HSlider" type="HSlider" parent="Panel/MarginContainer/VB/SFX" unique_id=1682380167]
+[node name="HSlider" type="HSlider" parent="Panel/MarginContainer/VB/TabC/Audio/VB/SFX" unique_id=1682380167]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Label" type="Label" parent="Panel/MarginContainer/VB/SFX" unique_id=907192970]
+[node name="Percent" type="Label" parent="Panel/MarginContainer/VB/TabC/Audio/VB/SFX" unique_id=907192970]
+custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "80%"
+horizontal_alignment = 2
+
+[node name="Controls" type="MarginContainer" parent="Panel/MarginContainer/VB/TabC" unique_id=504407314]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+metadata/_tab_index = 1
+
+[node name="RichTextLabel" type="RichTextLabel" parent="Panel/MarginContainer/VB/TabC/Controls" unique_id=250774553]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 30
+theme_override_font_sizes/bold_font_size = 30
+theme_override_font_sizes/bold_italics_font_size = 30
+theme_override_font_sizes/italics_font_size = 30
+theme_override_font_sizes/mono_font_size = 30
+text = "Movement: WASD and Arrow Keys
+Interact: E
+Skip Turn: Space
+Restart: R
+Undo: Z
+"
+
+[node name="Back" type="Button" parent="Panel/MarginContainer/VB" unique_id=1157395605]
+layout_mode = 2
+theme = ExtResource("4_hjugb")
+theme_override_font_sizes/font_size = 30
+text = "Back"

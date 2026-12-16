@@ -3,6 +3,7 @@
 [ext_resource type="Theme" uid="uid://ck6kntq3bkxp8" path="res://assets/theme/menu_theme.tres" id="1_hkd64"]
 [ext_resource type="Script" uid="uid://bkkyjtxsnj70f" path="res://menus/main_menu.gd" id="2_3tloa"]
 [ext_resource type="Texture2D" uid="uid://dv20ilc11t47g" path="res://assets/art/MainMenuBackground.png" id="3_hvulq"]
+[ext_resource type="PackedScene" uid="uid://cyr32we7vf6rf" path="res://menus/settings.tscn" id="4_hvulq"]
 
 [node name="MainMenu" type="Control" unique_id=504133945]
 layout_mode = 3
@@ -81,3 +82,7 @@ layout_mode = 2
 size_flags_horizontal = 0
 text = "Credits"
 alignment = 0
+
+[node name="Settings" parent="." unique_id=1384016760 instance=ExtResource("4_hvulq")]
+visible = false
+layout_mode = 1

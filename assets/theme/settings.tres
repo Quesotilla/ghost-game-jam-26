@@ -1,13 +1,32 @@
 [gd_resource type="Theme" format=3 uid="uid://behee85t1ahsx"]
 
+[ext_resource type="Texture2D" uid="uid://bi81bphmhmtwu" path="res://assets/art/Grabber.png" id="1_oaw3u"]
 [ext_resource type="Texture2D" uid="uid://8flj6lvxl03x" path="res://assets/art/menupanel.png" id="1_reor8"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n2obo"]
+atlas = ExtResource("1_oaw3u")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_oaw3u"]
+load_path = "res://.godot/imported/Grabber.png-0f826deac996eaf48599f6219010c992.ctex"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a5e8w"]
+atlas = SubResource("CompressedTexture2D_oaw3u")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ud0di"]
+atlas = SubResource("CompressedTexture2D_oaw3u")
+region = Rect2(48, 0, 24, 24)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_i5pwi"]
 texture = ExtResource("1_reor8")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
+texture_margin_left = 48.0
+texture_margin_top = 48.0
+texture_margin_right = 48.0
+texture_margin_bottom = 48.0
 
 [resource]
+HSlider/icons/grabber = SubResource("AtlasTexture_n2obo")
+HSlider/icons/grabber_disabled = SubResource("AtlasTexture_a5e8w")
+HSlider/icons/grabber_highlight = SubResource("AtlasTexture_ud0di")
 Panel/styles/panel = SubResource("StyleBoxTexture_i5pwi")

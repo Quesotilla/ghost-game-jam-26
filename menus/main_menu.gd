@@ -5,10 +5,13 @@ extends Control
 @onready var settings_button = $MC/VB/PC/MC/VB/SettingsButton
 @onready var credits_button = $MC/VB/PC/MC/VB/CreditsButton
 
+@onready var settings = $Settings
+
 const MENU_CLICK: AudioStream = preload("res://assets/art/SFX/option selected.wav")
 const MENU_HOVER: AudioStream = preload("res://assets/art/SFX/option hover.wav")
 
 func _ready() -> void:
+	settings.visible = false
 	new_game_button.pressed.connect(_on_new_game_pressed)
 	continue_button.pressed.connect(_on_continue_pressed)
 	settings_button.pressed.connect(_on_settings_pressed)
@@ -36,7 +39,7 @@ func _on_continue_pressed() -> void:
 
 func _on_settings_pressed() -> void:
 	_on_option_sfx_pressed()
-	# get_tree().change_scene_to_packed(SETTINGS)
+	settings.visible = true
 	pass
 
 
