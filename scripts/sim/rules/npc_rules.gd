@@ -11,9 +11,14 @@ extends EntityRules
 ##   facing       Vector2i
 ##   carrying     item id it holds (filled in by the Sim from the item), carrying_bagged
 ##   follows_music  walks over to a playing gramophone/radio in range (default: yes, not guards)
+##   asleep       does nothing and can't be scared; an instrument whose `wakes` lists it wakes it
+##   holds_post   (guards) never walks off to a commotion: goes back to `post` and watches from there
+##   post         where a holds_post guard stands (the first route cell, or where it starts)
+##   post_when_awake  NPC ids: once all of them are awake, `post` moves to the `new_post` waypoint
+##   new_post     waypoint name (the stagehand heads back to the stage when the band is up)
 ## Scripted NPCs (a `steps` list, see NpcScript) follow their script instead of a route.
 ## Music beats the route and the script (they pick up where they left off when it stops);
-## fear beats music.
+## fear beats music. A guard that is investigating ignores music until it calms down.
 
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 
@@ -22,8 +27,10 @@ func setup(_sim: SimWorld, e: Dictionary) -> void:
 	e.merge({
 		"mood": &"calm", "route": [], "route_index": 0, "timer": 0,
 		"threat": e.cell, "facing": Vector2i.DOWN, "carrying": &"", "carrying_bagged": false,
-		"follows_music": e.kind != &"guard",
+		"follows_music": e.kind != &"guard", "asleep": false, "holds_post": false,
 	}, false)
+	if not e.has("post"):
+		e.post = e.route[0] if not e.route.is_empty() else e.cell
 	NpcScript.setup(e)
 
 
@@ -32,11 +39,11 @@ func blocks(e: Dictionary) -> bool:
 
 
 func can_be_scared(e: Dictionary) -> bool:
-	return not e.get("exited", false)
+	return not e.get("exited", false) and not e.get("asleep", false)
 
 
 func on_scared(sim: SimWorld, id: StringName, e: Dictionary, from_cell: Vector2i) -> void:
-	if e.get("exited", false):
+	if not can_be_scared(e):
 		return
 	var was_calm: bool = e.mood == &"calm"
 	if e.kind == &"guard":
@@ -51,14 +58,20 @@ func on_scared(sim: SimWorld, id: StringName, e: Dictionary, from_cell: Vector2i
 
 
 func take_turn(sim: SimWorld, id: StringName, e: Dictionary) -> void:
-	if e.get("exited", false):
+	if e.get("exited", false) or e.get("asleep", false):
 		return
 	match e.mood:
 		&"flee":
 			_flee_step(sim, id, e)
 			_count_down(e)
 		&"investigate":
-			if _distance(e.cell, e.threat) <= 1:
+			if e.get("holds_post", false):
+				# On alert, but won't leave his spot: hurry back to it and watch the commotion.
+				if e.cell != e.post:
+					_step(sim, id, e, sim.step_toward(e.cell, e.post))
+				else:
+					e.facing = _dir_toward(e.cell, e.threat, e.facing)
+			elif _distance(e.cell, e.threat) <= 1:
 				e.facing = _dir_toward(e.cell, e.threat, e.facing)
 			else:
 				_step(sim, id, e, sim.step_toward(e.cell, e.threat))
@@ -84,7 +97,7 @@ func spread_panic(sim: SimWorld) -> void:
 		changed = false
 		for id in sim.order:
 			var e: Dictionary = sim.entities[id]
-			if not e.has("mood") or e.mood != &"calm" or e.get("exited", false):
+			if not e.has("mood") or e.mood != &"calm" or not can_be_scared(e):
 				continue
 			for other_id in sim.order:
 				var o: Dictionary = sim.entities[other_id]
@@ -116,6 +129,9 @@ func _music_for(sim: SimWorld, e: Dictionary) -> Vector2i:
 func _route_step(sim: SimWorld, id: StringName, e: Dictionary) -> void:
 	var route: Array = e.route
 	if route.is_empty():
+		# A guard on a post with no route walks back to it (after the music, for example).
+		if e.get("holds_post", false) and e.cell != e.post:
+			_step(sim, id, e, sim.step_toward(e.cell, e.post))
 		return
 	if e.cell == route[e.route_index]:
 		e.route_index = (e.route_index + 1) % route.size()

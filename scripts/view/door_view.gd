@@ -4,7 +4,7 @@ extends PropView
 ## A door out of the room. The ghost leaves by stepping onto it, if he carries `needs_item`.
 ##
 ## Art (optional): a Sprite2D child named "Sprite" with 2 frames in a row: closed, open.
-## It shows open while the ghost is allowed through (he holds the item, or none is needed).
+## It shows open while the ghost is allowed through (see SimWorld.door_open).
 
 ## Room scene this door leads to (e.g. res://scenes/rooms/street.tscn).
 @export_file("*.tscn") var target_room := ""
@@ -12,6 +12,10 @@ extends PropView
 @export var entry_waypoint: StringName
 ## The ghost can only leave while carrying this item (e.g. "RecordA"). Empty = always open.
 @export var needs_item: StringName
+## The ghost can only leave once none of these NPCs (sim ids) is asleep (the jazz club's band).
+@export var needs_awake: Array[StringName] = []
+## What to say when the door won't open. Empty: "Not without <needs_item>."
+@export var locked_note := ""
 
 
 func _init() -> void:
@@ -31,7 +35,8 @@ func _ready() -> void:
 
 func to_sim() -> Dictionary:
 	var d := super()
-	d.merge({"target_room": target_room, "entry_waypoint": entry_waypoint, "needs_item": needs_item}, true)
+	d.merge({"target_room": target_room, "entry_waypoint": entry_waypoint, "needs_item": needs_item,
+		"needs_awake": needs_awake.duplicate(), "locked_note": locked_note}, true)
 	return d
 
 
@@ -40,14 +45,13 @@ func show_state(state: Dictionary, duration: float) -> void:
 	_update_open()
 
 
-func _on_any_state(id: StringName, _state: Dictionary, _duration: float) -> void:
-	if id == SimWorld.GHOST_ID:
-		_update_open()
+func _on_any_state(_id: StringName, _state: Dictionary, _duration: float) -> void:
+	_update_open()   # the ghost's item or a sleeper waking can open it
 
 
 func _update_open() -> void:
 	var sprite := get_node_or_null("Sprite") as Sprite2D
 	if sprite == null or sprite.hframes < 2:
 		return
-	var open: bool = needs_item == &"" or Sim.ghost.get("carrying", &"") == needs_item
+	var open := Sim.started and Sim.door_open(sim_id)
 	sprite.frame = 1 if open else 0

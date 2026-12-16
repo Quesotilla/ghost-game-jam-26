@@ -16,3 +16,7 @@ NPC green / charcoal: 2a4a3e 3e6958 45403a
 Soapy teal: 0d2147 054b84 0c6987 2ba4a6 54cea7
 Soapy pink/violet: 682b9c a825ba d74ac7 ff82bd ffb0bf
 Spirit glow: d8fff2
+Jazz velvet red: 4a1418 7a1e26 a62c34 c8484a e07a6a
+Jazz plant green: 24382a 3a5a32 5a7e3e 86a44e
+Jazz bright brass: 6e5418 a8822e d8b04a f0d27a fff1c0
+Stage wood grain: 633e2e 7a4f38

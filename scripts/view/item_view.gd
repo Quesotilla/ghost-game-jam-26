@@ -13,6 +13,9 @@ extends SimObject
 @export var start_bagged := false
 ## Locked away (in a display case): visible, but it can't be taken. Something has to free it.
 @export var sealed := false
+## Hidden until all of these NPCs are awake; then it drops on the tile of whoever woke last
+## (the band member who had the record).
+@export var appears_when_awake: Array[StringName] = []
 ## A pulsing glow behind it (supernatural things only: the B-side).
 @export var glow := false:
 	set(v):
@@ -46,13 +49,14 @@ func to_sim() -> Dictionary:
 	var d := super()
 	d.bagged = start_bagged
 	d.sealed = sealed
+	d.appears_when_awake = appears_when_awake.duplicate()
 	return d
 
 
 func show_state(state: Dictionary, duration: float) -> void:
 	var was_bagged: bool = _state.get("bagged", start_bagged)
 	_state = state.duplicate()
-	visible = state.holder == &""
+	visible = state.holder == &"" and not state.get("hidden", false)
 	var thrown: bool = state.thrown_turn == Sim.turn and Sim.last_change == &"turn" and duration > 0.0
 	if thrown:
 		_throw_arc(Sim.cell_to_pos(state.thrown_from), Sim.cell_to_pos(state.cell), duration)

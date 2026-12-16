@@ -17,8 +17,20 @@ extends SimObject
 @export var facing := Vector2i.DOWN
 ## Steps for a scripted NPC (data/npc_scripts/*.json). Empty = follow the Marker2D route.
 @export_file("*.json") var script_file := ""
-## Don't walk over to music (guards never do anyway).
+## Don't walk over to music (guards never do anyway, unless `lured_by_music` is on).
 @export var ignores_music := false
+## Guards: walk over to music like everyone else (the stagehand who goes to see who's at the piano).
+@export var lured_by_music := false
+## Guards: a commotion puts him on alert, but he never leaves his post for it. He hurries back to
+## his first route marker (or his starting tile) and watches from there. While on alert he ignores music.
+@export var holds_post := false
+## Starts asleep: doesn't move and can't be scared. A MusicView whose `wakes` lists this NPC wakes it
+## (Possess the band member's own instrument). Awake, it follows its route or script as usual.
+@export var asleep := false
+## Guards with Holds Post: once all of these NPCs are awake, his post moves to the `new_post`
+## waypoint (the stagehand goes back to the stage when the band is up).
+@export var post_when_awake: Array[StringName] = []
+@export var new_post: StringName = &""
 
 @export_group("Sprite sheets")
 ## Walking with empty hands.
@@ -32,6 +44,8 @@ extends SimObject
 @export var sheet_carry_bagged: Texture2D
 ## Fleeing.
 @export var sheet_panic: Texture2D
+## Asleep (same 4x4 layout, or a single frame: hframes/vframes 1).
+@export var sheet_sleep: Texture2D
 ## Panic animation speed (frames per second). Walking moves one frame per tile instead.
 @export var panic_fps := 8.0
 @export var row_up := 0
@@ -40,6 +54,7 @@ extends SimObject
 @export var row_right := 3
 
 var _mood: StringName = &"calm"
+var _asleep := false
 var _col := 0
 var _time := 0.0
 var _last_cell := Vector2i(-1, -1)
@@ -70,6 +85,13 @@ func to_sim() -> Dictionary:
 	d.merge(NpcScript.load_file(script_file), true)
 	if ignores_music:
 		d.follows_music = false
+	elif lured_by_music:
+		d.follows_music = true
+	d.holds_post = holds_post
+	d.asleep = asleep
+	if not post_when_awake.is_empty():
+		d.post_when_awake = post_when_awake.duplicate()
+		d.new_post = new_post
 	return d
 
 
@@ -80,12 +102,15 @@ func show_state(state: Dictionary, duration: float) -> void:
 	visible = true
 	super(state, duration)
 	_mood = state.mood
+	_asleep = state.get("asleep", false)
 	facing = state.facing
 	if state.cell != _last_cell and _last_cell != Vector2i(-1, -1):
 		_col += 1
 	_last_cell = state.cell
 	var sheet := sheet_walk
-	if _mood == &"flee" and sheet_panic:
+	if _asleep and sheet_sleep:
+		sheet = sheet_sleep
+	elif _mood == &"flee" and sheet_panic:
 		sheet = sheet_panic
 	elif state.get("carrying", &"") != &"":
 		var s := sheet_carry_bagged if state.get("carrying_bagged", false) else sheet_carry
@@ -144,7 +169,7 @@ func _draw() -> void:
 			pts.append(pts[0])
 			draw_polyline(PackedVector2Array(pts), Color(1, 0.85, 0.3, 0.8), 1.0)
 		return
-	var mark: String = {&"flee": "!", &"investigate": "?"}.get(_mood, "")
+	var mark: String = "z" if _asleep else {&"flee": "!", &"investigate": "?"}.get(_mood, "")
 	if mark != "":
 		var s := tile_size()
 		var top := -s.y * 0.45

@@ -1,0 +1,11 @@
+{
+  "exit_waypoint": "FrontDoor",
+  "steps": [
+	{"do": "wait", "turns": 1},
+	{"do": "walk", "to": "FrontDoor"},
+	{"do": "exit"}
+  ],
+  "when_scared": [
+	{"else": "resume"}
+  ]
+}

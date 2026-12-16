@@ -93,10 +93,15 @@ you can build a room before its art exists. Add a `Sprite2D` child named `Sprite
 | `record_stack.tscn` | S | A fragile prop: a fleeing person knocks it over, then it blocks its tile | |
 | `light_prop.tscn` | L | A prop the ghost can push with **Poltergeist** | |
 | `window_display.tscn` | W | Display stand; put a record on the same tile | |
-| `item_record.tscn` | R | A record. Walk onto it to pick it up, or face it and press E | **Sealed** (can't be taken), **Glow** |
+| `item_record.tscn` | R | A record. Walk onto it to pick it up, or face it and press E | **Sealed** (can't be taken), **Glow**, **Appears When Awake** |
 | `display_case.tscn` | C | Holds a sealed record (the B-side teaser) and shows a line when the ghost gets close | **Teaser Text**, **Teaser Range** |
-| `door_exit.tscn` | D | The way out. Walking onto it with the needed item wins the room | **Needs Item** |
-| `gramophone.tscn` | M | Music. The ghost plays it with **Possess** | **Radius**, **Play Turns**, **Needs Ability** |
+| `door_exit.tscn` | D | The way out. Walking onto it with the needed item wins the room | **Needs Item**, **Needs Awake** (sleepers that must be woken first), **Locked Note** |
+| `gramophone.tscn` | M | Music. The ghost plays it with **Possess** | **Radius**, **Play Turns**, **Needs Ability**, **Wakes** |
+| `piano.tscn` | P | Music that plays for a few turns (the jazz club's lure) | as gramophone |
+| `instrument.tscn` | I | A sleeper's own instrument. Possess it to wake them | **Wakes** (the sleepers' names). Radius 0: it pulls nobody over |
+| `npc_musician.tscn` | B | A band member, **asleep**. Awake, walks out by `band_leaves.json` | **Asleep**, **Script File** |
+| `npc_stagehand.tscn` | S | A guard who goes to music, and **holds his post** on a commotion | **Lured By Music**, **Holds Post**, **Post When Awake** + **New Post** |
+| `npc_patron.tscn` | ● | A club patron; give them a table → bar route | Route markers |
 | `switch.tscn` | S | A lever. Press E facing it to open/close gates | **Targets** (gate node names), **Needs Ability** |
 | `gate.tscn` | = | A gate inside the room. Closed: blocks walking and sight | **Start Open** |
 | `ability_pickup.tscn` | Ps/Pg/Ph | Teaches the ghost a power when he moves onto it | **Ability** |
@@ -122,8 +127,23 @@ nothing in between) panics too. Guards walk over to see what's going on instead.
 who bumps into a fragile prop knocks it over.
 
 **Music.** While a gramophone plays, calm people within its radius walk over and stand next to it.
-Guards don't, and neither does anyone with **Ignores Music** ticked. When it stops, they go back
-to what they were doing. Fear beats music.
+Guards don't (unless **Lured By Music** is ticked), and neither does anyone with **Ignores Music**
+ticked. When it stops, they go back to what they were doing. Fear beats music.
+
+**Holds Post** (guards). A commotion puts him on alert ("?"), but he doesn't walk over to it. He
+hurries back to his post (his first route marker, or where he starts) and watches from there.
+While on alert he ignores music, so scaring someone undoes a music lure for a few turns.
+
+**Asleep.** A sleeper doesn't move, can't be scared and blocks their tile ("z" over their head). An
+instrument (any music piece) whose **Wakes** lists them wakes them when the ghost plays it. Awake,
+they follow their route or script. A rewind puts them back to sleep. A door's **Needs Awake** keeps
+the room going until they're all up.
+
+**When the whole band is up.** Two settings wait for a group of sleepers:
+- A record's **Appears When Awake**: it's hidden until everyone listed is awake, then it drops on
+  the tile of whoever woke *last* (that band member had it). They walk off and leave it lying there.
+- A guard's **Post When Awake** + **New Post** (a waypoint name): once everyone listed is awake, his
+  post moves there. The stagehand heads back to the stage, which clears the dressing-room door.
 
 **Next move.** In the game, blue footsteps show where each person steps next turn, red footsteps
 where they came from. That's how the player plans, so test that your room is readable with them.
