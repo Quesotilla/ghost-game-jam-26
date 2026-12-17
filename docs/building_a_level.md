@@ -279,8 +279,11 @@ steps is at the top of `scripts/room/cutscenes.gd`):
 to a `once` cutscene that has a `{"reveal": "<node name>"}` step, so it fades in the first time.
 
 **Hints** (pick up with E, rewind after a loss or a break) and the first time of each note (a
-locked door, a new power) show once per save as thought boxes. Their lines are in
-`scripts/room/hints.gd` and `scripts/room/room_overlay.gd`.
+locked door, a new power) show once per save as thought boxes.
+
+**All the other text** (hints, notes, the end screens, the top bar) is in `data/lines.json`. Reword
+freely, but keep the `{words}` in braces: the game fills them in. Per-room text stays on the room:
+the goal line (root node), a door's **Locked Note**, a display case's teaser.
 
 **Help (Escape menu).** Each level's nudge and answer are in `data/help.json`.
 

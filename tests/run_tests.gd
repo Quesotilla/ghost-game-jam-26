@@ -58,6 +58,8 @@ func _initialize() -> void:
 	await test_game_flow()
 	current = "test_cutscene_files"
 	test_cutscene_files()
+	current = "test_lines_file"
+	test_lines_file()
 	current = "test_shop_intro_and_solution"
 	await test_shop_intro_and_solution()
 	current = "test_street_band"
@@ -1062,3 +1064,24 @@ func test_pause_menu() -> void:
 	room.queue_free()
 	await process_frame
 	levels.reset_progress()
+
+
+## Every Lines.text("...") / Lines.list("...") key in the scripts is in data/lines.json.
+func test_lines_file() -> void:
+	var L: GDScript = load("res://scripts/ui/lines.gd")
+	var re := RegEx.create_from_string("Lines\\.(?:text|list)\\(\"([a-z_.]+)\"")
+	var keys := {}
+	for dir in ["res://scripts/room", "res://scripts/ui", "res://scripts/view"]:
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".gd"):
+				for m in re.search_all(FileAccess.get_file_as_string(dir + "/" + f)):
+					if not m.get_string(1).ends_with("."):   # "hints." + key: checked below
+						keys[m.get_string(1)] = f
+	check(keys.size() >= 15, "found the keys used in code (%d)" % keys.size())
+	for k in keys:
+		check(L.has(k), "%s (used in %s) is in data/lines.json" % [k, keys[k]])
+	for h in ["take_item", "broken", "lost"]:
+		check(L.has("hints." + h), "hint %s has lines" % h)
+	for p in ["possess", "poltergeist", "phase"]:
+		check(L.has("notes.power_" + p), "power %s has a line" % p)
+	check(L.text("notes.needs_power", {"power": "Possess"}) == "I'd need Possess for that.", "{power} filled in")

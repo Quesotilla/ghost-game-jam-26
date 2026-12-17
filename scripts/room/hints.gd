@@ -1,13 +1,10 @@
 class_name Hints
 extends Node
 ## One-time help, as the ghost's thought boxes, the first time something happens (lives in
-## room_base). Each shows once per save; New Game brings them back. Change the lines here.
+## room_base). Each shows once per save; New Game brings them back. The lines are in
+## data/lines.json ("hints").
 
-const LINES := {
-	"take_item": ["Something I can grab!", "(Face it and press E.)"],
-	"broken": ["Oh no, it broke!", "Quick, (press Q) to rewind: the world steps back one turn, and I stay right here."],
-	"lost": ["It's gone…", "(Press Q) to rewind time: the world steps back one turn, and I stay right here."],
-}
+const KEYS := ["take_item", "broken", "lost"]   # their lines: data/lines.json, "hints"
 
 var _cutscenes: Node
 
@@ -24,9 +21,9 @@ func _busy() -> bool:
 
 
 func _show(key: String) -> void:
-	if _busy() or not LINES.has(key):
+	if _busy():
 		return
-	Dialog.hint(key, LINES[key])
+	Dialog.hint(key, Lines.list("hints." + key))
 
 
 func _on_turn() -> void:

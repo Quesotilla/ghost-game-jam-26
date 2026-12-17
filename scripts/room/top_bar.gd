@@ -43,7 +43,7 @@ func _ready() -> void:
 	top.add_child(_powers)
 	var keys := _label(15, DIM)
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	keys.text = "Arrows/WASD move   Space wait   E grab/use   Q rewind   R reset   Esc menu"
+	keys.text = Lines.text("top_bar.keys")
 	rows.add_child(keys)
 
 	Sim.room_started.connect(_refresh)
@@ -71,6 +71,7 @@ func _refresh() -> void:
 		_powers.text = ""
 		return
 	var n: int = Sim.ghost.charges
-	_rewinds.text = "Rewinds %s%s (Q)" % ["●".repeat(n), "○".repeat(maxi(0, Sim.balance.max_charges - n))]
+	_rewinds.text = Lines.text("top_bar.rewinds",
+		{"charges": "●".repeat(n) + "○".repeat(maxi(0, Sim.balance.max_charges - n))})
 	var powers: Array = Sim.ghost.get("abilities", []).map(func(a: StringName) -> String: return String(a).capitalize())
-	_powers.text = "Powers: %s" % ", ".join(powers) if not powers.is_empty() else ""
+	_powers.text = Lines.text("top_bar.powers", {"powers": ", ".join(powers)}) if not powers.is_empty() else ""
