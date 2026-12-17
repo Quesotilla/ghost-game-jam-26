@@ -1,6 +1,6 @@
 extends Label
-## Placeholder HUD: rewind charges and the keys. Press F1 for the debug lines too (turn count,
-## what the ghost holds, where each scripted NPC is in its script). Replace with Tanner's art later.
+## Debug lines under the top bar, toggled with F1: turn count, what the ghost holds, where each
+## scripted NPC is in its script. (Charges and keys are in the TopBar.)
 
 ## Start with the debug lines showing.
 @export var debug := false
@@ -27,18 +27,15 @@ func _refresh() -> void:
 	if Sim.ghost.is_empty():
 		text = ""
 		return
+	if not debug:
+		text = ""
+		return
 	var lines: Array[String] = []
-	var powers: Array = Sim.ghost.get("abilities", []).map(func(a: StringName) -> String: return String(a).capitalize())
-	lines.append("Rewinds: %s%s" % [
-		"●".repeat(Sim.ghost.charges) + "○".repeat(Sim.balance.max_charges - Sim.ghost.charges),
-		"   Powers: %s" % ", ".join(powers) if not powers.is_empty() else ""])
-	if debug:
-		var held: StringName = Sim.ghost.get("carrying", &"")
-		lines.append("Turn: %d%s" % [Sim.turn, "   Holding: %s" % held if held != &"" else ""])
-		for id in Sim.order:
-			var e: Dictionary = Sim.entities[id]
-			if e.has("steps"):
-				var mood := "" if e.mood == &"calm" else " (%s)" % e.mood
-				lines.append("%s: %s%s" % [id, NpcScript.describe(e), mood])
-	lines.append("Arrows/WASD move  Space wait  E take/use  Z rewind  R reset  F1 debug")
+	var held: StringName = Sim.ghost.get("carrying", &"")
+	lines.append("Turn: %d%s" % [Sim.turn, "   Holding: %s" % held if held != &"" else ""])
+	for id in Sim.order:
+		var e: Dictionary = Sim.entities[id]
+		if e.has("steps"):
+			var mood := "" if e.mood == &"calm" else " (%s)" % e.mood
+			lines.append("%s: %s%s" % [id, NpcScript.describe(e), mood])
 	text = "\n".join(lines)

@@ -23,6 +23,8 @@ extends SimObject
 ## The "press E" bubble over his head: bright when he faces something he can use, faded when
 ## something usable is next to him but he isn't facing it.
 @export var show_interact_hint := true
+## How big the "E" bubble is drawn (whole numbers).
+@export_range(1, 3) var hint_scale := 2
 
 var _facing := Vector2i.DOWN
 var _carrying := false
@@ -90,7 +92,7 @@ func _draw() -> void:
 	if sprite and sprite.texture:
 		top = sprite.position.y - sprite.texture.get_height() / float(sprite.vframes) / 2.0
 	var bob := roundf(sin(_bob_time * 4.0)) if _hint == 2 else 0.0
-	draw_bubble(Vector2(0, top - 1 + bob), "E", BUBBLE_INK, 1.0 if _hint == 2 else 0.5)
+	draw_bubble(Vector2(0, top - 1 + bob), "E", BUBBLE_INK, 1.0 if _hint == 2 else 0.5, hint_scale)
 
 
 func _process(delta: float) -> void:

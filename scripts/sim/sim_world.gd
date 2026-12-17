@@ -413,6 +413,22 @@ func rewind() -> void:
 	rewound.emit(ghost.charges)
 
 
+## Step the world back one turn without using a charge (a cutscene showing time running backwards).
+## The ghost stays put. Returns false at the room start.
+func rewind_free() -> bool:
+	if not started or world_stack.size() < 2:
+		return false
+	var before := _snapshot_world()
+	var ghost_before := ghost.duplicate(true)
+	world_stack.pop_back()
+	_apply_world(world_stack.back())
+	_sync_held()
+	last_change = &"rewind"
+	result = &"lost" if lost_item() != &"" else &""
+	_emit_changes(before, ghost_before, REWIND_TIME)
+	return true
+
+
 ## Back to how the room was when the ghost entered it, ghost included.
 func reset_room() -> void:
 	if not started:

@@ -245,6 +245,45 @@ The street (`scenes/rooms/street.tscn`) is the level select: a door in front of 
 Clearing a room saves the game: the level, its record and any power the ghost picked up. Powers
 carry over to every later room.
 
+## Cutscenes, hints and the goal line
+
+**Goal line.** Select your room's root node: **Goal** is the line in the top bar ("Find my record
+in the club, then out the front door."). Untick **Show Goal** to hide it.
+
+**Cutscenes** are the ghost's thought boxes, plus the camera moving and the world playing on by
+itself. Make `data/cutscenes/<your scene's file name>.json` (copy `jazz_club.json`; the full list of
+steps is at the top of `scripts/room/cutscenes.gd`):
+
+```json
+{"cutscenes": [
+  {"id": "intro", "on": "enter", "show": "until_cleared", "steps": [
+    {"camera_to": "Stagehand"},
+    {"say": "I think it's in there."},
+    {"camera_back": true}
+  ]},
+  {"id": "guard_hint", "on": "scared", "npc": "Stagehand", "count": 3, "steps": [
+    {"say": "I wonder if something loud will get him."}
+  ]}
+]}
+```
+
+- **on**: `enter`, `pickup` (with `"item"`), `scared` (with `"npc"` and `"count"`).
+- **show**: `until_cleared` (the default), `once` (ever, saved) or `always`.
+- **Steps**: `say`, `camera_to`, `camera_back`, `wait`, `turns`, `turns_until`, `rewind_to_start`,
+  `ghost_from`, `walk` (figures walk a path of waypoints and go in a door), `reveal`.
+- Names in steps are node names: people, props, waypoints, or any node in the room.
+- The tests check every cutscene file, so a typo shows up as a failed check.
+
+**Show something once a level is cleared** (the lit theater sign): add a Node2D with
+`scripts/room/progress_switch.gd`, set **Level**, and put the art under it. Set **Reveal Cutscene**
+to a `once` cutscene that has a `{"reveal": "<node name>"}` step, so it fades in the first time.
+
+**Hints** (pick up with E, rewind after a loss or a break) and the first time of each note (a
+locked door, a new power) show once per save as thought boxes. Their lines are in
+`scripts/room/hints.gd` and `scripts/room/room_overlay.gd`.
+
+**Help (Escape menu).** Each level's nudge and answer are in `data/help.json`.
+
 ## Sound
 
 Every room has a **RoomAudio** node (from `room_base`). Select it in your room and set:

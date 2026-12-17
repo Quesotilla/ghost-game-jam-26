@@ -91,28 +91,38 @@ func _on_door_locked(door: StringName, needs: StringName) -> void:
 	var note: String = Sim.entities.get(door, {}).get("locked_note", "")
 	if note == "":
 		note = "Not without %s." % needs if needs != &"" else "Not yet."
-	show_note(note)
+	notify("door_" + String(door) + "_" + note, note)
 
 
 ## What each power does, in one line (shown when the ghost learns it).
 const POWER_TEXT := {
-	&"possess": "Possess: face a gramophone or radio and press E to play it.",
-	&"poltergeist": "Poltergeist: walk into light objects to push them.",
-	&"phase": "Phase: walk through thin walls.",
+	&"possess": "Possess! (Face a gramophone or radio and press E to play it.)",
+	&"poltergeist": "Poltergeist! (Walk into light objects to push them.)",
+	&"phase": "Phase! (Walk through thin walls.)",
 }
 
 
 func _on_ability_gained(ability: StringName) -> void:
-	show_note(POWER_TEXT.get(ability, "New power: %s" % ability), 3.0)
+	notify("power_" + String(ability), POWER_TEXT.get(ability, "New power: %s" % ability))
 
 
 func _on_needs_ability(_id: StringName, ability: StringName) -> void:
-	show_note("You'd need %s for that." % String(ability).capitalize())
+	notify("needs_" + String(ability), "I'd need %s for that." % String(ability).capitalize())
 
 
-## A short line at the bottom of the screen that fades out. Anything in the room can call it:
+## The first time (per save) as a thought box the player has to press E on; after that as a
+## short note. Anything in the room can call it:
+## get_tree().call_group(&"room_overlay", &"notify", "unique_key", "text")
+func notify(key: String, text: String) -> void:
+	if LevelManager.has_seen("hint_" + key):
+		show_note(text)
+	else:
+		Dialog.hint(key, text)
+
+
+## A short line at the bottom of the screen that fades out.
 ## get_tree().call_group(&"room_overlay", &"show_note", "text")
-func show_note(text: String, hold := 1.2) -> void:
+func show_note(text: String, hold := 2.5) -> void:
 	_note.text = text
 	if _note_tween:
 		_note_tween.kill()

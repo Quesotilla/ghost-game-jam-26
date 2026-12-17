@@ -101,7 +101,13 @@ const BUBBLE_GLYPHS := {
 
 
 ## Draws the bubble with `mark` in it so its tail sits just above `head` (top-centre of the sprite).
-func draw_bubble(head: Vector2, mark: String, ink := BUBBLE_INK, alpha := 1.0) -> void:
+## `scale` 2 draws it twice as big (whole numbers keep the pixels crisp).
+func draw_bubble(head: Vector2, mark: String, ink := BUBBLE_INK, alpha := 1.0, scale := 1) -> void:
+	if scale != 1:
+		draw_set_transform(head.round(), 0.0, Vector2(scale, scale))
+		draw_bubble(Vector2.ZERO, mark, ink, alpha)
+		draw_set_transform(Vector2.ZERO)
+		return
 	var size := Vector2(BUBBLE.get_size())
 	var pos := (head + Vector2(-size.x + 2, -size.y)).round()
 	draw_texture(BUBBLE, pos, Color(1, 1, 1, alpha))

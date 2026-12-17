@@ -12,6 +12,9 @@ extends Node2D
 ## New rooms: inherit scenes/rooms/room_base.tscn (Scene > New Inherited Scene) instead of
 ## building one from scratch.
 
+## Screen pixels the top bar (TopBar) covers; framed rooms fit in the space under it.
+const TOP_BAR_PX := 60.0
+
 const TURN_ACTIONS: Array[StringName] = [
 	&"move_up", &"move_down", &"move_left", &"move_right", &"wait", &"interact",
 ]
@@ -20,7 +23,7 @@ const TURN_ACTIONS: Array[StringName] = [
 ## crisp) to fit the room in the window.
 @export var auto_frame_camera := true
 ## Empty tiles to leave around the room when framing.
-@export var frame_margin_tiles := 0.5
+@export var frame_margin_tiles := 0.0
 
 @export_group("Hub (the street)")
 ## The street: its doors lead straight into buildings (no "room cleared" screen), and it
@@ -39,10 +42,17 @@ const TURN_ACTIONS: Array[StringName] = [
 ## Keep the ghost this far below the middle of the screen (so you see more of the buildings).
 @export var follow_offset := Vector2.ZERO
 
+@export_group("Top bar")
+## The goal line in the top bar, e.g. "Get your record back, then out the front door."
+@export_multiline var goal := ""
+## Show the goal line at all (switch it off if it gives too much away).
+@export var show_goal := true
+
+## A cutscene has the camera: following the ghost stops until it gives it back.
+var camera_held := false
+
 var _locked_until := 0.0
 var _buffered: StringName = &""
-
-
 var _ghost: Node2D
 var _cam: Camera2D
 
@@ -63,6 +73,18 @@ func _ready() -> void:
 		_setup_follow_camera(layers)
 	elif auto_frame_camera:
 		_frame_camera(layers)
+	var cutscenes := get_node_or_null("Cutscenes")
+	if cutscenes:
+		cutscenes.start(self)
+
+
+## The ghost's node (for cutscenes).
+func ghost_node() -> Node2D:
+	return _ghost
+
+
+func camera() -> Camera2D:
+	return get_node_or_null("Camera2D") as Camera2D
 
 
 func _find_ghost() -> Node2D:
@@ -110,7 +132,7 @@ func _setup_follow_camera(layers: Array[TileMapLayer]) -> void:
 
 
 func _follow() -> void:
-	if _cam and _ghost:
+	if _cam and _ghost and not camera_held:
 		_cam.global_position = _ghost.global_position.round()
 
 
@@ -133,9 +155,11 @@ func _frame_camera(layers: Array[TileMapLayer]) -> void:
 		return
 	rect = rect.grow(frame_margin_tiles * tile.x)
 	var view := get_viewport_rect().size
+	view.y -= TOP_BAR_PX   # keep the room clear of the top bar
 	cam.global_position = rect.get_center()
 	var z := maxf(1.0, floorf(minf(view.x / rect.size.x, view.y / rect.size.y)))
 	cam.zoom = Vector2(z, z)
+	cam.offset = Vector2(0, -TOP_BAR_PX / 2.0 / z)
 
 
 func _exit_tree() -> void:
@@ -143,6 +167,9 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Dialog.is_busy():
+		_buffered = &""
+		return   # a text box, cutscene or menu has the keys
 	for action: StringName in TURN_ACTIONS + [&"rewind", &"reset"]:
 		if event.is_action_pressed(action, true):
 			get_viewport().set_input_as_handled()
@@ -155,7 +182,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	_follow()
-	if _buffered != &"" and _now() >= _locked_until:
+	if _buffered != &"" and _now() >= _locked_until and not Dialog.is_busy():
 		var action := _buffered
 		_buffered = &""
 		_run(action)

@@ -39,6 +39,10 @@ var completed_levels: Dictionary = {}
 var abilities: Array[StringName] = []
 ## Where the ghost was last on the street (Continue puts him back there).
 var street_spot: StringName = &"FromShop"
+## One-time hints and "once" cutscenes already shown (keys). New Game clears them.
+var seen: Array[String] = []
+## Levels the ghost has been inside (ids). Help shows a level's answer once it's here.
+var visited: Array[String] = []
 
 var _entry_waypoint: StringName = &""
 var _hub_memory: Dictionary = {}   # scene path -> Sim entities when the ghost left it
@@ -94,6 +98,9 @@ func take_entry_waypoint() -> StringName:
 ## Called by room.gd once the Sim has started. The street gets its people back where they were,
 ## then moves on a few turns if the ghost has just cleared a level.
 func room_started(room: Room) -> void:
+	var id := room.scene_file_path.get_file().get_basename()
+	if LEVELS.has(id) and not visited.has(id):
+		visited.append(id)
 	if not room.is_hub:
 		return
 	var path := room.scene_file_path
@@ -102,6 +109,15 @@ func room_started(room: Room) -> void:
 	if _back_from_level:
 		Sim.pass_time(room.turns_away)
 	_back_from_level = false
+
+
+func has_seen(key: String) -> bool:
+	return seen.has(key)
+
+
+func mark_seen(key: String) -> void:
+	if not seen.has(key):
+		seen.append(key)
 
 
 func current_level_id() -> String:
@@ -234,6 +250,8 @@ func reset_progress() -> void:
 	completed_levels.clear()
 	abilities.clear()
 	street_spot = LEVELS[FIRST_LEVEL].street_spot
+	seen.clear()
+	visited.clear()
 	_hub_memory.clear()
 	_back_from_level = false
 	_exit_door = {}
@@ -255,12 +273,17 @@ func save() -> Dictionary:
 		"completed_levels": completed_levels.duplicate(true),
 		"abilities": abilities.map(func(a: StringName) -> String: return String(a)),
 		"street_spot": String(street_spot),
+		"seen": seen.duplicate(),
+		"visited": visited.duplicate(),
 	}
 
 
 func load_data(data: Dictionary) -> void:
 	if data.get("abilities") is Array:
 		abilities.assign(data.abilities.map(func(a: Variant) -> StringName: return StringName(str(a))))
+	for key in ["seen", "visited"]:
+		if data.get(key) is Array:
+			get(key).assign(data[key].map(func(v: Variant) -> String: return str(v)))
 	if data.get("street_spot") is String and data.street_spot != "":
 		street_spot = StringName(data.street_spot)
 	if not data.has("completed_levels") or not (data["completed_levels"] is Dictionary):
