@@ -100,7 +100,8 @@ func _set_now_playing(title: String) -> void:
 
 func _show_hover_song(index: int) -> void:
 	_hovered_index = index
-	hover_song_label.text = _get_song_title(index)
+	var is_collected := index >= 0 and index < _unlocked.size() and _unlocked[index]
+	hover_song_label.text = _get_song_title(index) if is_collected else "???"
 	hover_song_label.visible = true
 	_update_hover_label_position()
 
