@@ -723,6 +723,7 @@ func test_jazz_club_solution() -> void:
 	await process_frame
 	var band := [&"Musician_trumpet", &"Musician_bass", &"Musician_sax"]
 	check(sim.started and sim.ghost.abilities.has(&"possess"), "jazz club started, ghost can Possess")
+	check(room.get_node("HUD").visible, "HUD shown in game even though it's hidden in the editor")
 	check(sim.entities.Record.hidden and sim.item_at(sim.entities.Record.cell) == &"", "record hidden at the start")
 	check(not sim.door_open(&"Door"), "front door shut while the band sleeps")
 	var post: Vector2i = sim.entities.Stagehand.post

@@ -267,6 +267,7 @@ change one.
 
 ## Trying out your room
 
+- Hide the **HUD** node (eye icon) while you build if it's in the way: the game shows it again by itself.
 - **F6** plays the scene you have open. **F1** in the game shows turn count and NPC script progress.
 - If something's wrong, look at the **Output** panel for lines starting with **`Sim:`**:
 

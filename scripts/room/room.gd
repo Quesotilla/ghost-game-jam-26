@@ -48,6 +48,10 @@ var _cam: Camera2D
 
 
 func _ready() -> void:
+	# The HUD gets hidden in the editor while building (it covers the room); always show it in game.
+	var hud := get_node_or_null("HUD") as CanvasLayer
+	if hud:
+		hud.visible = true
 	var layers: Array[TileMapLayer] = []
 	for n in find_children("*", "TileMapLayer", true, false):
 		layers.append(n)
