@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xdhufsjaklu2"
-path="res://.godot/imported/bellhop_4dir_16x24_tile.png-bec8ee8be8ba22629862348676d3d730.ctex"
+uid="uid://boo8fhfata15i"
+path="res://.godot/imported/patron_4dir_16x24_tile.png-218ebb87ec90c0257cc0397b99fdddf3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/bellhop_4dir_16x24_tile.png"
-dest_files=["res://.godot/imported/bellhop_4dir_16x24_tile.png-bec8ee8be8ba22629862348676d3d730.ctex"]
+source_file="res://assets/art/characters/patron_4dir_16x24_tile.png"
+dest_files=["res://.godot/imported/patron_4dir_16x24_tile.png-218ebb87ec90c0257cc0397b99fdddf3.ctex"]
 
 [params]
 
