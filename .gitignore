@@ -11,3 +11,9 @@ notes_for_ai/rfab_scene_style.md
 
 # Personal working notes, never committed
 notes_local/
+
+# Godot's temporary save files (Main_Menu.tscn123456.tmp)
+*.tmp
+
+# Exported builds
+build/

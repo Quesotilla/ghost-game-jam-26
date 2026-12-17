@@ -1,0 +1,32 @@
+{
+	"cutscenes": [
+		{
+			"id": "first_visit",
+			"on": "enter",
+			"show": "once",
+			"steps": [
+				{"say": "The rest of my records are out here somewhere."},
+				{"camera_to": "JazzDoor"},
+				{"say": ["Somebody's playing records in the jazz club…", "(Walk into a door to go inside.)"]},
+				{"camera_back": true}
+			]
+		},
+		{
+			"id": "band",
+			"on": "enter",
+			"show": "once",
+			"if_cleared": "jazz_club",
+			"steps": [
+				{"camera_to": "TheaterView"},
+				{"walk": ["FromJazz", "FromTheater", "TheaterDoor"], "actors": [
+					{"color": "#33385a", "letter": "T"},
+					{"color": "#33385a", "letter": "B"},
+					{"color": "#33385a", "letter": "S"}
+				]},
+				{"reveal": "TheaterLights"},
+				{"say": "The band's off to the theater!"},
+				{"camera_back": true}
+			]
+		}
+	]
+}

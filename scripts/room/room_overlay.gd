@@ -1,12 +1,11 @@
 extends Control
 ## The end-of-room screens, over the room (lives in room_base's HUD):
 ##   lost: "The record is gone" with Rewind (if charges are left) and Reset
-##   won:  "Record recovered" with Play again and Main menu
+##   won:  "Record recovered" with Play again and Back to the street (none on the street itself)
 ## plus a short note when the ghost tries a door without the item it needs.
 ## Placeholder look: restyle the nodes in scenes/ui/room_overlay.tscn freely; only the node
 ## names below are used by code. The keys still work while it's up (Z rewind, R reset).
 
-const MAIN_MENU := "res://menus/Main_Menu.tscn"
 
 @onready var _panel: Control = $Panel
 @onready var _title: Label = %Title
@@ -25,7 +24,7 @@ func _ready() -> void:
 	_note.modulate.a = 0.0
 	_rewind.pressed.connect(func() -> void: Sim.rewind())
 	_reset.pressed.connect(func() -> void: Sim.reset_room())
-	_menu.pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_MENU))
+	_menu.pressed.connect(func() -> void: LevelManager.leave_level())
 	Sim.room_lost.connect(_on_lost)
 	Sim.room_won.connect(_on_won)
 	Sim.door_locked.connect(_on_door_locked)
@@ -40,7 +39,13 @@ func _refresh() -> void:
 	if Sim.result == &"lost":
 		_on_lost(Sim.lost_item())
 	else:
-		_panel.visible = Sim.result == &"won"
+		_panel.visible = Sim.result == &"won" and not _in_hub()
+
+
+## On the street a door just leads into a building: no "room cleared" screen.
+func _in_hub() -> bool:
+	var room := get_tree().current_scene as Room
+	return room != null and room.is_hub
 
 
 func _on_lost(item: StringName) -> void:
@@ -49,32 +54,36 @@ func _on_lost(item: StringName) -> void:
 		var e: Dictionary = Sim.entities[id]
 		if e.get("exited", false) and (e.get("carrying", &"") == item or Sim.entities[item].broken_by == id):
 			who = String(id)
-	_title.text = "The record is gone"
+	_title.text = Lines.text("end_screens.lost_title")
 	if Sim.entities[item].broken:
-		_body.text = "%s broke %s and walked out." % [who, item]
+		_body.text = Lines.text("end_screens.lost_broke", {"who": who, "item": item})
 	else:
-		_body.text = "%s walked out with %s." % [who, item]
+		_body.text = Lines.text("end_screens.lost_took", {"who": who, "item": item})
 	var charges: int = Sim.ghost.charges
 	_rewind.visible = true
 	_rewind.disabled = charges <= 0
-	_rewind.text = "Rewind (Z)  %d left" % charges if charges > 0 else "No rewinds left"
+	_rewind.text = Lines.text("end_screens.rewind_button", {"left": charges}) if charges > 0 \
+		else Lines.text("end_screens.no_rewinds")
 	_reset.visible = true
-	_reset.text = "Reset room (R)"
+	_reset.text = Lines.text("end_screens.reset_button")
 	_menu.visible = false
 	_panel.visible = true
 
 
 func _on_won(_door: StringName) -> void:
+	if _in_hub():
+		return
 	var held: StringName = Sim.ghost.get("carrying", &"")
 	if held != &"":
-		_title.text = "Record recovered!"
-		_body.text = "%s is back where it belongs. Turns: %d" % [held, Sim.turn]
+		_title.text = Lines.text("end_screens.won_title")
+		_body.text = Lines.text("end_screens.won_body", {"item": held, "turns": Sim.turn})
 	else:
-		_title.text = "Room cleared!"
-		_body.text = "Turns: %d" % Sim.turn
+		_title.text = Lines.text("end_screens.cleared_title")
+		_body.text = Lines.text("end_screens.cleared_body", {"turns": Sim.turn})
 	_rewind.visible = false
 	_reset.visible = true
-	_reset.text = "Play again (R)"
+	_reset.text = Lines.text("end_screens.play_again")
+	_menu.text = Lines.text("end_screens.back_to_street")
 	_menu.visible = true
 	_panel.visible = true
 
@@ -82,29 +91,34 @@ func _on_won(_door: StringName) -> void:
 func _on_door_locked(door: StringName, needs: StringName) -> void:
 	var note: String = Sim.entities.get(door, {}).get("locked_note", "")
 	if note == "":
-		note = "Not without %s." % needs if needs != &"" else "Not yet."
-	show_note(note)
-
-
-## What each power does, in one line (shown when the ghost learns it).
-const POWER_TEXT := {
-	&"possess": "Possess: face a gramophone or radio and press E to play it.",
-	&"poltergeist": "Poltergeist: walk into light objects to push them.",
-	&"phase": "Phase: walk through thin walls.",
-}
+		note = Lines.text("notes.door_needs_item", {"item": needs}) if needs != &"" \
+			else Lines.text("notes.door_not_yet")
+	notify("door_" + String(door) + "_" + note, note)
 
 
 func _on_ability_gained(ability: StringName) -> void:
-	show_note(POWER_TEXT.get(ability, "New power: %s" % ability), 3.0)
+	var key := "notes.power_" + String(ability)
+	notify("power_" + String(ability), Lines.text(key) if Lines.has(key)
+		else Lines.text("notes.power_other", {"power": String(ability).capitalize()}))
 
 
 func _on_needs_ability(_id: StringName, ability: StringName) -> void:
-	show_note("You'd need %s for that." % String(ability).capitalize())
+	notify("needs_" + String(ability), Lines.text("notes.needs_power", {"power": String(ability).capitalize()}))
 
 
-## A short line at the bottom of the screen that fades out. Anything in the room can call it:
+## The first time (per save) as a thought box the player has to press E on; after that as a
+## short note. Anything in the room can call it:
+## get_tree().call_group(&"room_overlay", &"notify", "unique_key", "text")
+func notify(key: String, text: String) -> void:
+	if LevelManager.has_seen("hint_" + key):
+		show_note(text)
+	else:
+		Dialog.hint(key, text)
+
+
+## A short line at the bottom of the screen that fades out.
 ## get_tree().call_group(&"room_overlay", &"show_note", "text")
-func show_note(text: String, hold := 1.2) -> void:
+func show_note(text: String, hold := 2.5) -> void:
 	_note.text = text
 	if _note_tween:
 		_note_tween.kill()

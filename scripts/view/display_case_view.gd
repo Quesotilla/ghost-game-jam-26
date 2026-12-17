@@ -35,7 +35,7 @@ func _on_turn() -> void:
 	var d: Vector2i = Sim.ghost.cell - me
 	if absi(d.x) + absi(d.y) <= teaser_range:
 		_teased = true
-		get_tree().call_group(&"room_overlay", &"show_note", teaser_text, 2.5)
+		get_tree().call_group(&"room_overlay", &"notify", "teaser_" + String(sim_id), teaser_text)
 
 
 func _process(delta: float) -> void:
