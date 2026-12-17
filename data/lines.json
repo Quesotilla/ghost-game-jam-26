@@ -1,0 +1,36 @@
+{
+	"_about": "Every line the game shows outside the cutscenes (those are in data/cutscenes/). {words} in braces are filled in by the game; keep them. A list = one thought box per line.",
+	"hints": {
+		"take_item": ["Something I can grab!", "(Face it and press E.)"],
+		"broken": ["Oh no, it broke!", "Quick, (press Q) to rewind: the world steps back one turn, and I stay right here."],
+		"lost": ["It's gone…", "(Press Q) to rewind time: the world steps back one turn, and I stay right here."]
+	},
+	"notes": {
+		"power_possess": "Possess! (Face a gramophone or radio and press E to play it.)",
+		"power_poltergeist": "Poltergeist! (Walk into light objects to push them.)",
+		"power_phase": "Phase! (Walk through thin walls.)",
+		"power_other": "A new power: {power}!",
+		"needs_power": "I'd need {power} for that.",
+		"door_needs_item": "Not without {item}.",
+		"door_not_yet": "Not yet."
+	},
+	"end_screens": {
+		"lost_title": "The record is gone",
+		"lost_broke": "{who} broke {item} and walked out.",
+		"lost_took": "{who} walked out with {item}.",
+		"rewind_button": "Rewind (Q)  {left} left",
+		"no_rewinds": "No rewinds left",
+		"reset_button": "Reset room (R)",
+		"won_title": "Record recovered!",
+		"won_body": "{item} is back where it belongs. Turns: {turns}",
+		"cleared_title": "Room cleared!",
+		"cleared_body": "Turns: {turns}",
+		"play_again": "Play again (R)",
+		"back_to_street": "Back to the street"
+	},
+	"top_bar": {
+		"rewinds": "Rewinds {charges} (Q)",
+		"powers": "Powers: {powers}",
+		"keys": "Arrows/WASD move   Space wait   E grab/use   Q rewind   R reset   Esc menu"
+	}
+}

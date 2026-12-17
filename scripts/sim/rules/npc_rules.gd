@@ -16,6 +16,8 @@ extends EntityRules
 ##   post         where a holds_post guard stands (the first route cell, or where it starts)
 ##   post_when_awake  NPC ids: once all of them are awake, `post` moves to the `new_post` waypoint
 ##   new_post     waypoint name (the stagehand heads back to the stage when the band is up)
+##   walk_dir     pedestrians (the street): walks this way every turn instead of a route, and
+##                loops round to the far side of the map when it walks off the edge
 ## Scripted NPCs (a `steps` list, see NpcScript) follow their script instead of a route.
 ## Music beats the route and the script (they pick up where they left off when it stops);
 ## fear beats music. A guard that is investigating ignores music until it calms down.
@@ -85,6 +87,8 @@ func take_turn(sim: SimWorld, id: StringName, e: Dictionary) -> void:
 					_step(sim, id, e, sim.step_toward(e.cell, music))
 			elif e.has("steps"):
 				NpcScript.run_turn(sim, id, e, self)
+			elif e.get("walk_dir", Vector2i.ZERO) != Vector2i.ZERO:
+				_walk_step(sim, id, e)
 			else:
 				_route_step(sim, id, e)
 
@@ -138,6 +142,22 @@ func _route_step(sim: SimWorld, id: StringName, e: Dictionary) -> void:
 	var target: Vector2i = route[e.route_index]
 	if target != e.cell:
 		_step(sim, id, e, sim.step_toward(e.cell, target))
+
+
+## A pedestrian: one step along `walk_dir`. Off the edge of the map (no tile painted there) it
+## comes back in at the far end of the same row, if that tile is free; otherwise it waits.
+func _walk_step(sim: SimWorld, id: StringName, e: Dictionary) -> void:
+	var dir: Vector2i = e.walk_dir
+	var target: Vector2i = e.cell + dir
+	if sim.grid.floor_cells.has(target):
+		_step(sim, id, e, dir)
+		return
+	var far: Vector2i = e.cell
+	while sim.grid.floor_cells.has(far - dir):
+		far -= dir
+	e.facing = dir
+	if far != e.cell and far != sim.ghost_cell() and not sim.is_blocked(far):
+		e.cell = far
 
 
 ## Pick the free neighbour furthest (straight-line) from the threat. Running into a fragile prop knocks it over.

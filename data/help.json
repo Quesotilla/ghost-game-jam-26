@@ -1,0 +1,38 @@
+{
+	"rules": [
+		"Every time you move or wait (Space), everyone else takes one step too.",
+		"Nobody can see you. Walk into someone to scare them. Anyone who sees them run away panics too.",
+		"Blue footsteps show where each person steps next. Red ones show where they just were.",
+		"Q rewinds the world one turn, and you stay where you are. Each rewind uses a charge; they refill as you move.",
+		"With no charges left, a rewind backfires and the whole room starts over. R does that on purpose.",
+		"E grabs what's in front of you, and plays gramophones and radios once you can Possess them.",
+		"Records can break. Scaring someone holding one is a gamble."
+	],
+	"levels": {
+		"shop": {
+			"name": "The record shop",
+			"nudge": "Get to your record before the customer walks out with it. If she beats you to it, rewind: she steps back, and you stay right where you are.",
+			"answer": "Sam: write the answer here."
+		},
+		"jazz_club": {
+			"name": "The jazz club",
+			"nudge": "The stagehand won't leave his door. Something loud might pull him away. And musicians wake up to the sound of their own instruments.",
+			"answer": "Sam: write the answer here."
+		},
+		"theater": {
+			"name": "The theater",
+			"nudge": "Sam: write the nudge here.",
+			"answer": "Sam: write the answer here."
+		},
+		"hotel_lobby": {
+			"name": "The hotel lobby",
+			"nudge": "Sam: write the nudge here.",
+			"answer": "Sam: write the answer here."
+		},
+		"penthouse": {
+			"name": "The penthouse",
+			"nudge": "Sam: write the nudge here.",
+			"answer": "Sam: write the answer here."
+		}
+	}
+}
