@@ -30,17 +30,48 @@ func _initialize() -> void:
 		"test_preview_next", "test_ability_pickup_and_reset", "test_phase", "test_poltergeist",
 		"test_music", "test_switch_and_gate", "test_sleeper_and_instrument",
 		"test_guard_holds_post", "test_guard_lured_by_music", "test_door_needs_awake",
-		"test_can_interact_at",
+		"test_can_interact_at", "test_pedestrian_loops_round", "test_pass_time_and_restore",
+		"test_locked_door",
 	]:
 		current = t
 		call(t)
 	await process_frame   # autoloads are in the tree from here on
+	# Wins save progress: keep the tests away from the real save and the player's progress.
+	var save: Node = root.get_node("SaveManager")
+	var levels: Node = root.get_node("LevelManager")
+	var real_progress: Dictionary = levels.save()
+	save.save_path = "user://test_save.json"
+	levels.reset_progress()
+	root.get_node("Dialog").auto_advance = true   # thought boxes close by themselves
+	load("res://scripts/room/cutscenes.gd").fast = true   # and cutscenes don't wait
+	current = "test_save_round_trip"
+	test_save_round_trip(save, levels)
 	current = "test_room_scene_registers"
 	await test_room_scene_registers()
 	current = "test_shop_scene"
 	await test_shop_scene()
 	current = "test_jazz_club_solution"
 	await test_jazz_club_solution()
+	current = "test_street_scene"
+	await test_street_scene()
+	current = "test_game_flow"
+	await test_game_flow()
+	current = "test_cutscene_files"
+	test_cutscene_files()
+	current = "test_lines_file"
+	test_lines_file()
+	current = "test_shop_intro_and_solution"
+	await test_shop_intro_and_solution()
+	current = "test_street_band"
+	await test_street_band()
+	current = "test_pause_menu"
+	await test_pause_menu()
+	root.get_node("Dialog").auto_advance = false
+	load("res://scripts/room/cutscenes.gd").fast = false
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(save.save_path))
+	levels.reset_progress()
+	levels.load_data(real_progress)
+	save.save_path = save.SAVE_PATH
 	print("\n%d checks, %d failed" % [checks, failed])
 	quit(failed)
 
@@ -654,7 +685,8 @@ func test_shop_scene() -> void:
 	var room: Node = load("res://scenes/rooms/shop.tscn").instantiate()
 	root.add_child(room)
 	await process_frame
-	check(sim.started and sim.ghost.cell == Vector2i(2, 3), "shop started, ghost at (2,3)")
+	await _wait_cutscenes(room)
+	check(sim.started and sim.ghost.cell == Vector2i(2, 4), "shop started, ghost at (2,4)")
 	check(sim.grid.is_solid(Vector2i(14, 3)) and sim.grid.is_solid(Vector2i(5, 4)), "counters are solid")
 	check(sim.grid.is_solid(Vector2i(5, 1)) and not sim.grid.is_solid(Vector2i(5, 2)), "wall rows are solid")
 	check(sim.entities.Shopkeeper.kind == &"guard", "shopkeeper is a guard")
@@ -705,8 +737,10 @@ func test_jazz_club_solution() -> void:
 	var room: Node = load("res://scenes/rooms/jazz_club.tscn").instantiate()
 	root.add_child(room)
 	await process_frame
+	await _wait_cutscenes(room)
 	var band := [&"Musician_trumpet", &"Musician_bass", &"Musician_sax"]
 	check(sim.started and sim.ghost.abilities.has(&"possess"), "jazz club started, ghost can Possess")
+	check(room.get_node("HUD").visible, "HUD shown in game even though it's hidden in the editor")
 	check(sim.entities.Record.hidden and sim.item_at(sim.entities.Record.cell) == &"", "record hidden at the start")
 	check(not sim.door_open(&"Door"), "front door shut while the band sleeps")
 	var post: Vector2i = sim.entities.Stagehand.post
@@ -729,3 +763,325 @@ func test_jazz_club_solution() -> void:
 	print("  jazz club: solved in %d turns" % sim.turn)
 	room.queue_free()
 	await process_frame
+
+
+# --------------------------------------------------------------------------- street and saving
+
+func test_pedestrian_loops_round() -> void:
+	var sim := SimWorld.new()
+	sim.balance = Balance.new()
+	sim.start_from_data(PackedStringArray(["......", "......"]), {
+		"ghost": ghost_at(Vector2i(0, 1)),
+		"walker": {"kind": &"npc", "cell": Vector2i(4, 0), "walk_dir": Vector2i.RIGHT},
+	})
+	sim.do_turn(&"wait")
+	check(sim.entities.walker.cell == Vector2i(5, 0), "walks along its row")
+	sim.do_turn(&"wait")
+	check(sim.entities.walker.cell == Vector2i(0, 0), "walked off the right edge, came back in on the left")
+	sim.do_turn(&"wait")
+	check(sim.entities.walker.cell == Vector2i(1, 0), "keeps walking right")
+	sim.rewind()
+	sim.rewind()
+	check(sim.entities.walker.cell == Vector2i(5, 0), "rewinding undoes the loop")
+	sim.free()
+	# The far end is taken: wait at the edge.
+	sim = SimWorld.new()
+	sim.balance = Balance.new()
+	sim.start_from_data(PackedStringArray(["......"]), {
+		"ghost": ghost_at(Vector2i(0, 0)),
+		"walker": {"kind": &"npc", "cell": Vector2i(5, 0), "walk_dir": Vector2i.RIGHT},
+	})
+	sim.do_turn(&"wait")
+	check(sim.entities.walker.cell == Vector2i(5, 0), "waits while the ghost stands where it would come in")
+	sim.free()
+
+
+func test_pass_time_and_restore() -> void:
+	var sim := SimWorld.new()
+	sim.balance = Balance.new()
+	sim.start_from_data(PackedStringArray(["..........", ".........."]), {
+		"ghost": ghost_at(Vector2i(0, 1)),
+		"walker": {"kind": &"npc", "cell": Vector2i(2, 0), "walk_dir": Vector2i.RIGHT},
+	})
+	sim.do_turn(&"wait")
+	var left_with: Dictionary = sim.entities.duplicate(true)   # the ghost goes into a building
+	sim.reset_room()
+	sim.restore_world(left_with)
+	check(sim.entities.walker.cell == Vector2i(3, 0), "restore puts people back where they were")
+	sim.pass_time(8)
+	check(sim.entities.walker.cell == Vector2i(1, 0),
+		"8 turns passed: 3 -> 9, round to 0, -> 1 (walker at %s)" % sim.entities.walker.cell)
+	check(sim.turn == 0 and sim.world_stack.size() == 1, "time passing becomes the new room start")
+	var after: Vector2i = sim.entities.walker.cell
+	sim.rewind()
+	check(sim.entities.walker.cell == after, "nothing to rewind into")
+	sim.do_turn(&"wait")
+	sim.reset_room()
+	check(sim.entities.walker.cell == after, "reset goes back to after the time passed")
+	sim.free()
+
+
+func test_locked_door() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 1)),
+		"door": {"kind": &"exit", "cell": Vector2i(2, 1), "solid": false, "locked": true}})
+	var said := []
+	sim.door_locked.connect(func(id: StringName, _n: StringName) -> void: said.append(id))
+	sim.do_turn(&"move_right")
+	check(sim.result == &"" and said == [&"door"], "a locked door doesn't let him out, and says so")
+	sim.entities.door.locked = false
+	sim.do_turn(&"move_left")
+	sim.do_turn(&"move_right")
+	check(sim.result == &"won", "unlocked, it does")
+	sim.free()
+
+
+func test_save_round_trip(save: Node, levels: Node) -> void:
+	levels.reset_progress()
+	check(levels.unlocked_records().is_empty(), "new game: no records")
+	levels.complete_level(1, "A")
+	levels.abilities.append(&"possess")
+	levels.street_spot = &"FromJazz"
+	save.save_game()
+	check(FileAccess.file_exists(save.save_path), "save written")
+	levels.reset_progress()
+	save.load_game()
+	check(levels.is_cleared(&"shop") and not levels.is_cleared(&"jazz_club"), "cleared levels come back")
+	check(levels.abilities == [&"possess"], "powers come back as StringNames")
+	check(levels.street_spot == &"FromJazz", "street spot comes back")
+	check(levels.unlocked_records() == [0], "the shop's record is in the collection")
+	check(save.section("AudioManager").has("music"), "volumes saved too")
+	levels.reset_progress()
+
+
+func test_street_scene() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var levels: Node = root.get_node("LevelManager")
+	levels.reset_progress()
+	levels._entry_waypoint = &"FromJazz"
+	var room: Node = load(levels.STREET).instantiate()
+	root.add_child(room)
+	await process_frame
+	check(sim.started and sim.ghost.cell == Vector2i(44, 20), "ghost came out at FromJazz (%s)" % sim.ghost.cell)
+	check(sim.door_open(&"ShopDoor") and sim.door_open(&"JazzDoor"), "shop and jazz club are open")
+	check(not sim.door_open(&"TheaterDoor") and not sim.door_open(&"HotelDoor"), "theater and hotel locked for now")
+	for id in [&"FromShop", &"FromTheater", &"FromJazz", &"FromHotel"]:
+		check(sim.waypoints.has(id), "street has waypoint %s" % id)
+	for id in levels.LEVELS:
+		var spot: StringName = levels.LEVELS[id].street_spot
+		check(sim.waypoints.has(spot), "%s's street spot %s exists" % [id, spot])
+		check(ResourceLoader.exists(levels.LEVELS[id].scene), "%s's scene exists" % id)
+	var walkers := sim.order.filter(func(id: StringName) -> bool: return sim.entities[id].has("walk_dir"))
+	check(walkers.size() >= 6, "pedestrians on the street")
+	var looped := {}
+	for i in 80:
+		var before := {}
+		for id in walkers:
+			before[id] = sim.entities[id].cell
+		sim.do_turn(&"wait")
+		for id in walkers:
+			if absi(sim.entities[id].cell.x - before[id].x) > 1:
+				looped[id] = true
+	check(looped.size() >= 4, "pedestrians loop round the street (%d did in 80 turns)" % looped.size())
+	# Coming back after clearing a level: people where they were, 10 turns on.
+	var left_with: Dictionary = sim.entities.duplicate(true)
+	room.queue_free()
+	await process_frame
+	levels._hub_memory[levels.STREET] = left_with
+	levels._back_from_level = true
+	levels._entry_waypoint = &"FromShop"
+	room = load(levels.STREET).instantiate()
+	root.add_child(room)
+	await process_frame
+	var moved := 0
+	for id in walkers:
+		if sim.entities[id].cell != left_with[id].cell:
+			moved += 1
+	check(moved >= 6, "time passed on the street while he was away (%d moved)" % moved)
+	check(sim.turn == 0 and sim.ghost.cell == Vector2i(22, 20), "fresh start outside the shop")
+	room.queue_free()
+	await process_frame
+	levels.reset_progress()
+
+
+## New Game -> the shop -> win -> "Back to the street" -> outside the shop, progress saved ->
+## walk back in through the shop door.
+func test_game_flow() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var levels: Node = root.get_node("LevelManager")
+	var save: Node = root.get_node("SaveManager")
+	levels.new_game()
+	await _frames(4)
+	check(current_scene != null and current_scene.scene_file_path.ends_with("shop.tscn"), "New Game opens the shop")
+	if current_scene == null or not sim.started:
+		return
+	await _wait_cutscenes(current_scene)
+	# Skip the puzzle: hand him the record and put him next to the door.
+	sim.give_item(&"RecordA", SimWorld.GHOST_ID)
+	sim.ghost.cell = sim.entities.Door.cell + Vector2i.UP
+	sim.do_turn(&"move_down")
+	check(sim.result == &"won", "walked out with the record")
+	await process_frame
+	var overlay := current_scene.get_node("HUD/RoomOverlay")
+	var back: Button = overlay.get_node("%MenuButton")
+	check(overlay.get_node("Panel").visible and back.text == "Back to the street", "won screen offers the street")
+	check(levels.is_cleared(&"shop") and levels.unlocked_records() == [0], "shop cleared, its record found")
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save.save_path))
+	check(saved.persisted_nodes.LevelManager.completed_levels.has("1"), "clearing it saved the game")
+	back.pressed.emit()
+	await _frames(4)
+	check(current_scene.scene_file_path == levels.STREET, "back on the street")
+	check(sim.ghost.cell == Vector2i(22, 20), "outside the shop (%s)" % sim.ghost.cell)
+	check(not current_scene.get_node("HUD/RoomOverlay/Panel").visible, "no end screen on the street")
+	sim.do_turn(&"move_up")
+	await create_timer(levels.DOOR_DELAY + 0.1).timeout
+	await _frames(4)
+	check(current_scene.scene_file_path.ends_with("shop.tscn"), "the shop door leads back in")
+	current_scene.queue_free()
+	current_scene = null
+	await process_frame
+	levels.reset_progress()
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _wait_cutscenes(room: Node) -> void:
+	var c := room.get_node_or_null("Cutscenes")
+	for i in 600:
+		if c == null or not c.is_running():
+			return
+		await process_frame
+	check(false, "a cutscene in %s never finished" % room.name)
+
+
+# --------------------------------------------------------------------------- cutscenes, hints, menu
+
+func test_cutscene_files() -> void:
+	var C: GDScript = load("res://scripts/room/cutscenes.gd")
+	for f in DirAccess.get_files_at("res://data/cutscenes"):
+		if not f.ends_with(".json"):
+			continue
+		var list: Array = C.load_file("res://data/cutscenes/" + f)
+		check(not list.is_empty(), "%s has cutscenes" % f)
+		check(C.problems(list).is_empty(), "%s: %s" % [f, C.problems(list)])
+		check(ResourceLoader.exists("res://scenes/rooms/" + f.get_basename() + ".tscn"), "%s matches a room" % f)
+	check(not C.problems([{"id": "x", "on": "enter", "steps": [{"dance": 1}]}]).is_empty(), "a bad step is caught")
+
+
+## The opening plays the Buyer's grab and rewinds it, then the obvious path + 3 rewinds beats her.
+func test_shop_intro_and_solution() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var levels: Node = root.get_node("LevelManager")
+	levels.reset_progress()
+	var room: Node = load("res://scenes/rooms/shop.tscn").instantiate()
+	root.add_child(room)
+	await process_frame
+	check(room.get_node("Cutscenes").is_running() or levels.is_cleared(&"shop"), "the opening starts by itself")
+	await _wait_cutscenes(room)
+	check(sim.turn == 0 and sim.world_stack.size() == 1, "the opening rewound to the start (turn %d)" % sim.turn)
+	check(sim.entities.RecordA.holder == &"", "the record's back on the display")
+	check(sim.ghost.charges == sim.balance.max_charges, "the opening's rewind used no charges")
+	check(not room.camera_held, "camera given back")
+	check(not root.get_node("Dialog").is_busy(), "keys work again")
+	var keys := {"U": &"move_up", "D": &"move_down", "L": &"move_left", "R": &"move_right", "I": &"interact"}
+	for m in "RDDDDRRD":
+		sim.do_turn(keys[m])
+	check(sim.ghost.cell == Vector2i(5, 9), "ghost above the display on the obvious path (%s)" % sim.ghost.cell)
+	var rewinds := 0
+	while sim.entities.RecordA.holder != &"" and rewinds < 3:
+		sim.rewind()
+		rewinds += 1
+	check(sim.entities.RecordA.holder == &"", "rewinding got there before she picked it up (%d rewinds)" % rewinds)
+	sim.do_turn(&"interact")
+	check(sim.ghost.get("carrying") == &"RecordA", "the ghost grabs it first")
+	print("  shop: obvious path + %d rewinds beats the Buyer" % rewinds)
+	await _wait_cutscenes(room)   # "Where are the others?"
+	room.queue_free()
+	await process_frame
+	# Cleared: no opening.
+	levels.complete_level(1, "A")
+	room = load("res://scenes/rooms/shop.tscn").instantiate()
+	root.add_child(room)
+	await process_frame
+	check(not room.get_node("Cutscenes").is_running() and sim.turn == 0, "no opening once the shop is cleared")
+	room.queue_free()
+	await process_frame
+	levels.reset_progress()
+
+
+func test_street_band() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var levels: Node = root.get_node("LevelManager")
+	levels.reset_progress()
+	var room: Node = load(levels.STREET).instantiate()
+	root.add_child(room)
+	await process_frame
+	await _wait_cutscenes(room)
+	check(levels.has_seen("cutscene_street_first_visit"), "first street visit played")
+	check(not room.get_node("TheaterLights").visible, "theater dark before the jazz club")
+	room.queue_free()
+	await process_frame
+	levels.complete_level(2, "A")
+	room = load(levels.STREET).instantiate()
+	root.add_child(room)
+	await process_frame
+	check(room.get_node("Cutscenes").is_running(), "the band cutscene plays after the jazz club")
+	await _wait_cutscenes(room)
+	check(room.get_node("TheaterLights").visible, "the theater lights up")
+	check(room.get_node("Entities").get_children().all(func(n: Node) -> bool: return not n is CutsceneActor),
+		"the band went inside (no actors left)")
+	room.queue_free()
+	await process_frame
+	room = load(levels.STREET).instantiate()
+	root.add_child(room)
+	await process_frame
+	check(not room.get_node("Cutscenes").is_running() and room.get_node("TheaterLights").visible,
+		"next time: no cutscene, theater still lit")
+	room.queue_free()
+	await process_frame
+	levels.reset_progress()
+
+
+func test_pause_menu() -> void:
+	var dialog: Node = root.get_node("Dialog")
+	var levels: Node = root.get_node("LevelManager")
+	levels.reset_progress()
+	levels.complete_level(1, "A")   # no opening
+	var room: Node = load("res://scenes/rooms/shop.tscn").instantiate()
+	root.add_child(room)
+	await process_frame
+	var menu: Node = room.get_node("HUD/PauseMenu")
+	menu.open()
+	check(menu.visible and dialog.is_busy(), "menu open, room keys blocked")
+	menu._show_help()
+	check(menu._level_box.get_child_count() == 1, "help lists the one level visited")
+	menu._show_level("shop")
+	check(menu._level_text.text != "" and menu._answer_button.visible, "nudge and answer button")
+	menu.close()
+	check(not menu.visible and not dialog.is_busy(), "closed, keys back")
+	room.queue_free()
+	await process_frame
+	levels.reset_progress()
+
+
+## Every Lines.text("...") / Lines.list("...") key in the scripts is in data/lines.json.
+func test_lines_file() -> void:
+	var L: GDScript = load("res://scripts/ui/lines.gd")
+	var re := RegEx.create_from_string("Lines\\.(?:text|list)\\(\"([a-z_.]+)\"")
+	var keys := {}
+	for dir in ["res://scripts/room", "res://scripts/ui", "res://scripts/view"]:
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".gd"):
+				for m in re.search_all(FileAccess.get_file_as_string(dir + "/" + f)):
+					if not m.get_string(1).ends_with("."):   # "hints." + key: checked below
+						keys[m.get_string(1)] = f
+	check(keys.size() >= 15, "found the keys used in code (%d)" % keys.size())
+	for k in keys:
+		check(L.has(k), "%s (used in %s) is in data/lines.json" % [k, keys[k]])
+	for h in ["take_item", "broken", "lost"]:
+		check(L.has("hints." + h), "hint %s has lines" % h)
+	for p in ["possess", "poltergeist", "phase"]:
+		check(L.has("notes.power_" + p), "power %s has a line" % p)
+	check(L.text("notes.needs_power", {"power": "Possess"}) == "I'd need Possess for that.", "{power} filled in")

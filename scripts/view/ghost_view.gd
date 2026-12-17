@@ -1,8 +1,8 @@
 @tool
 class_name GhostView
 extends SimObject
-## The player. Always has sim_id "ghost". Place one per room where he enters
-## (RoomLoader will move him to the right entry waypoint later).
+## The player. Always has sim_id "ghost". Place one per room where he enters. Coming in by a
+## door that names an entry waypoint, he's moved onto it (Room._place_ghost_at_entry).
 ##
 ## Art: a Sprite2D child with a sheet of rows = facing, columns = float-bob frames
 ## (assets/art/ghost-Sheet.png: 4x4 of 16 px; rows up, left, down, right).
@@ -18,11 +18,13 @@ extends SimObject
 ## Float-bob animation speed (frames per second). 0 = no bob.
 @export var bob_fps := 6.0
 ## Powers the ghost already has in this room: "possess", "poltergeist", "phase".
-## For testing a room without its pickup (later: filled from what earlier rooms gave him).
+## For testing a room without its pickup. Powers from cleared rooms (LevelManager) are added.
 @export var start_abilities: Array[StringName] = []
 ## The "press E" bubble over his head: bright when he faces something he can use, faded when
 ## something usable is next to him but he isn't facing it.
 @export var show_interact_hint := true
+## How big the "E" bubble is drawn (whole numbers).
+@export_range(1, 3) var hint_scale := 2
 
 var _facing := Vector2i.DOWN
 var _carrying := false
@@ -47,7 +49,11 @@ func _ready() -> void:
 
 func to_sim() -> Dictionary:
 	var d := super()
-	d.abilities = start_abilities.duplicate()
+	var powers: Array[StringName] = start_abilities.duplicate()
+	for a in LevelManager.abilities:
+		if not powers.has(a):
+			powers.append(a)
+	d.abilities = powers
 	return d
 
 
@@ -86,7 +92,7 @@ func _draw() -> void:
 	if sprite and sprite.texture:
 		top = sprite.position.y - sprite.texture.get_height() / float(sprite.vframes) / 2.0
 	var bob := roundf(sin(_bob_time * 4.0)) if _hint == 2 else 0.0
-	draw_bubble(Vector2(0, top - 1 + bob), "E", BUBBLE_INK, 1.0 if _hint == 2 else 0.5)
+	draw_bubble(Vector2(0, top - 1 + bob), "E", BUBBLE_INK, 1.0 if _hint == 2 else 0.5, hint_scale)
 
 
 func _process(delta: float) -> void:

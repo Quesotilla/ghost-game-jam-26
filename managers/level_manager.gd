@@ -1,4 +1,12 @@
 extends Node
+## Progress through the game and the way between rooms (autoloaded as LevelManager).
+##
+## The street is the hub. A level's exit door leads back to the street outside that building,
+## and the street then skips ahead a few turns (Room.turns_away) to show that time has passed.
+## Add a new room to LEVELS: its id is the scene's file name.
+##
+## What's saved (SaveManager): cleared levels, the ghost's powers, and where he was on the street.
+## The street's people are remembered only while the game runs.
 
 signal level_completed(level_num: int, side: String, level_data: Dictionary)
 
@@ -10,12 +18,156 @@ const BONUS_LEVEL_NUM := 7 # Level 7 = Bonus level
 # Set to true if the bonus level also has a B-side, or false if only the 6 main levels do
 const BONUS_HAS_B_SIDE := false
 
+const STREET := "res://scenes/rooms/street.tscn"
+const MAIN_MENU := "res://menus/Main_Menu.tscn"
+## id (scene file name) -> num: level number (Tanner's A/B numbering);
+## street_spot: the street waypoint the ghost comes out at; record: Collection slot of its A-side.
+const LEVELS := {
+	"shop": {"num": 1, "scene": "res://scenes/rooms/shop.tscn", "street_spot": &"FromShop", "record": 0},
+	"jazz_club": {"num": 2, "scene": "res://scenes/rooms/jazz_club.tscn", "street_spot": &"FromJazz", "record": 2},
+	"theater": {"num": 3, "scene": "res://scenes/rooms/theater.tscn", "street_spot": &"FromTheater", "record": 4},
+	"hotel_lobby": {"num": 4, "scene": "res://scenes/rooms/hotel_lobby.tscn", "street_spot": &"FromHotel", "record": 6},
+	"penthouse": {"num": 5, "scene": "res://scenes/rooms/penthouse.tscn", "street_spot": &"FromHotel", "record": 8},
+}
+const FIRST_LEVEL := "shop"
+## Seconds to let the ghost's last step play before the next room loads.
+const DOOR_DELAY := 0.15
+
 # Nested dictionary: { level_num (int): { "A": {...}, "B": {...} } }
 var completed_levels: Dictionary = {}
+## Powers the ghost keeps from cleared rooms ("possess", "poltergeist", "phase").
+var abilities: Array[StringName] = []
+## Where the ghost was last on the street (Continue puts him back there).
+var street_spot: StringName = &"FromShop"
+## One-time hints and "once" cutscenes already shown (keys). New Game clears them.
+var seen: Array[String] = []
+## Levels the ghost has been inside (ids). Help shows a level's answer once it's here.
+var visited: Array[String] = []
+
+var _entry_waypoint: StringName = &""
+var _hub_memory: Dictionary = {}   # scene path -> Sim entities when the ghost left it
+var _back_from_level := false
+var _exit_door: Dictionary = {}    # the door a level was cleared by, for leave_level()
 
 
 func _ready() -> void:
 	add_to_group("persist")
+	load_data(SaveManager.section(name))
+	Sim.room_won.connect(_on_room_won)
+
+
+# ---------------------------------------------------------------- moving between rooms
+
+func new_game() -> void:
+	reset_progress()
+	go_to(LEVELS[FIRST_LEVEL].scene)
+
+
+func continue_game() -> void:
+	go_to(STREET, street_spot)
+
+
+## Load a room; the ghost appears at `waypoint` if it has one by that name.
+func go_to(scene_path: String, waypoint: StringName = &"") -> void:
+	_entry_waypoint = waypoint
+	get_tree().change_scene_to_file.call_deferred(scene_path)
+
+
+## After "Record recovered": back to the street outside the building (or where the door says).
+func leave_level() -> void:
+	var id := current_level_id()
+	var target: String = _exit_door.get("target_room", "")
+	var spot := StringName(_exit_door.get("entry_waypoint", &""))
+	if target == "":
+		target = STREET
+	if spot == &"" and LEVELS.has(id):
+		spot = LEVELS[id].street_spot
+	if target == STREET:
+		_back_from_level = true
+	_exit_door = {}
+	go_to(target, spot)
+
+
+## Called by room.gd before the Sim starts: the entry waypoint picked by the door used, once.
+func take_entry_waypoint() -> StringName:
+	var w := _entry_waypoint
+	_entry_waypoint = &""
+	return w
+
+
+## Called by room.gd once the Sim has started. The street gets its people back where they were,
+## then moves on a few turns if the ghost has just cleared a level.
+func room_started(room: Room) -> void:
+	var id := room.scene_file_path.get_file().get_basename()
+	if LEVELS.has(id) and not visited.has(id):
+		visited.append(id)
+	if not room.is_hub:
+		return
+	var path := room.scene_file_path
+	if _hub_memory.has(path):
+		Sim.restore_world(_hub_memory[path])
+	if _back_from_level:
+		Sim.pass_time(room.turns_away)
+	_back_from_level = false
+
+
+func has_seen(key: String) -> bool:
+	return seen.has(key)
+
+
+func mark_seen(key: String) -> void:
+	if not seen.has(key):
+		seen.append(key)
+
+
+func current_level_id() -> String:
+	var scene := get_tree().current_scene
+	return scene.scene_file_path.get_file().get_basename() if scene else ""
+
+
+func is_cleared(id: StringName) -> bool:
+	var level: Dictionary = LEVELS.get(String(id), {})
+	return not level.is_empty() and is_level_completed(level.num)
+
+
+## Collection slots (0-12) of the records found so far: a level's A-side is LEVELS[id].record,
+## its B-side the slot after it.
+func unlocked_records() -> Array[int]:
+	var out: Array[int] = []
+	for id in LEVELS:
+		var level: Dictionary = LEVELS[id]
+		if is_level_completed(level.num, "A"):
+			out.append(level.record)
+		if is_level_completed(level.num, "B"):
+			out.append(level.record + 1)
+	return out
+
+
+func _on_room_won(door: StringName) -> void:
+	var d: Dictionary = Sim.entities.get(door, {}).duplicate(true)
+	var room := get_tree().current_scene as Room
+	if room and room.is_hub:
+		# A street door: straight into the building. Remember where everyone was.
+		_hub_memory[room.scene_file_path] = Sim.entities.duplicate(true)
+		var into := String(d.get("target_room", "")).get_file().get_basename()
+		if LEVELS.has(into):
+			street_spot = LEVELS[into].street_spot
+		await get_tree().create_timer(DOOR_DELAY).timeout
+		go_to(d.get("target_room", ""), StringName(d.get("entry_waypoint", &"")))
+		return
+	# A level cleared: the overlay shows "Record recovered" and calls leave_level().
+	_exit_door = d
+	var id := current_level_id()
+	for a in Sim.ghost.get("abilities", []):
+		if not abilities.has(StringName(a)):
+			abilities.append(StringName(a))
+	if LEVELS.has(id):
+		street_spot = LEVELS[id].street_spot
+		complete_level(LEVELS[id].num, "A", {"turns": Sim.turn})
+	SaveManager.save_game()
+
+
+# ---------------------------------------------------------------- progress
 
 
 func complete_level(level_num: int, side: String = "A", extra_data: Dictionary = {}) -> void:
@@ -96,6 +248,13 @@ func get_level_data(level_num: int, side: String = "A") -> Dictionary:
 
 func reset_progress() -> void:
 	completed_levels.clear()
+	abilities.clear()
+	street_spot = LEVELS[FIRST_LEVEL].street_spot
+	seen.clear()
+	visited.clear()
+	_hub_memory.clear()
+	_back_from_level = false
+	_exit_door = {}
 
 
 func _is_valid_level(level_num: int, side: String) -> bool:
@@ -111,11 +270,22 @@ func _is_valid_level(level_num: int, side: String) -> bool:
 func save() -> Dictionary:
 	return {
 		"node_path": get_path(),
-		"completed_levels": completed_levels.duplicate(true)
+		"completed_levels": completed_levels.duplicate(true),
+		"abilities": abilities.map(func(a: StringName) -> String: return String(a)),
+		"street_spot": String(street_spot),
+		"seen": seen.duplicate(),
+		"visited": visited.duplicate(),
 	}
 
 
 func load_data(data: Dictionary) -> void:
+	if data.get("abilities") is Array:
+		abilities.assign(data.abilities.map(func(a: Variant) -> StringName: return StringName(str(a))))
+	for key in ["seen", "visited"]:
+		if data.get(key) is Array:
+			get(key).assign(data[key].map(func(v: Variant) -> String: return str(v)))
+	if data.get("street_spot") is String and data.street_spot != "":
+		street_spot = StringName(data.street_spot)
 	if not data.has("completed_levels") or not (data["completed_levels"] is Dictionary):
 		return
 
@@ -123,4 +293,6 @@ func load_data(data: Dictionary) -> void:
 	# JSON converts integer dictionary keys to strings on load, so normalize them back to ints
 	for raw_key in data["completed_levels"]:
 		var level_num := int(raw_key)
-		completed_levels[level_num] = data["completed_levels"][raw_key].duplicate(true)
+		var sides: Variant = data["completed_levels"][raw_key]
+		if sides is Dictionary:
+			completed_levels[level_num] = sides.duplicate(true)

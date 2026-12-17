@@ -12,6 +12,9 @@ extends Node2D
 ## New rooms: inherit scenes/rooms/room_base.tscn (Scene > New Inherited Scene) instead of
 ## building one from scratch.
 
+## Screen pixels the top bar (TopBar) covers; framed rooms fit in the space under it.
+const TOP_BAR_PX := 60.0
+
 const TURN_ACTIONS: Array[StringName] = [
 	&"move_up", &"move_down", &"move_left", &"move_right", &"wait", &"interact",
 ]
@@ -20,19 +23,117 @@ const TURN_ACTIONS: Array[StringName] = [
 ## crisp) to fit the room in the window.
 @export var auto_frame_camera := true
 ## Empty tiles to leave around the room when framing.
-@export var frame_margin_tiles := 0.5
+@export var frame_margin_tiles := 0.0
+
+@export_group("Hub (the street)")
+## The street: its doors lead straight into buildings (no "room cleared" screen), and it
+## remembers where everyone was when the ghost comes back.
+@export var is_hub := false
+## Turns that pass here while the ghost clears a level (people move on). Hub only.
+@export var turns_away := 10
+
+@export_group("Follow camera")
+## For rooms bigger than the screen: the camera follows the ghost instead of framing the room.
+@export var follow_ghost := false
+## Zoom so that at least this many pixels of the room fit on screen, top to bottom.
+@export var follow_view_height := 300.0
+## Where the camera may look, in pixels. Empty = all painted tiles.
+@export var follow_bounds := Rect2()
+## Keep the ghost this far below the middle of the screen (so you see more of the buildings).
+@export var follow_offset := Vector2.ZERO
+
+@export_group("Top bar")
+## The goal line in the top bar, e.g. "Get your record back, then out the front door."
+@export_multiline var goal := ""
+## Show the goal line at all (switch it off if it gives too much away).
+@export var show_goal := true
+
+## A cutscene has the camera: following the ghost stops until it gives it back.
+var camera_held := false
 
 var _locked_until := 0.0
 var _buffered: StringName = &""
+var _ghost: Node2D
+var _cam: Camera2D
 
 
 func _ready() -> void:
+	# The HUD gets hidden in the editor while building (it covers the room); always show it in game.
+	var hud := get_node_or_null("HUD") as CanvasLayer
+	if hud:
+		hud.visible = true
 	var layers: Array[TileMapLayer] = []
 	for n in find_children("*", "TileMapLayer", true, false):
 		layers.append(n)
+	_ghost = _find_ghost()
+	_place_ghost_at_entry()
 	Sim.start_room(layers)
-	if auto_frame_camera:
+	LevelManager.room_started(self)
+	if follow_ghost:
+		_setup_follow_camera(layers)
+	elif auto_frame_camera:
 		_frame_camera(layers)
+	var cutscenes := get_node_or_null("Cutscenes")
+	if cutscenes:
+		cutscenes.start(self)
+
+
+## The ghost's node (for cutscenes).
+func ghost_node() -> Node2D:
+	return _ghost
+
+
+func camera() -> Camera2D:
+	return get_node_or_null("Camera2D") as Camera2D
+
+
+func _find_ghost() -> Node2D:
+	for n in find_children("*", "", true, false):
+		if n is GhostView:
+			return n
+	return null
+
+
+## Coming in by a door that names a waypoint here: the ghost starts on it.
+func _place_ghost_at_entry() -> void:
+	var wp_name := LevelManager.take_entry_waypoint()
+	if wp_name == &"" or _ghost == null:
+		return
+	var wp := find_child(String(wp_name), true, false) as Node2D
+	if wp is Waypoint:
+		_ghost.global_position = wp.global_position
+	else:
+		push_warning("Room: no waypoint named '%s' to put the ghost on" % wp_name)
+
+
+func _setup_follow_camera(layers: Array[TileMapLayer]) -> void:
+	var cams := find_children("*", "Camera2D", true, false)
+	if cams.is_empty():
+		return
+	_cam = cams[0]
+	var bounds := follow_bounds
+	if not bounds.has_area():
+		for layer in layers:
+			var used := layer.get_used_rect()
+			if used.size == Vector2i.ZERO or layer.tile_set == null:
+				continue
+			var tile := Vector2(layer.tile_set.tile_size)
+			var r := Rect2(layer.to_global(layer.map_to_local(used.position) - tile / 2), Vector2(used.size) * tile)
+			bounds = r if not bounds.has_area() else bounds.merge(r)
+	_cam.limit_left = int(bounds.position.x)
+	_cam.limit_top = int(bounds.position.y)
+	_cam.limit_right = int(bounds.end.x)
+	_cam.limit_bottom = int(bounds.end.y)
+	var z := maxf(1.0, floorf(get_viewport_rect().size.y / follow_view_height))
+	_cam.zoom = Vector2(z, z)
+	_cam.offset = -follow_offset
+	_follow()
+	_cam.reset_smoothing()
+
+
+func _follow() -> void:
+	if _cam and _ghost and not camera_held:
+		_cam.global_position = _ghost.global_position.round()
 
 
 func _frame_camera(layers: Array[TileMapLayer]) -> void:
@@ -54,9 +155,11 @@ func _frame_camera(layers: Array[TileMapLayer]) -> void:
 		return
 	rect = rect.grow(frame_margin_tiles * tile.x)
 	var view := get_viewport_rect().size
+	view.y -= TOP_BAR_PX   # keep the room clear of the top bar
 	cam.global_position = rect.get_center()
 	var z := maxf(1.0, floorf(minf(view.x / rect.size.x, view.y / rect.size.y)))
 	cam.zoom = Vector2(z, z)
+	cam.offset = Vector2(0, -TOP_BAR_PX / 2.0 / z)
 
 
 func _exit_tree() -> void:
@@ -64,6 +167,9 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if Dialog.is_busy():
+		_buffered = &""
+		return   # a text box, cutscene or menu has the keys
 	for action: StringName in TURN_ACTIONS + [&"rewind", &"reset"]:
 		if event.is_action_pressed(action, true):
 			get_viewport().set_input_as_handled()
@@ -75,7 +181,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	if _buffered != &"" and _now() >= _locked_until:
+	_follow()
+	if _buffered != &"" and _now() >= _locked_until and not Dialog.is_busy():
 		var action := _buffered
 		_buffered = &""
 		_run(action)
