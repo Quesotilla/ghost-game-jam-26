@@ -5,4 +5,4 @@ re-pixelized later. The `.gdignore` file makes Godot skip this folder: nothing h
 exported with the game.
 
 - `npcs/<name>_4dir_rfab.png`: rfab.ai originals (up, left, down, right) of
-  `assets/art/<name>_4dir_16x24_tile.png`.
+  `assets/art/characters/<name>_4dir_16x24_tile.png`.
