@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://scenes/elements/record_stack.tscn" id="stack"]
 [ext_resource type="PackedScene" path="res://scenes/elements/window_display.tscn" id="window"]
 [ext_resource type="PackedScene" path="res://scenes/elements/waypoint.tscn" id="wp"]
+[ext_resource type="AudioStream" path="res://assets/art/Music/Erik Satie - Gymnopédie No.1.mp3" id="room_music"]
 
 [node name="Shop" unique_id=585545038 instance=ExtResource("base")]
 
@@ -129,3 +130,6 @@ offset_left = -23.0
 offset_top = 2.0
 offset_right = -23.0
 offset_bottom = 2.0
+
+[node name="RoomAudio" parent="."]
+music = ExtResource("room_music")

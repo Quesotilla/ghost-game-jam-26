@@ -1,12 +1,11 @@
 extends Control
 ## The end-of-room screens, over the room (lives in room_base's HUD):
 ##   lost: "The record is gone" with Rewind (if charges are left) and Reset
-##   won:  "Record recovered" with Play again and Main menu
+##   won:  "Record recovered" with Play again and Back to the street (none on the street itself)
 ## plus a short note when the ghost tries a door without the item it needs.
 ## Placeholder look: restyle the nodes in scenes/ui/room_overlay.tscn freely; only the node
 ## names below are used by code. The keys still work while it's up (Z rewind, R reset).
 
-const MAIN_MENU := "res://menus/Main_Menu.tscn"
 
 @onready var _panel: Control = $Panel
 @onready var _title: Label = %Title
@@ -25,7 +24,7 @@ func _ready() -> void:
 	_note.modulate.a = 0.0
 	_rewind.pressed.connect(func() -> void: Sim.rewind())
 	_reset.pressed.connect(func() -> void: Sim.reset_room())
-	_menu.pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_MENU))
+	_menu.pressed.connect(func() -> void: LevelManager.leave_level())
 	Sim.room_lost.connect(_on_lost)
 	Sim.room_won.connect(_on_won)
 	Sim.door_locked.connect(_on_door_locked)
@@ -40,7 +39,13 @@ func _refresh() -> void:
 	if Sim.result == &"lost":
 		_on_lost(Sim.lost_item())
 	else:
-		_panel.visible = Sim.result == &"won"
+		_panel.visible = Sim.result == &"won" and not _in_hub()
+
+
+## On the street a door just leads into a building: no "room cleared" screen.
+func _in_hub() -> bool:
+	var room := get_tree().current_scene as Room
+	return room != null and room.is_hub
 
 
 func _on_lost(item: StringName) -> void:
@@ -65,6 +70,8 @@ func _on_lost(item: StringName) -> void:
 
 
 func _on_won(_door: StringName) -> void:
+	if _in_hub():
+		return
 	var held: StringName = Sim.ghost.get("carrying", &"")
 	if held != &"":
 		_title.text = "Record recovered!"
@@ -75,6 +82,7 @@ func _on_won(_door: StringName) -> void:
 	_rewind.visible = false
 	_reset.visible = true
 	_reset.text = "Play again (R)"
+	_menu.text = "Back to the street"
 	_menu.visible = true
 	_panel.visible = true
 

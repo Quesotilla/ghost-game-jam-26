@@ -73,6 +73,10 @@ In the editor the Blockers layer draws on top of everything, so you can see what
 see the sprites underneath, hide the layer with the eye icon in the Scene tree. It's only hidden
 in the editor; the walls still work in the game.
 
+**Invisible floor.** A room drawn as one big picture (like the street) has no floor tiles, and a
+cell with no tile is outside the room. Put the picture in as a `Sprite2D` (Centered off, Z Index
+-10) and paint the green **Invisible floor** tile on the Blockers layer wherever people can walk.
+
 **Thin walls** are the purple *Thin wall (Phase)* tile on the Walls layer. They're solid, plus the
 *thin* custom data, which lets a ghost with **Phase** walk through. Everyone else is blocked.
 
@@ -95,7 +99,7 @@ you can build a room before its art exists. Add a `Sprite2D` child named `Sprite
 | `window_display.tscn` | W | Display stand; put a record on the same tile | |
 | `item_record.tscn` | R | A record. Walk onto it to pick it up, or face it and press E | **Sealed** (can't be taken), **Glow**, **Appears When Awake** |
 | `display_case.tscn` | C | Holds a sealed record (the B-side teaser) and shows a line when the ghost gets close | **Teaser Text**, **Teaser Range** |
-| `door_exit.tscn` | D | The way out. Walking onto it with the needed item wins the room | **Needs Item**, **Needs Awake** (sleepers that must be woken first), **Locked Note** |
+| `door_exit.tscn` | D | The way out. Walking onto it with the needed item wins the room | **Needs Item**, **Needs Awake** (sleepers that must be woken first), **Locked** / **Needs Cleared** (street doors), **Locked Note**, **Target Room** (empty = back to the street) |
 | `gramophone.tscn` | M | Music. The ghost plays it with **Possess** | **Radius**, **Play Turns**, **Needs Ability**, **Wakes** |
 | `piano.tscn` | P | Music that plays for a few turns (the jazz club's lure) | as gramophone |
 | `instrument.tscn` | I | A sleeper's own instrument. Possess it to wake them | **Wakes** (the sleepers' names). Radius 0: it pulls nobody over |
@@ -120,6 +124,11 @@ route is drawn as a yellow line in the editor.
 - Two markers on the same tile = the NPC waits there one turn.
 - No markers = the NPC stands still.
 - People find their own way around walls and furniture between markers.
+
+**Pedestrians** (`scenes/elements/street/npc_pedestrian.tscn`). Set **Walk Dir** to `(1, 0)` (walks
+right) or `(-1, 0)` (walks left) instead of a route. Every turn they take a step that way. When they
+walk off the edge of the map, they come back in on the far side of the same row. A scare still
+sends them running, then they carry on walking.
 
 **Scared.** When the ghost walks into a person, they run away from him for a few turns, then go
 back to their route. Anyone who can see a running person (same row or column, within 4 tiles,
@@ -215,6 +224,37 @@ power the ghost has learned; a **reset** takes away powers learned in this room.
 One switch can work several gates, and several switches can work one gate.
 
 ---
+
+## Connecting your room to the street
+
+The street (`scenes/rooms/street.tscn`) is the level select: a door in front of each building.
+
+1. **Add your room to the list** in `managers/level_manager.gd`, `LEVELS`. The id is the scene's
+   file name: `"theater": {"num": 3, "scene": "res://scenes/rooms/theater.tscn", "street_spot": &"FromTheater", "record": 4}`.
+   `street_spot` is the waypoint on the street where the ghost comes out; `record` is the slot in
+   the Collection menu its record lights up (a B-side is the slot after it).
+2. **Your exit door needs nothing more.** Leave **Target Room** empty: when the room is cleared,
+   "Back to the street" puts the ghost on the street outside your building, and the street moves on
+   10 turns (the street root's **Turns Away**) to show time has passed.
+3. **Open the street door.** In `street.tscn`, select your building's door (`TheaterDoor`,
+   `HotelDoor`/`HotelDoor2`) and untick **Locked**. **Needs Cleared** keeps it shut until another
+   level is cleared (the hotel waits for `jazz_club`).
+4. The ghost starts where he is in your scene. A door's **Entry Waypoint** can put him on a named
+   waypoint instead (for a room with two ways in).
+
+Clearing a room saves the game: the level, its record and any power the ghost picked up. Powers
+carry over to every later room.
+
+## Sound
+
+Every room has a **RoomAudio** node (from `room_base`). Select it in your room and set:
+- **Music**: the room's song (empty = silence).
+- **Band** + **Band Music**: once all the listed sleepers are awake, this plays instead (the jazz
+  club's band).
+- A gramophone or radio's own **Track** plays while it's on.
+- **Sound effects**: scare voices, knock-over, push, rewind, reset, door, new power. Swap any of them.
+
+The music follows the room's state, so a rewind that undoes something undoes its music too.
 
 ## Tuning numbers
 

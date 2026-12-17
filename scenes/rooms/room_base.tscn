@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/room/footsteps_overlay.gd" id="6_steps"]
 [ext_resource type="Script" path="res://scripts/room/blockers_layer.gd" id="7_block"]
 [ext_resource type="TileSet" path="res://assets/tilesets/blockers_tileset.tres" id="8_blockts"]
+[ext_resource type="Script" path="res://scripts/room/room_audio.gd" id="9_audio"]
 
 [node name="Room" type="Node2D" unique_id=28050195]
 script = ExtResource("1_8w0xn")
@@ -38,6 +39,9 @@ tile_set = ExtResource("8_blockts")
 script = ExtResource("7_block")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1205443591]
+
+[node name="RoomAudio" type="Node" parent="." unique_id=1873301452]
+script = ExtResource("9_audio")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=260999831]
 

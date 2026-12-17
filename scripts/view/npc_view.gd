@@ -31,6 +31,9 @@ extends SimObject
 ## waypoint (the stagehand goes back to the stage when the band is up).
 @export var post_when_awake: Array[StringName] = []
 @export var new_post: StringName = &""
+## Pedestrians (the street): walks this way every turn, e.g. (1, 0) = to the right, instead of a
+## route, and loops round to the far side when it walks off the edge of the map.
+@export var walk_dir := Vector2i.ZERO
 
 @export_group("Sprite sheets")
 ## Walking with empty hands.
@@ -88,6 +91,9 @@ func to_sim() -> Dictionary:
 	elif lured_by_music:
 		d.follows_music = true
 	d.holds_post = holds_post
+	if walk_dir != Vector2i.ZERO:
+		d.walk_dir = walk_dir
+		d.facing = walk_dir
 	d.asleep = asleep
 	if not post_when_awake.is_empty():
 		d.post_when_awake = post_when_awake.duplicate()
@@ -100,6 +106,9 @@ func show_state(state: Dictionary, duration: float) -> void:
 		visible = false
 		return
 	visible = true
+	# Looping round the edge of the map: jump, don't slide across the whole street.
+	if global_position.distance_to(Sim.cell_to_pos(state.cell)) > tile_size().x * 1.5:
+		duration = 0.0
 	super(state, duration)
 	_mood = state.mood
 	_asleep = state.get("asleep", false)

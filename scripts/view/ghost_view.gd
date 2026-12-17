@@ -1,8 +1,8 @@
 @tool
 class_name GhostView
 extends SimObject
-## The player. Always has sim_id "ghost". Place one per room where he enters
-## (RoomLoader will move him to the right entry waypoint later).
+## The player. Always has sim_id "ghost". Place one per room where he enters. Coming in by a
+## door that names an entry waypoint, he's moved onto it (Room._place_ghost_at_entry).
 ##
 ## Art: a Sprite2D child with a sheet of rows = facing, columns = float-bob frames
 ## (assets/art/ghost-Sheet.png: 4x4 of 16 px; rows up, left, down, right).
@@ -18,7 +18,7 @@ extends SimObject
 ## Float-bob animation speed (frames per second). 0 = no bob.
 @export var bob_fps := 6.0
 ## Powers the ghost already has in this room: "possess", "poltergeist", "phase".
-## For testing a room without its pickup (later: filled from what earlier rooms gave him).
+## For testing a room without its pickup. Powers from cleared rooms (LevelManager) are added.
 @export var start_abilities: Array[StringName] = []
 ## The "press E" bubble over his head: bright when he faces something he can use, faded when
 ## something usable is next to him but he isn't facing it.
@@ -47,7 +47,11 @@ func _ready() -> void:
 
 func to_sim() -> Dictionary:
 	var d := super()
-	d.abilities = start_abilities.duplicate()
+	var powers: Array[StringName] = start_abilities.duplicate()
+	for a in LevelManager.abilities:
+		if not powers.has(a):
+			powers.append(a)
+	d.abilities = powers
 	return d
 
 

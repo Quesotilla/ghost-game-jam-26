@@ -54,6 +54,8 @@ func _ready() -> void:
 		p.bus = BUS_SFX
 		sfx_player_pool.add_child(p)
 
+	load_data(SaveManager.section(name))
+
 # --- PLAYLIST & MUSIC CONTROLS ---
 
 func _on_play_playlist(streams: Array[AudioStream], fade_duration: float = 1.0) -> void:
@@ -84,8 +86,9 @@ func _on_play_music(stream: AudioStream, fade_duration: float = 1.0) -> void:
 	if not stream:
 		return
 
-	if music_player_a.stream == stream and music_player_a.playing:
-		return
+	for p in [music_player_a, music_player_b]:
+		if p.stream == stream and p.playing and p.volume_db > -40.0:
+			return   # already playing (or fading in)
 
 	var active_player = music_player_a if music_player_a.playing else music_player_b
 	var incoming_player = music_player_b if active_player == music_player_a else music_player_a
