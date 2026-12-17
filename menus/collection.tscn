@@ -29,7 +29,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_2ofg2")
 script = ExtResource("2_2ofg2")
-record_titles = Array[String](["Moonlight Sonata", "Bye Bye Blackbird", "Canon in D", "Gymnopédie", "Fats Waller", "I Don't Want to Set the World on Fire", "West End Blues", "", "", "", "", "", ""])
+record_titles = Array[String](["Moonlight Sonata", "Bye Bye Blackbird", "Canon in D", "Gymnopédie", "Ain't Misbehavin'", "I Don't Want To Set The World On Fire", "West End Blues", "", "", "", "", "", ""])
 record_music = Array[AudioStream]([ExtResource("3_u5fbn"), ExtResource("4_rb5gm"), ExtResource("5_oe4od"), ExtResource("6_2lvau"), ExtResource("7_t2bq5"), ExtResource("8_ldu7n"), ExtResource("9_6u73o"), null, null, null, null, null, null, null])
 
 [node name="Background" type="ColorRect" parent="." unique_id=1591605599]
@@ -95,112 +95,11 @@ offset_top = 150.0
 offset_right = 140.0
 offset_bottom = 150.0
 
-[node name="Record1" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=732594221]
+[node name="Record13" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=206649451]
 layout_mode = 0
 offset_left = 382.0
-offset_top = 10.0
 offset_right = 550.0
-offset_bottom = 178.0
-offset_transform_enabled = true
-texture = ExtResource("4_gd5vn")
-stretch_mode = 2
-
-[node name="Record2" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1578666577]
-layout_mode = 0
-offset_left = 382.0
-offset_top = 22.0
-offset_right = 550.0
-offset_bottom = 190.0
-offset_transform_enabled = true
-texture = ExtResource("5_lw1yb")
-stretch_mode = 2
-
-[node name="Record3" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=465771245]
-layout_mode = 0
-offset_left = 382.0
-offset_top = 35.0
-offset_right = 550.0
-offset_bottom = 203.0
-offset_transform_enabled = true
-texture = ExtResource("6_u5fbn")
-stretch_mode = 2
-
-[node name="Record4" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1090517144]
-layout_mode = 1
-offset_left = 382.0
-offset_top = 47.0
-offset_right = 550.0
-offset_bottom = 215.0
-offset_transform_enabled = true
-texture = ExtResource("7_rb5gm")
-stretch_mode = 2
-
-[node name="Record5" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1828639880]
-layout_mode = 0
-offset_left = 382.0
-offset_top = 57.0
-offset_right = 550.0
-offset_bottom = 225.0
-offset_transform_enabled = true
-texture = ExtResource("8_oe4od")
-stretch_mode = 2
-
-[node name="Record6" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=355203111]
-layout_mode = 0
-offset_left = 382.0
-offset_top = 69.0
-offset_right = 550.0
-offset_bottom = 237.0
-offset_transform_enabled = true
-texture = ExtResource("5_lw1yb")
-stretch_mode = 2
-
-[node name="Record7" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1519365754]
-layout_mode = 0
-offset_left = 382.0
-offset_top = 82.0
-offset_right = 550.0
-offset_bottom = 250.0
-offset_transform_enabled = true
-texture = ExtResource("5_awr8v")
-stretch_mode = 2
-
-[node name="Record8" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1213945054]
-layout_mode = 0
-offset_left = 382.0
-offset_top = 94.0
-offset_right = 550.0
-offset_bottom = 262.0
-offset_transform_enabled = true
-texture = ExtResource("5_awr8v")
-stretch_mode = 2
-
-[node name="Record9" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=2053584134]
-layout_mode = 0
-offset_left = 382.0
-offset_top = 105.0
-offset_right = 550.0
-offset_bottom = 273.0
-offset_transform_enabled = true
-texture = ExtResource("5_awr8v")
-stretch_mode = 2
-
-[node name="Record10" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=883012997]
-layout_mode = 0
-offset_left = 382.0
-offset_top = 115.0
-offset_right = 550.0
-offset_bottom = 283.0
-offset_transform_enabled = true
-texture = ExtResource("5_awr8v")
-stretch_mode = 2
-
-[node name="Record11" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=262776253]
-layout_mode = 0
-offset_left = 382.0
-offset_top = 127.0
-offset_right = 550.0
-offset_bottom = 295.0
+offset_bottom = 168.0
 offset_transform_enabled = true
 texture = ExtResource("5_awr8v")
 stretch_mode = 2
@@ -208,21 +107,121 @@ stretch_mode = 2
 [node name="Record12" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1199357546]
 layout_mode = 0
 offset_left = 382.0
-offset_top = 140.0
+offset_top = 16.0
 offset_right = 550.0
-offset_bottom = 308.0
+offset_bottom = 184.0
 offset_transform_enabled = true
 texture = ExtResource("5_awr8v")
 stretch_mode = 2
 
-[node name="Record13" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=206649451]
+[node name="Record11" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=262776253]
 layout_mode = 0
 offset_left = 382.0
-offset_top = 152.0
+offset_top = 32.0
 offset_right = 550.0
-offset_bottom = 320.0
+offset_bottom = 200.0
 offset_transform_enabled = true
 texture = ExtResource("5_awr8v")
+stretch_mode = 2
+
+[node name="Record10" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=883012997]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 48.0
+offset_right = 550.0
+offset_bottom = 216.0
+offset_transform_enabled = true
+texture = ExtResource("5_awr8v")
+stretch_mode = 2
+
+[node name="Record9" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=2053584134]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 64.0
+offset_right = 550.0
+offset_bottom = 232.0
+offset_transform_enabled = true
+texture = ExtResource("5_awr8v")
+stretch_mode = 2
+
+[node name="Record8" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1213945054]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 80.0
+offset_right = 550.0
+offset_bottom = 248.0
+offset_transform_enabled = true
+texture = ExtResource("5_awr8v")
+stretch_mode = 2
+
+[node name="Record7" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1519365754]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 96.0
+offset_right = 550.0
+offset_bottom = 264.0
+offset_transform_enabled = true
+texture = ExtResource("5_awr8v")
+stretch_mode = 2
+
+[node name="Record6" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=355203111]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 112.0
+offset_right = 550.0
+offset_bottom = 280.0
+offset_transform_enabled = true
+texture = ExtResource("5_lw1yb")
+stretch_mode = 2
+
+[node name="Record5" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1828639880]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 128.0
+offset_right = 550.0
+offset_bottom = 296.0
+offset_transform_enabled = true
+texture = ExtResource("8_oe4od")
+stretch_mode = 2
+
+[node name="Record4" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1090517144]
+layout_mode = 1
+offset_left = 382.0
+offset_top = 144.0
+offset_right = 550.0
+offset_bottom = 312.0
+offset_transform_enabled = true
+texture = ExtResource("7_rb5gm")
+stretch_mode = 2
+
+[node name="Record3" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=465771245]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 160.0
+offset_right = 550.0
+offset_bottom = 328.0
+offset_transform_enabled = true
+texture = ExtResource("6_u5fbn")
+stretch_mode = 2
+
+[node name="Record2" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=1578666577]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 176.0
+offset_right = 550.0
+offset_bottom = 344.0
+offset_transform_enabled = true
+texture = ExtResource("5_lw1yb")
+stretch_mode = 2
+
+[node name="Record1" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=732594221]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 192.0
+offset_right = 550.0
+offset_bottom = 360.0
+offset_transform_enabled = true
+texture = ExtResource("4_gd5vn")
 stretch_mode = 2
 
 [node name="Arm" type="TextureRect" parent="Panel/MC/VB/InteractivePlayer/RecordPlayer" unique_id=900990334]
