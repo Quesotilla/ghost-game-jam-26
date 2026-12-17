@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://lm86d6qnkxli"
-path="res://.godot/imported/newsboy_4dir_16x24_tile.png-8ab940ca2bac405425a50d7bb567249b.ctex"
+uid="uid://xdhufsjaklu2"
+path="res://.godot/imported/bellhop_4dir_16x24_tile.png-cfb69f2b3aa2dd036bf85173f8b4101a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/newsboy_4dir_16x24_tile.png"
-dest_files=["res://.godot/imported/newsboy_4dir_16x24_tile.png-8ab940ca2bac405425a50d7bb567249b.ctex"]
+source_file="res://assets/art/characters/bellhop_4dir_16x24_tile.png"
+dest_files=["res://.godot/imported/bellhop_4dir_16x24_tile.png-cfb69f2b3aa2dd036bf85173f8b4101a.ctex"]
 
 [params]
 

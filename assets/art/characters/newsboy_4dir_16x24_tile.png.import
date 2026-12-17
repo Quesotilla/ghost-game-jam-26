@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wo5jchlk35g1"
-path="res://.godot/imported/businessman_4dir_16x24_tile.png-0b302c49872aa331b1161bbf6c26af38.ctex"
+uid="uid://lm86d6qnkxli"
+path="res://.godot/imported/newsboy_4dir_16x24_tile.png-1c055311bde00e9975d21d7cb92c97c3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/businessman_4dir_16x24_tile.png"
-dest_files=["res://.godot/imported/businessman_4dir_16x24_tile.png-0b302c49872aa331b1161bbf6c26af38.ctex"]
+source_file="res://assets/art/characters/newsboy_4dir_16x24_tile.png"
+dest_files=["res://.godot/imported/newsboy_4dir_16x24_tile.png-1c055311bde00e9975d21d7cb92c97c3.ctex"]
 
 [params]
 

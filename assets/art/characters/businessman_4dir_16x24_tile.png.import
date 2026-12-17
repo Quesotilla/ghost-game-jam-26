@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://boo8fhfata15i"
-path="res://.godot/imported/patron_4dir_16x24_tile.png-bc7b06f93af58a8033bb140e08df1646.ctex"
+uid="uid://wo5jchlk35g1"
+path="res://.godot/imported/businessman_4dir_16x24_tile.png-966bbedd32207e8ebce74389766332f4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/patron_4dir_16x24_tile.png"
-dest_files=["res://.godot/imported/patron_4dir_16x24_tile.png-bc7b06f93af58a8033bb140e08df1646.ctex"]
+source_file="res://assets/art/characters/businessman_4dir_16x24_tile.png"
+dest_files=["res://.godot/imported/businessman_4dir_16x24_tile.png-966bbedd32207e8ebce74389766332f4.ctex"]
 
 [params]
 
