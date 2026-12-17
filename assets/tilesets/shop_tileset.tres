@@ -11,11 +11,25 @@
 [ext_resource type="Texture2D" uid="uid://camvycue2fwnv" path="res://assets/art/corner_counter_down.png" id="6_cdown"]
 [ext_resource type="Texture2D" uid="uid://bxs4c42es0a8g" path="res://assets/art/jazz_club_stage.png" id="6_hve2g"]
 [ext_resource type="Texture2D" uid="uid://uu1os81qplo1" path="res://assets/art/corner_counter_up.png" id="7_cup"]
+[ext_resource type="Texture2D" uid="uid://b7y3v2317ucsx" path="res://assets/art/theater_curtains.png" id="9_1dm7y"]
 [ext_resource type="Texture2D" uid="uid://djad4ecnne5sy" path="res://assets/art/jazz_club_front_room_wall.png" id="10_eyewu"]
+[ext_resource type="Texture2D" uid="uid://dcri7mabl5bj6" path="res://assets/art/theater_plants.png" id="10_p652l"]
 [ext_resource type="Texture2D" uid="uid://bubjjribt8qow" path="res://assets/art/blue_tiles_for_jazz_club.png" id="11_hve2g"]
+[ext_resource type="Texture2D" uid="uid://c127gtvflq0tl" path="res://assets/art/theater_signs.png" id="11_ppudx"]
+[ext_resource type="Texture2D" uid="uid://uged5km6n8l2" path="res://assets/art/theater_tileset.png" id="12_5sx2g"]
 [ext_resource type="Texture2D" uid="uid://dpx6oa5nml7ry" path="res://assets/art/jazz_club_back_room.png" id="12_427et"]
 [ext_resource type="Texture2D" uid="uid://3dllr0i8tus5" path="res://assets/art/jazz_club/drinks_16x16.png" id="13_drinks"]
+[ext_resource type="Texture2D" uid="uid://cuommnqjhq2f5" path="res://assets/art/stage_tileset.png" id="14_34e42"]
 [ext_resource type="Texture2D" uid="uid://dfssbb5mf02qo" path="res://assets/art/off_map_dark_tile_16x.png" id="14_offmap"]
+[ext_resource type="Texture2D" uid="uid://3dgh8h0buoa1" path="res://assets/art/piano_upright_32x32.png" id="15_5ofo6"]
+[ext_resource type="Texture2D" uid="uid://dncqufcy745uk" path="res://assets/art/instrument_bass_16x16.png" id="16_52v06"]
+[ext_resource type="Texture2D" uid="uid://nj0wdnjh1ldr" path="res://assets/art/instrument_bass_16x24.png" id="17_y3owo"]
+[ext_resource type="Texture2D" uid="uid://bkoy7bfovp5nr" path="res://assets/art/instrument_sax_16x16.png" id="18_divvr"]
+[ext_resource type="Texture2D" uid="uid://bv41bc80avnt0" path="res://assets/art/instrument_sax_16x24.png" id="19_jin8h"]
+[ext_resource type="Texture2D" uid="uid://cbbb0lsw3mfch" path="res://assets/art/instrument_trumpet_16x16.png" id="20_1qe3l"]
+[ext_resource type="Texture2D" uid="uid://cn7fccqra5kfa" path="res://assets/art/instrument_trumpet_16x24.png" id="21_1qa1v"]
+[ext_resource type="Texture2D" uid="uid://luvumk6ot1n3" path="res://assets/art/Gramophone.png" id="22_om2qb"]
+[ext_resource type="Texture2D" uid="uid://b8axx5n13ix0v" path="res://assets/art/chair.png" id="23_2mjyk"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g3ug1"]
 resource_name = "Wood floor"
@@ -102,6 +116,139 @@ texture = ExtResource("14_offmap")
 0:0/0 = 0
 0:0/0/custom_data_0 = true
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cj2pn"]
+texture = ExtResource("9_1dm7y")
+0:0/0 = 0
+1:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ddg8h"]
+texture = ExtResource("10_p652l")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_oehl2"]
+texture = ExtResource("11_ppudx")
+0:0/0 = 0
+1:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pgdtm"]
+texture = ExtResource("12_5sx2g")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+1:0/0 = 0
+1:0/0/custom_data_0 = true
+2:0/0 = 0
+2:0/0/custom_data_0 = true
+3:0/0 = 0
+3:0/0/custom_data_0 = true
+4:0/0 = 0
+4:0/0/custom_data_0 = true
+5:0/0 = 0
+5:0/0/custom_data_0 = true
+6:0/0 = 0
+6:0/0/custom_data_0 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+1:1/0 = 0
+1:1/0/custom_data_0 = true
+2:1/0 = 0
+2:1/0/custom_data_0 = true
+3:1/0 = 0
+3:1/0/custom_data_0 = true
+4:1/0 = 0
+4:1/0/custom_data_0 = true
+5:1/0 = 0
+5:1/0/custom_data_0 = true
+6:1/0 = 0
+6:1/0/custom_data_0 = true
+0:2/0 = 0
+0:2/0/custom_data_0 = true
+1:2/0 = 0
+1:2/0/custom_data_0 = true
+2:2/0 = 0
+2:2/0/custom_data_0 = true
+3:2/0 = 0
+3:2/0/custom_data_0 = true
+4:2/0 = 0
+4:2/0/custom_data_0 = true
+5:2/0 = 0
+5:2/0/custom_data_0 = true
+6:2/0 = 0
+6:2/0/custom_data_0 = true
+0:3/0 = 0
+0:3/0/custom_data_0 = true
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+6:3/0 = 0
+6:3/0/custom_data_0 = true
+0:4/0 = 0
+0:4/0/custom_data_0 = true
+1:4/0 = 0
+2:4/0 = 0
+3:4/0 = 0
+4:4/0 = 0
+5:4/0 = 0
+6:4/0 = 0
+6:4/0/custom_data_0 = true
+0:5/0 = 0
+0:5/0/custom_data_0 = true
+1:5/0 = 0
+2:5/0 = 0
+3:5/0 = 0
+4:5/0 = 0
+5:5/0 = 0
+6:5/0 = 0
+6:5/0/custom_data_0 = true
+0:6/0 = 0
+0:6/0/custom_data_0 = true
+1:6/0 = 0
+2:6/0 = 0
+3:6/0 = 0
+4:6/0 = 0
+5:6/0 = 0
+6:6/0 = 0
+6:6/0/custom_data_0 = true
+0:7/0 = 0
+0:7/0/custom_data_0 = true
+1:7/0 = 0
+2:7/0 = 0
+3:7/0 = 0
+4:7/0 = 0
+5:7/0 = 0
+6:7/0 = 0
+6:7/0/custom_data_0 = true
+0:8/0 = 0
+0:8/0/custom_data_0 = true
+1:8/0 = 0
+1:8/0/custom_data_0 = true
+2:8/0 = 0
+2:8/0/custom_data_0 = true
+3:8/0 = 0
+3:8/0/custom_data_0 = true
+4:8/0 = 0
+4:8/0/custom_data_0 = true
+5:8/0 = 0
+5:8/0/custom_data_0 = true
+6:8/0 = 0
+6:8/0/custom_data_0 = true
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_lhsdf"]
 resource_name = "Counter (top to bottom)"
 texture = ExtResource("3_8xx63")
@@ -111,6 +258,72 @@ texture = ExtResource("3_8xx63")
 0:1/0/custom_data_0 = true
 0:2/0 = 0
 0:2/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ce5ty"]
+texture = ExtResource("14_34e42")
+0:0/0 = 0
+1:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+0:2/0 = 0
+0:2/0/custom_data_0 = true
+1:2/0 = 0
+1:2/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ptdi0"]
+texture = ExtResource("15_5ofo6")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+1:0/0 = 0
+1:0/0/custom_data_0 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+1:1/0 = 0
+1:1/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_qp07n"]
+texture = ExtResource("16_52v06")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xxus4"]
+texture = ExtResource("17_y3owo")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_nyqp0"]
+texture = ExtResource("18_divvr")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wsm0t"]
+texture = ExtResource("19_jin8h")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_f2olw"]
+texture = ExtResource("20_1qe3l")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jdsed"]
+texture = ExtResource("21_1qa1v")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_d2mfo"]
+texture = ExtResource("22_om2qb")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+0:2/0 = 0
+0:2/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ldm00"]
+texture = ExtResource("23_2mjyk")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_io1fb"]
 resource_name = "Counter (left to right)"
@@ -203,3 +416,17 @@ sources/12 = SubResource("TileSetAtlasSource_427et")
 sources/13 = SubResource("TileSetAtlasSource_fog2y")
 sources/14 = SubResource("TileSetAtlasSource_drinks")
 sources/15 = SubResource("TileSetAtlasSource_offmap")
+sources/16 = SubResource("TileSetAtlasSource_cj2pn")
+sources/17 = SubResource("TileSetAtlasSource_ddg8h")
+sources/18 = SubResource("TileSetAtlasSource_oehl2")
+sources/19 = SubResource("TileSetAtlasSource_pgdtm")
+sources/20 = SubResource("TileSetAtlasSource_ce5ty")
+sources/21 = SubResource("TileSetAtlasSource_ptdi0")
+sources/22 = SubResource("TileSetAtlasSource_qp07n")
+sources/23 = SubResource("TileSetAtlasSource_xxus4")
+sources/24 = SubResource("TileSetAtlasSource_nyqp0")
+sources/25 = SubResource("TileSetAtlasSource_wsm0t")
+sources/26 = SubResource("TileSetAtlasSource_f2olw")
+sources/27 = SubResource("TileSetAtlasSource_jdsed")
+sources/28 = SubResource("TileSetAtlasSource_d2mfo")
+sources/29 = SubResource("TileSetAtlasSource_ldm00")
