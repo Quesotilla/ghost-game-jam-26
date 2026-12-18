@@ -32,6 +32,7 @@ func _initialize() -> void:
 		"test_guard_holds_post", "test_guard_lured_by_music", "test_door_needs_awake",
 		"test_can_interact_at", "test_pedestrian_loops_round", "test_pass_time_and_restore",
 		"test_locked_door", "test_switch_needs_item_and_power", "test_rewind_gives_back_a_used_item",
+		"test_gate_takes_the_ticket",
 	]:
 		current = t
 		call(t)
@@ -66,6 +67,8 @@ func _initialize() -> void:
 	await test_street_band()
 	current = "test_hotel_lobby_solution"
 	await test_hotel_lobby_solution()
+	current = "test_theater_solution"
+	await test_theater_solution()
 	current = "test_pause_menu"
 	await test_pause_menu()
 	root.get_node("Dialog").auto_advance = false
@@ -333,6 +336,14 @@ func test_switch_needs_item_and_power() -> void:
 	check(sim.ghost.cell == Vector2i(2, 1) and sim.entities.ropes.on and sim.entities.gate.open,
 		"reset goes back to the checkpoint")
 	check(sim.ghost.charges == sim.balance.max_charges, "with all his rewinds")
+	check(sim.has_checkpoint(), "there's a checkpoint")
+	sim.do_turn(&"move_right")
+	sim.reset_room()
+	check(sim.ghost.cell == Vector2i(2, 1), "one reset after moving: the checkpoint again")
+	sim.reset_room()
+	check(sim.ghost.cell == Vector2i(1, 1) and not sim.entities.breaker.on and not sim.has_checkpoint(),
+		"a second reset in a row: the room's start")
+	sim.entities.breaker.on = true
 	sim.result = &"won"
 	sim.reset_room()
 	check(sim.ghost.cell == Vector2i(1, 1) and not sim.entities.breaker.on, "Play again starts from the very start")
@@ -354,6 +365,22 @@ func test_rewind_gives_back_a_used_item() -> void:
 	check(sim.ghost.carrying == &"", "ticket handed in")
 	sim.rewind()
 	check(sim.ghost.carrying == &"ticket" and not sim.entities.box.on, "a rewind hands it back")
+	sim.free()
+
+
+func test_gate_takes_the_ticket() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(2, 1)), "ticket": item(Vector2i(1, 1)),
+		"d1": {"kind": &"gate", "cell": Vector2i(3, 1), "needs_item": &"ticket", "opens_with_it": [&"d2"],
+			"blocked_note": "I should get a ticket."},
+		"d2": {"kind": &"gate", "cell": Vector2i(3, 2), "needs_item": &"ticket", "opens_with_it": [&"d1"]}})
+	var blocked := []
+	sim.switch_blocked.connect(func(id: StringName, _i: StringName) -> void: blocked.append(id))
+	check(not sim.do_turn(&"move_right") and blocked == [&"d1"], "no ticket: says so, no turn")
+	sim.do_turn(&"move_left")
+	sim.do_turn(&"move_right")
+	check(sim.do_turn(&"move_right") and sim.entities.d1.open and sim.entities.d2.open, "walking in with it opens both")
+	check(sim.ghost.carrying == &"" and sim.ghost.cell == Vector2i(2, 1), "ticket used, he's still outside")
+	check(sim.do_turn(&"move_right") and sim.ghost.cell == Vector2i(3, 1), "and then through")
 	sim.free()
 
 
@@ -1121,6 +1148,31 @@ func test_hotel_lobby_solution() -> void:
 	check(shut_out, "the cart shut the clerk out")
 	check(sim.result == &"won", "hotel lobby solved")
 	print("  hotel lobby: solved in %d turns" % sim.turn)
+	room.queue_free()
+	await process_frame
+
+
+func test_theater_solution() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var room: Node = load("res://scenes/rooms/theater.tscn").instantiate()
+	root.add_child(room)
+	await process_frame
+	await _wait_cutscenes(room)
+	# Everything that should be shut is, for a ghost without Phase.
+	for cell: Vector2i in [Vector2i(14, 25), Vector2i(18, 25), Vector2i(26, 17), Vector2i(29, 6), Vector2i(3, 11),
+			Vector2i(29, 31), Vector2i(6, 8), Vector2i(15, 37), Vector2i(26, 12), Vector2i(19, 35)]:
+		check(sim.is_blocked(cell), "%s is shut at the start" % cell)
+	for cell: Vector2i in [Vector2i(26, 17), Vector2i(29, 6), Vector2i(29, 7), Vector2i(3, 11), Vector2i(3, 12), Vector2i(29, 31)]:
+		check(sim.grid.is_thin(cell), "Phase works on %s" % cell)
+	var keys := {"U": &"move_up", "D": &"move_down", "L": &"move_left", "R": &"move_right", "W": &"wait", "I": &"interact"}
+	var moves := "DUUUUUUUUUUUDDDDDDDDDLLLLLLLLLLLLLIURRRRRRRRRUUUUUUUURRRUUUUUUUUUURRRRRRRRRRDDDDDDDLLIDDDDRRRRUUUUUUUUUUUUUUUU" \
+		+ "UUULLUUIDUDDDDRUULUURUUULLLLLLLLLLLLLLLLLLLLLLLLDDDDDLLLDDDDDDDLLDDDDRRILUUUUUUUURRRUILUUUUUURRRRRRRRRRRRRDRRU"
+	for m in moves:
+		sim.do_turn(keys[m])
+		await _wait_cutscenes(room)
+	check(sim.result == &"won", "theater solved")
+	check(sim.has_ability(&"phase"), "he learned Phase")
+	print("  theater: solved in %d turns" % sim.turn)
 	room.queue_free()
 	await process_frame
 

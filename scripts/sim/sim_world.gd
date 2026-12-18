@@ -455,12 +455,24 @@ func rewind_free() -> bool:
 	return true
 
 
+## Is there a checkpoint to go back to (instead of the room's start)?
+func has_checkpoint() -> bool:
+	return started and not is_same(room_start, _first_start)
+
+
+## Forget the checkpoint and go back to the very start of the room.
+func restart_room() -> void:
+	room_start = _first_start
+	reset_room()
+
+
 ## Back to how the room was when the ghost entered it (or at the last checkpoint), ghost included.
-## After a win it's always the room's start: that's Play again.
+## A second reset without a turn in between drops the checkpoint and goes to the room's start, and
+## so does one after a win: that's Play again.
 func reset_room() -> void:
 	if not started:
 		return
-	if result == &"won":
+	if result == &"won" or (last_change == &"reset" and world_stack.size() == 1):
 		room_start = _first_start
 	var before := _snapshot_world()
 	var ghost_before := ghost.duplicate(true)
@@ -491,10 +503,24 @@ func _ghost_move(dir: Vector2i) -> bool:
 		bumped.emit(GHOST_ID, dir)
 		return false
 	if is_blocked(target) and not _can_phase(target):
+		# A door that takes what he's carrying (the ticket): walking into it is enough.
+		var door := _shut_gate_at(target)
+		if door != &"" and entities[door].needs_item != &"" \
+				and entities[door].needs_item == carried_by(GHOST_ID):
+			return rules_for(entities[door]).on_interact(self, door, entities[door])
+		if door != &"" and entities[door].get("blocked_note", "") != "":
+			switch_blocked.emit(door, entities[door].needs_item)
 		bumped.emit(GHOST_ID, dir)
 		return false
 	_ghost_enter(target)
 	return true
+
+
+func _shut_gate_at(cell: Vector2i) -> StringName:
+	for id in order:
+		if entities[id].cell == cell and entities[id].kind == &"gate" and not entities[id].open:
+			return id
+	return &""
 
 
 func _ghost_enter(cell: Vector2i) -> void:

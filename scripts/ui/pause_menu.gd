@@ -24,6 +24,7 @@ var _settings: Control
 var _center: CenterContainer
 var _collection: Control   # only exists while it's open
 var _resume: Button
+var _restart: Button   # only shown when there's a checkpoint; otherwise R does the same
 var _help_data: Dictionary = {}
 var _open := false
 
@@ -90,6 +91,7 @@ func _show_main() -> void:
 	_main.visible = true
 	_help.visible = false
 	_saved.text = ""
+	_restart.visible = Sim.has_checkpoint()
 	_resume.grab_focus.call_deferred()
 
 
@@ -167,6 +169,9 @@ func _build() -> void:
 	stack.add_child(_main)
 	_main.add_child(_title("Paused"))
 	_resume = _button(_main, "Resume", close)
+	_restart = _button(_main, "Restart level", func() -> void:
+		close()
+		Sim.restart_room())
 	_button(_main, "Collection", _open_collection)
 	_button(_main, "Help", _show_help)
 	_button(_main, "Sound", func() -> void: _settings.visible = true)

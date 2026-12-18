@@ -171,7 +171,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_buffered = &""
 		return   # a text box, cutscene or menu has the keys
 	for action: StringName in TURN_ACTIONS + [&"rewind", &"reset"]:
-		if event.is_action_pressed(action, true):
+		# Holding a key repeats it, except R: twice in a row means something else (see Sim.reset_room).
+		if event.is_action_pressed(action, action != &"reset"):
 			get_viewport().set_input_as_handled()
 			if _now() < _locked_until:
 				_buffered = action

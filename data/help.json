@@ -5,6 +5,7 @@
 		"Blue footsteps show where each person steps next. Red ones show where they just were.",
 		"Q rewinds the world one turn, and you stay where you are. Each rewind uses a charge; they refill as you move.",
 		"With no charges left, a rewind backfires and the whole room starts over. R does that on purpose.",
+		"In a long room, R brings you back to your last checkpoint. Press R twice to start the room over.",
 		"E grabs what's in front of you, and plays gramophones and radios once you can Possess them.",
 		"Records can break. Scaring someone holding one is a gamble."
 	],

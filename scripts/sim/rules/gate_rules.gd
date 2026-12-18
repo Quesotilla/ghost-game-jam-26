@@ -7,15 +7,36 @@ extends EntityRules
 ## State fields:
 ##   open           open right now
 ##   closing        should close as soon as the tile is clear
+##   needs_item     id of the item that opens it (the ticket): walk into it or press E while
+##                  carrying it. The item is used up
+##   opens_with_it  other gates that open along with it (the rest of the double doors)
 
 
 func setup(_sim: SimWorld, e: Dictionary) -> void:
-	e.merge({"open": false, "closing": false}, false)
+	e.merge({"open": false, "closing": false, "needs_item": &"", "opens_with_it": []}, false)
+	e.needs_item = StringName(e.needs_item)
 	e.blocks_sight = not e.open
 
 
 func blocks(e: Dictionary) -> bool:
 	return not e.open
+
+
+func can_interact(e: Dictionary) -> bool:
+	return not e.open and e.needs_item != &""
+
+
+func on_interact(sim: SimWorld, id: StringName, e: Dictionary) -> bool:
+	if sim.carried_by(SimWorld.GHOST_ID) != e.needs_item:
+		sim.switch_blocked.emit(id, e.needs_item)
+		return false
+	sim.use_up(e.needs_item)
+	toggle(sim, e)
+	for other in e.opens_with_it:
+		var g: Dictionary = sim.entities.get(StringName(other), {})
+		if g.get("kind") == &"gate" and not g.open:
+			toggle(sim, g)
+	return true
 
 
 static func toggle(sim: SimWorld, g: Dictionary) -> void:

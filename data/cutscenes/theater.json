@@ -1,0 +1,40 @@
+{
+	"cutscenes": [
+		{
+			"id": "intro",
+			"on": "enter",
+			"show": "until_cleared",
+			"steps": [
+				{"camera_to": "Curtains", "time": 1.2},
+				{"wait": 0.4},
+				{"camera_back": true, "time": 1.0},
+				{"say": "I'd love to watch their performance."}
+			]
+		},
+		{
+			"id": "breaker",
+			"on": "switched",
+			"switch": "Breaker",
+			"show": "until_cleared",
+			"steps": [
+				{"camera_to": "Ropework", "time": 1.0},
+				{"say": "The ropes have power now. Looks like there's a gear missing."},
+				{"camera_to": "LightBoard", "time": 1.2},
+				{"say": "And so does the light board."},
+				{"camera_back": true}
+			]
+		},
+		{
+			"id": "curtains",
+			"on": "switched",
+			"switch": "Ropework",
+			"show": "until_cleared",
+			"steps": [
+				{"camera_to": "Record", "time": 0.8},
+				{"wait": 1.8},
+				{"say": "There it is! Center stage, where it belongs."},
+				{"camera_back": true}
+			]
+		}
+	]
+}

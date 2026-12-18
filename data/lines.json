@@ -8,13 +8,14 @@
 	"notes": {
 		"power_possess": "Possess! (Face a gramophone or radio and press E to play it.)",
 		"power_poltergeist": "Poltergeist! (Walk into light objects to push them.)",
-		"power_phase": "Phase! (Walk through thin walls.)",
+		"power_phase": "I feel lighter, like nothing can stop me! (Phase: walk through vents, thin walls and staff doors.)",
 		"power_other": "A new power: {power}!",
 		"needs_power": "I'd need {power} for that.",
 		"door_needs_item": "Not without {item}.",
 		"door_not_yet": "Not yet.",
 		"switch_dead": "Nothing happens. It needs something else first.",
-		"checkpoint": "(R brings me back to here from now on.)"
+		"checkpoint": "(R brings me back to here from now on. Press R twice to start the room over.)",
+		"reset_again": "R again: back to the very start."
 	},
 	"end_screens": {
 		"lost_title": "The record is gone",

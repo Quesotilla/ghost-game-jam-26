@@ -34,6 +34,9 @@ func _ready() -> void:
 	Sim.checkpoint_reached.connect(func() -> void: notify("checkpoint", Lines.text("notes.checkpoint")))
 	Sim.rewound.connect(_refresh.unbind(1))
 	Sim.room_reset.connect(_refresh)
+	Sim.room_reset.connect(func() -> void:
+		if Sim.has_checkpoint():
+			show_note(Lines.text("notes.reset_again")))
 	Sim.room_started.connect(_refresh)
 
 

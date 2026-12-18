@@ -1,11 +1,10 @@
 # Theater: plan and open questions
 
 For Sam, Micah and Tanner. Based on Micah's layout and game plan, changed to cut the walking back and
-forth. **Nothing has been placed in `theater.tscn` yet.**
+forth. **Built on the branch `level/theater-build`.**
 
-The level teaches **Phase**. It's meant to be the longest level: 158 turns by the shortest route with no
-guards, against 78 for the hotel lobby. The route was tested from start to finish on Micah's map, and no
-step can be skipped.
+The level teaches **Phase**. It's meant to be the longest level: the route in the tests takes 213 turns,
+guards included, against 78 for the hotel lobby.
 
 ## The route
 
@@ -14,34 +13,37 @@ Cells are (column, row), counted from 0 at the top left.
 | # | Where | What happens | Piece |
 |---|---|---|---|
 | 1 | Will-call, bottom left (4, 35) | Pick up the ticket | `ticket` |
-| 2 | Ticket box between the main doors (16, 25) | Hand it in; all four doors open | `switch`, `door_left`, `door_right` |
-| 3 | End of a seat row (25, 17) | The first disk teaches Phase | `ability_pickup` |
+| 2 | Main doors, row 25 | Walk into one with the ticket; all four open | `door_left`, `door_right` |
+| 3 | End of a seat row (25, 17) | The first disk teaches Phase | `first_disk` |
 | 4 | Vent in the right-hand wall (26, 17) | Phase through, into the staff corridor | thin wall tile |
 | 5 | Wide part of the corridor (25, 24) | Turn on the breaker; the camera shows the stage powering up | `breaker_box` |
 | 6 | Same spot (30, 28) | Pick up the cog | `cog` |
-| 7 | Stage right (28, 7) | Fit the cog in the ropework. The curtains open, the backstage door unlocks. **Checkpoint** | `ropework`, `curtains`, `gate` |
-| 8 | Green room, just inside (4, 12) | Light board: the stage door unlocks | `light_board`, `gate` |
+| 7 | Stage right (28, 7) | Fit the cog in the ropework. The curtains open, the backstage door unlocks. **Checkpoint** | `ropework`, `curtains`, `padlock_gate` |
+| 8 | Green room, just inside (4, 12) | Light board: the stage door unlocks | `light_board`, `stage_door` |
 | 9 | Center stage (17, 9) | Take the final disk | `item_record` |
-| 10 | Spotlight (18, 8) | Curtain call: the curtains close and the level is won | `door_exit` |
+| 10 | Spotlight (18, 8) | Curtain call: the curtains close and the level is won | `spotlight` |
 
 **Moved from Micah's version:** the breaker and cog (from the bottom-right room to the corridor above
 it), the first disk (next to the vent), and the light board (nearer the green room door). The
 bottom-right room is now off the route.
 
-## Done
+## The guards
 
-- Inner walls are solid (on main).
-- All the pieces above, except art for the spotlight and the ticket box.
-- Switches that need an item or the breaker, checkpoints, carried items in the top bar.
+Nobody catches the ghost; they only stand in the way.
+
+- **Stagehand (29, 8):** blocks the backstage door. Scare the corridor usher where the stagehand can see
+  it, and he walks over to look. Slip past while he's away.
+- **Backstage usher (3, 10):** blocks the green room door, both ways. Scare him off.
+- **Green room usher (4, 13):** blocks the light board and never leaves for a scare. Play the gramophone.
+  It moved from the green room's left wall to below the table, so he has somewhere to walk to.
 
 ## Still to do
 
-- Place the pieces and the guards in `theater.tscn`.
-- Use the follow camera. The whole room doesn't fit on screen, even at the smallest zoom.
-- Cutscenes: the opening, the breaker, the curtains. Help text for the Escape menu.
-- Use Sam's vent tile for the wall in step 4 (it's only in the hotel's tileset so far).
-- Block the front doors. They're Phase doors now, so he could wander out to the pavement.
-- Unlock the theater on the street, and make the hotel wait for the theater instead of the jazz club.
+- Playtest, then final wording for the lines in `data/cutscenes/theater.json`.
+- Help text (nudge and answer) in `data/help.json`.
+- Music for the room and the gramophone (none is set yet).
+- The B-side in the bottom-right room. The stage-set door in front of it needs Poltergeist.
+- The band: pictures sitting in the green room for now.
 
 ## Questions
 
