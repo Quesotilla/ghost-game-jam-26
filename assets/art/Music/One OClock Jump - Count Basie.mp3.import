@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bfbnrlovodqrt"
+path="res://.godot/imported/One OClock Jump - Count Basie.mp3-def631c2daad0286b5597392fdefadc3.mp3str"
+
+[deps]
+
+source_file="res://assets/art/Music/One OClock Jump - Count Basie.mp3"
+dest_files=["res://.godot/imported/One OClock Jump - Count Basie.mp3-def631c2daad0286b5597392fdefadc3.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

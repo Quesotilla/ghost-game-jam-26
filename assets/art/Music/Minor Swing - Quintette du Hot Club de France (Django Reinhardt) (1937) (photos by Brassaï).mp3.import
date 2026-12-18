@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://c06cflhetntyc"
+path="res://.godot/imported/Minor Swing - Quintette du Hot Club de France (Django Reinhardt) (1937) (photos by Brassaï).mp3-27b14a429b3373e5817e92d91199dec5.mp3str"
+
+[deps]
+
+source_file="res://assets/art/Music/Minor Swing - Quintette du Hot Club de France (Django Reinhardt) (1937) (photos by Brassaï).mp3"
+dest_files=["res://.godot/imported/Minor Swing - Quintette du Hot Club de France (Django Reinhardt) (1937) (photos by Brassaï).mp3-27b14a429b3373e5817e92d91199dec5.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

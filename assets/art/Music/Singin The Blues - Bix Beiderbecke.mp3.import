@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bf8ipo7gc5ms3"
+path="res://.godot/imported/Singin The Blues - Bix Beiderbecke.mp3-3922b639cad8aef96052516aa277e31c.mp3str"
+
+[deps]
+
+source_file="res://assets/art/Music/Singin The Blues - Bix Beiderbecke.mp3"
+dest_files=["res://.godot/imported/Singin The Blues - Bix Beiderbecke.mp3-3922b639cad8aef96052516aa277e31c.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
