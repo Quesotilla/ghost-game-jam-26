@@ -20,7 +20,7 @@
 				{"camera_to": "TheaterView"},
 				{"walk": ["FromJazz", "FromTheater", "TheaterDoor"], "actors": [
 					{"color": "#33385a", "letter": "T"},
-					{"color": "#33385a", "letter": "B"},
+					{"sheet": "res://assets/art/characters/bassist_4dir_16x24_tile.png"},
 					{"color": "#33385a", "letter": "S"}
 				]},
 				{"reveal": "TheaterLights"},

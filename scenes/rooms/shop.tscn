@@ -3,7 +3,9 @@
 [ext_resource type="PackedScene" uid="uid://cu03x8bcynno0" path="res://scenes/rooms/room_base.tscn" id="base"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_buyer.tscn" id="buyer"]
 [ext_resource type="PackedScene" path="res://scenes/elements/display_case.tscn" id="case"]
-[ext_resource type="PackedScene" path="res://scenes/elements/npc_customer.tscn" id="cust"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_businessman.tscn" id="cust_man"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_old_lady.tscn" id="cust_lady"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_patron.tscn" id="cust_patron"]
 [ext_resource type="PackedScene" path="res://scenes/elements/door_exit.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://scenes/elements/ghost.tscn" id="ghost"]
 [ext_resource type="PackedScene" path="res://scenes/elements/gramophone.tscn" id="gramo"]
@@ -35,7 +37,7 @@ color = Color(0.8156863, 0.59607846, 0, 0.36078432)
 position = Vector2(40, 72)
 sim_id = &"ghost"
 
-[node name="CustomerA" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="1" unique_id=1820792235 instance=ExtResource("cust")]
+[node name="CustomerA" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="1" unique_id=1820792235 instance=ExtResource("cust_man")]
 position = Vector2(56, 56)
 
 [node name="Route0" type="Marker2D" parent="Entities/CustomerA" index="0" unique_id=1828211864]
@@ -49,7 +51,7 @@ position = Vector2(112, 80)
 [node name="Route3" type="Marker2D" parent="Entities/CustomerA" index="3" unique_id=1921749433]
 position = Vector2(0, 80)
 
-[node name="CustomerB" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="2" unique_id=1378345117 instance=ExtResource("cust")]
+[node name="CustomerB" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="2" unique_id=1378345117 instance=ExtResource("cust_lady")]
 position = Vector2(88, 88)
 placeholder_color = Color(0.36, 0.55, 0.38, 1)
 
@@ -63,8 +65,9 @@ position = Vector2(64, 0)
 [node name="Route3" type="Marker2D" parent="Entities/CustomerB" index="3" unique_id=759203299]
 position = Vector2(64, 0)
 
-[node name="CustomerC" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="3" unique_id=1995014417 instance=ExtResource("cust")]
+[node name="CustomerC" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="3" unique_id=1995014417 instance=ExtResource("cust_patron")]
 position = Vector2(184, 168)
+ignores_music = false
 placeholder_color = Color(0.55, 0.45, 0.72, 1)
 
 [node name="Route0" type="Marker2D" parent="Entities/CustomerC" index="0" unique_id=1915913505]
