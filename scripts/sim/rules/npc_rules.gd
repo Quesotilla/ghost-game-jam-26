@@ -79,9 +79,10 @@ func take_turn(sim: SimWorld, id: StringName, e: Dictionary) -> void:
 				_step(sim, id, e, sim.step_toward(e.cell, e.threat))
 			_count_down(e)
 		_:
-			var music := _music_for(sim, e)
-			if music != SimWorld.OFF_MAP:
-				if _distance(e.cell, music) <= 1:
+			var source := _music_for(sim, e)
+			if source != &"":
+				var music: Vector2i = sim.entities[source].cell
+				if _distance(e.cell, music) <= sim.entities[source].get("listen_distance", 1):
 					e.facing = _dir_toward(e.cell, music, e.facing)
 				else:
 					_step(sim, id, e, sim.step_toward(e.cell, music))
@@ -113,11 +114,11 @@ func spread_panic(sim: SimWorld) -> void:
 					break
 
 
-## The cell of the nearest playing music source this NPC can hear, or OFF_MAP.
-func _music_for(sim: SimWorld, e: Dictionary) -> Vector2i:
+## The nearest playing music source this NPC can hear (its id), or &"".
+func _music_for(sim: SimWorld, e: Dictionary) -> StringName:
 	if not e.follows_music:
-		return SimWorld.OFF_MAP
-	var best := SimWorld.OFF_MAP
+		return &""
+	var best: StringName = &""
 	var best_d := 1 << 30
 	for id in sim.order:
 		var m: Dictionary = sim.entities[id]
@@ -125,7 +126,7 @@ func _music_for(sim: SimWorld, e: Dictionary) -> Vector2i:
 			continue
 		var d := _distance(e.cell, m.cell)
 		if d <= m.radius and d < best_d:
-			best = m.cell
+			best = id
 			best_d = d
 	return best
 

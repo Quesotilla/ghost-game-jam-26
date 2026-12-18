@@ -101,7 +101,7 @@ you can build a room before its art exists. Add a `Sprite2D` child named `Sprite
 | `window_display.tscn` | W | Display stand; put a record on the same tile | |
 | `item_record.tscn` | R | A record. Walk onto it to pick it up, or face it and press E | **Sealed** (can't be taken), **Glow**, **Appears When Awake** |
 | `hotel_lobby/luggage_cart.tscn` | (art) | A light prop: push it with **Poltergeist**; people can't get past it | |
-| `hotel_lobby/radio.tscn` | (art) | Music the ghost can also push. Guests follow it | **Radius**, **Wakes**, **Light** |
+| `hotel_lobby/radio.tscn` | (art) | Music the ghost can also push. Guests follow it, but keep back so the ghost has room to push | **Radius**, **Listen Distance**, **Wakes**, **Light** |
 | `hotel_lobby/elevator.tscn` | (art) | `door_exit.tscn` drawn as an elevator (3 tiles wide, the middle one is the door) | as door |
 | `display_case.tscn` | C | Holds a sealed record (the B-side teaser) and shows a line when the ghost gets close | **Teaser Text**, **Teaser Range** |
 | `door_exit.tscn` | D | The way out. Walking onto it with the needed item wins the room | **Needs Item**, **Needs Awake** (sleepers that must be woken first), **Locked** / **Needs Cleared** (street doors), **Locked Note**, **Target Room** (empty = back to the street) |

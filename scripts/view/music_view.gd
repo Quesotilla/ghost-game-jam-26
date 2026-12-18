@@ -10,6 +10,9 @@ extends PropView
 
 ## How far the music reaches, in tiles (up/down + left/right, through walls).
 @export var radius := 4
+## How close listeners come, in tiles. 1 = right next to it. More leaves room for the ghost to stand
+## there and push it without them walking into him.
+@export var listen_distance := 1
 ## 0 = plays until the ghost turns it off. Otherwise it stops by itself after this many turns.
 @export var play_turns := 0
 ## The power needed to use it. Empty = anyone can switch it on (a radio with a big button).
@@ -34,7 +37,7 @@ func _init() -> void:
 
 func to_sim() -> Dictionary:
 	var d := super()
-	d.merge({"radius": radius, "play_turns": play_turns, "needs_ability": needs_ability,
+	d.merge({"radius": radius, "listen_distance": listen_distance, "play_turns": play_turns, "needs_ability": needs_ability,
 		"wakes": wakes.duplicate()}, true)
 	return d
 

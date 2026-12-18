@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ptpjq5k303f8"
-path="res://.godot/imported/armchair_16x24.png-d30e67bec0e07baa897fdf98cd56fe2d.ctex"
+uid="uid://ctb84gf0jfovm"
+path="res://.godot/imported/wall_tiles.png-d3dce295f698270f2baeff92e6ba77ef.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/hotel_lobby/armchair_16x24.png"
-dest_files=["res://.godot/imported/armchair_16x24.png-d30e67bec0e07baa897fdf98cd56fe2d.ctex"]
+source_file="res://assets/art/hotel_lobby/wall_tiles.png"
+dest_files=["res://.godot/imported/wall_tiles.png-d3dce295f698270f2baeff92e6ba77ef.ctex"]
 
 [params]
 

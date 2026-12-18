@@ -1061,7 +1061,7 @@ func test_hotel_lobby_solution() -> void:
 	for cell: Vector2i in (room.get_node("Carpet") as TileMapLayer).get_used_cells():
 		check(cell.x == clerk.cell.x and cell.y <= clerk.cell.y + clerk.sight, "carpet tile %s is in his view" % cell)
 	var keys := {"U": &"move_up", "D": &"move_down", "L": &"move_left", "R": &"move_right", "W": &"wait", "I": &"interact"}
-	var moves := "URUUUULURUULIDDLLUUURRRRRRIRRIURDDUDDIURURDUUUULLDRLLLULLLLLLIRRRRRRRRRRRUU"
+	var moves := "URUUUULUUULIDDLLUURRRRRRRRRRRRRDLUURRRULLRDURUUUULLDRLLULLLLLLLLRRRRRRRRRRRURU"
 	var shut_out := false
 	for m in moves:
 		sim.do_turn(keys[m])

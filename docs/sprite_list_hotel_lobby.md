@@ -10,7 +10,8 @@ Everything here is painted on the tile layers of `scenes/rooms/hotel_lobby.tscn`
 - [x] **Red carpet**: the plain tiles of `theater_tileset.png`, on the **Carpet** layer. It marks
   exactly what the clerk can see, so use red carpet nowhere else in the lobby. Edge and end tiles
   for a one-tile-wide runner would help.
-- [ ] **Lobby wall**, 16 x 32 (borrowed: the shop's wallpaper).
+- [x] **Lobby wall**, 3 variants: `assets/art/hotel_lobby/wall_tiles.png`. The Walls layer uses
+  `assets/tilesets/hotel_tileset.tres`.
 - [ ] **Dividing wall**, seen from the front, one tile wide (borrowed: the jazz club's).
 - [ ] **Staff-only thin wall** (borrowed: the purple placeholder). Must look like something the ghost
   can slip through, the same way in every level. Tick *solid* and *thin* on the tile.
@@ -26,7 +27,7 @@ name and size, and the game picks it up.
 - [x] **Front desk**, `front_desk_48x24.png`.
 - [x] **Key rack**, `key_rack_32x32.png`. Hangs on the wall.
 - [x] **Suitcases**, `suitcases_16x24.png`.
-- [x] **Armchair**, `armchair_16x24.png`.
+- [x] **Armchair**, `armchair_32x32.png`. Bigger than a tile so a guest can doze in it.
 - [x] **Floor lamp**, `floor_lamp_16x32.png`.
 
 Reused from the jazz club: potted palm, sofa, steamer trunk.
