@@ -44,8 +44,11 @@ func _ready() -> void:
 	_update_frame()
 	if not Engine.is_editor_hint():
 		Sim.bumped.connect(_on_bumped)
+		Sim.bumped.connect(init_error_sfx)
 		Sim.state_changed.connect(func(_id: StringName, _s: Dictionary, _d: float) -> void: _update_hint())
 
+func init_error_sfx(_id, _dir) -> void:
+	AudioManager.play_sfx.emit(preload("res://assets/art/SFX/error.wav"),1,false)
 
 func to_sim() -> Dictionary:
 	var d := super()
