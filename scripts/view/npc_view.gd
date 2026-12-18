@@ -24,6 +24,10 @@ extends SimObject
 ## Guards: a commotion puts him on alert, but he never leaves his post for it. He hurries back to
 ## his first route marker (or his starting tile) and watches from there. While on alert he ignores music.
 @export var holds_post := false
+## How far he can see a panic, in tiles (straight lines only). 0 = the same as everyone (Balance).
+@export var sight := 0
+## Guards: how many turns he spends going to look at a commotion. 0 = the same as everyone (Balance).
+@export var alert_turns := 0
 ## Starts asleep: doesn't move and can't be scared. A MusicView whose `wakes` lists this NPC wakes it
 ## (Possess the band member's own instrument). Awake, it follows its route or script as usual.
 @export var asleep := false
@@ -91,6 +95,8 @@ func to_sim() -> Dictionary:
 	elif lured_by_music:
 		d.follows_music = true
 	d.holds_post = holds_post
+	d.sight = sight
+	d.alert_turns = alert_turns
 	if walk_dir != Vector2i.ZERO:
 		d.walk_dir = walk_dir
 		d.facing = walk_dir

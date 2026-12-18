@@ -64,6 +64,8 @@ func _initialize() -> void:
 	await test_shop_intro_and_solution()
 	current = "test_street_band"
 	await test_street_band()
+	current = "test_hotel_lobby_solution"
+	await test_hotel_lobby_solution()
 	current = "test_pause_menu"
 	await test_pause_menu()
 	root.get_node("Dialog").auto_advance = false
@@ -1042,6 +1044,34 @@ func test_street_band() -> void:
 	room.queue_free()
 	await process_frame
 	levels.reset_progress()
+
+
+## Plays the hotel lobby start to finish: wake the guests with the radio, push it so they follow it
+## onto the carpet, scare one so the clerk comes out, shut him out with the cart, phase to the record
+## and take the elevator. If a layout or balance change breaks this route, find a new one.
+func test_hotel_lobby_solution() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var room: Node = load("res://scenes/rooms/hotel_lobby.tscn").instantiate()
+	root.add_child(room)
+	await process_frame
+	await _wait_cutscenes(room)
+	# The red carpet shows what the clerk can see.
+	var clerk: Dictionary = sim.entities.Clerk
+	check(clerk.kind == &"guard" and clerk.sight == 8, "the clerk is a guard with a long view")
+	for cell: Vector2i in (room.get_node("Carpet") as TileMapLayer).get_used_cells():
+		check(cell.x == clerk.cell.x and cell.y <= clerk.cell.y + clerk.sight, "carpet tile %s is in his view" % cell)
+	var keys := {"U": &"move_up", "D": &"move_down", "L": &"move_left", "R": &"move_right", "W": &"wait", "I": &"interact"}
+	var moves := "URUUUULURUULIDDLLUUURRRRRRIRRIURDDUDDIURURDUUUULLDRLLLULLLLLLIRRRRRRRRRRRUU"
+	var shut_out := false
+	for m in moves:
+		sim.do_turn(keys[m])
+		if sim.entities.CartC.cell.x == 13 and sim.entities.Clerk.cell.y > sim.entities.CartC.cell.y:
+			shut_out = true
+	check(shut_out, "the cart shut the clerk out")
+	check(sim.result == &"won", "hotel lobby solved")
+	print("  hotel lobby: solved in %d turns" % sim.turn)
+	room.queue_free()
+	await process_frame
 
 
 func test_pause_menu() -> void:

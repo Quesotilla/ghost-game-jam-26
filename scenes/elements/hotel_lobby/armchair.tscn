@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/elements/prop.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/art/hotel_lobby/armchair_16x24.png" id="2_art"]
+
+[node name="Armchair" instance=ExtResource("1_base")]
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -4)
+texture = ExtResource("2_art")

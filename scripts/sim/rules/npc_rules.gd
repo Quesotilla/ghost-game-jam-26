@@ -50,7 +50,7 @@ func on_scared(sim: SimWorld, id: StringName, e: Dictionary, from_cell: Vector2i
 	var was_calm: bool = e.mood == &"calm"
 	if e.kind == &"guard":
 		e.mood = &"investigate"
-		e.timer = sim.balance.investigate_turns
+		e.timer = e.alert_turns if e.get("alert_turns", 0) > 0 else sim.balance.investigate_turns
 	else:
 		e.mood = &"flee"
 		e.timer = sim.balance.flee_turns
@@ -107,7 +107,7 @@ func spread_panic(sim: SimWorld) -> void:
 				var o: Dictionary = sim.entities[other_id]
 				if other_id == id or o.get("mood") != &"flee":
 					continue
-				if sim.can_see(e.cell, o.cell, sim.balance.sight_range):
+				if sim.can_see(e.cell, o.cell, e.sight if e.get("sight", 0) > 0 else sim.balance.sight_range):
 					on_scared(sim, id, e, o.cell)
 					changed = true
 					break
