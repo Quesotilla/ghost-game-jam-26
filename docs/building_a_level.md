@@ -73,6 +73,10 @@ In the editor the Blockers layer draws on top of everything, so you can see what
 see the sprites underneath, hide the layer with the eye icon in the Scene tree. It's only hidden
 in the editor; the walls still work in the game.
 
+**Invisible floor.** A room drawn as one big picture (like the street) has no floor tiles, and a
+cell with no tile is outside the room. Put the picture in as a `Sprite2D` (Centered off, Z Index
+-10) and paint the green **Invisible floor** tile on the Blockers layer wherever people can walk.
+
 **Thin walls** are the purple *Thin wall (Phase)* tile on the Walls layer. They're solid, plus the
 *thin* custom data, which lets a ghost with **Phase** walk through. Everyone else is blocked.
 
@@ -87,6 +91,7 @@ you can build a room before its art exists. Add a `Sprite2D` child named `Sprite
 |---|---|---|---|
 | `ghost.tscn` | G | The player. One per room. | **Start Abilities**: powers he already has here (for testing) |
 | `npc_customer.tscn` | ● | A person who walks a route and panics when scared | Route markers (see below), **Ignores Music** |
+| `npc_businessman.tscn`, `npc_old_lady.tscn`, `npc_bellhop.tscn`, `npc_newsboy.tscn`, `npc_janitor.tscn`, `npc_usher.tscn`, `npc_desk_clerk.tscn` | (art) | `npc_customer.tscn` with its own sprite | as customer. To change anyone's look, set **Sheet Walk** |
 | `npc_shopkeeper.tscn` | K | A **guard**: walks toward trouble instead of fleeing | **Is Guard** (already on) |
 | `npc_buyer.tscn` | ● | A person who follows a script (the shop's buyer) | **Script File** |
 | `prop.tscn` | P | Any furniture or object | **Solid**, **Fragile**, **Blocks Sight**, **Light** |
@@ -95,12 +100,13 @@ you can build a room before its art exists. Add a `Sprite2D` child named `Sprite
 | `window_display.tscn` | W | Display stand; put a record on the same tile | |
 | `item_record.tscn` | R | A record. Walk onto it to pick it up, or face it and press E | **Sealed** (can't be taken), **Glow**, **Appears When Awake** |
 | `display_case.tscn` | C | Holds a sealed record (the B-side teaser) and shows a line when the ghost gets close | **Teaser Text**, **Teaser Range** |
-| `door_exit.tscn` | D | The way out. Walking onto it with the needed item wins the room | **Needs Item**, **Needs Awake** (sleepers that must be woken first), **Locked Note** |
+| `door_exit.tscn` | D | The way out. Walking onto it with the needed item wins the room | **Needs Item**, **Needs Awake** (sleepers that must be woken first), **Locked** / **Needs Cleared** (street doors), **Locked Note**, **Target Room** (empty = back to the street) |
 | `gramophone.tscn` | M | Music. The ghost plays it with **Possess** | **Radius**, **Play Turns**, **Needs Ability**, **Wakes** |
 | `piano.tscn` | P | Music that plays for a few turns (the jazz club's lure) | as gramophone |
 | `instrument.tscn` | I | A sleeper's own instrument. Possess it to wake them | **Wakes** (the sleepers' names). Radius 0: it pulls nobody over |
 | `npc_musician.tscn` | B | A band member, **asleep**. Awake, walks out by `band_leaves.json` | **Asleep**, **Script File** |
-| `npc_stagehand.tscn` | S | A guard who goes to music, and **holds his post** on a commotion | **Lured By Music**, **Holds Post**, **Post When Awake** + **New Post** |
+| `npc_musician_bass.tscn`, `npc_musician_trumpet.tscn`, `npc_musician_sax.tscn` | (art) | The band: `npc_musician.tscn` with each player's sprite | as musician |
+| `npc_stagehand.tscn` | (art) | A guard who goes to music, and **holds his post** on a commotion | **Lured By Music**, **Holds Post**, **Post When Awake** + **New Post** |
 | `npc_patron.tscn` | ● | A club patron; give them a table → bar route | Route markers |
 | `switch.tscn` | S | A lever. Press E facing it to open/close gates | **Targets** (gate node names), **Needs Ability** |
 | `gate.tscn` | = | A gate inside the room. Closed: blocks walking and sight | **Start Open** |
@@ -120,6 +126,11 @@ route is drawn as a yellow line in the editor.
 - Two markers on the same tile = the NPC waits there one turn.
 - No markers = the NPC stands still.
 - People find their own way around walls and furniture between markers.
+
+**Pedestrians** (`scenes/elements/street/npc_pedestrian.tscn`). Set **Walk Dir** to `(1, 0)` (walks
+right) or `(-1, 0)` (walks left) instead of a route. Every turn they take a step that way. When they
+walk off the edge of the map, they come back in on the far side of the same row. A scare still
+sends them running, then they carry on walking.
 
 **Scared.** When the ghost walks into a person, they run away from him for a few turns, then go
 back to their route. Anyone who can see a running person (same row or column, within 4 tiles,
@@ -216,6 +227,79 @@ One switch can work several gates, and several switches can work one gate.
 
 ---
 
+## Connecting your room to the street
+
+The street (`scenes/rooms/street.tscn`) is the level select: a door in front of each building.
+
+1. **Add your room to the list** in `managers/level_manager.gd`, `LEVELS`. The id is the scene's
+   file name: `"theater": {"num": 3, "scene": "res://scenes/rooms/theater.tscn", "street_spot": &"FromTheater", "record": 4}`.
+   `street_spot` is the waypoint on the street where the ghost comes out; `record` is the slot in
+   the Collection menu its record lights up (a B-side is the slot after it).
+2. **Your exit door needs nothing more.** Leave **Target Room** empty: when the room is cleared,
+   "Back to the street" puts the ghost on the street outside your building, and the street moves on
+   10 turns (the street root's **Turns Away**) to show time has passed.
+3. **Open the street door.** In `street.tscn`, select your building's door (`TheaterDoor`,
+   `HotelDoor`/`HotelDoor2`) and untick **Locked**. **Needs Cleared** keeps it shut until another
+   level is cleared (the hotel waits for `jazz_club`).
+4. The ghost starts where he is in your scene. A door's **Entry Waypoint** can put him on a named
+   waypoint instead (for a room with two ways in).
+
+Clearing a room saves the game: the level, its record and any power the ghost picked up. Powers
+carry over to every later room.
+
+## Cutscenes, hints and the goal line
+
+**Goal line.** Select your room's root node: **Goal** is the line in the top bar ("Find my record
+in the club, then out the front door."). Untick **Show Goal** to hide it.
+
+**Cutscenes** are the ghost's thought boxes, plus the camera moving and the world playing on by
+itself. Make `data/cutscenes/<your scene's file name>.json` (copy `jazz_club.json`; the full list of
+steps is at the top of `scripts/room/cutscenes.gd`):
+
+```json
+{"cutscenes": [
+  {"id": "intro", "on": "enter", "show": "until_cleared", "steps": [
+    {"camera_to": "Stagehand"},
+    {"say": "I think it's in there."},
+    {"camera_back": true}
+  ]},
+  {"id": "guard_hint", "on": "scared", "npc": "Stagehand", "count": 3, "steps": [
+    {"say": "I wonder if something loud will get him."}
+  ]}
+]}
+```
+
+- **on**: `enter`, `pickup` (with `"item"`), `scared` (with `"npc"` and `"count"`).
+- **show**: `until_cleared` (the default), `once` (ever, saved) or `always`.
+- **Steps**: `say`, `camera_to`, `camera_back`, `wait`, `turns`, `turns_until`, `rewind_to_start`,
+  `ghost_from`, `walk` (figures walk a path of waypoints and go in a door), `reveal`.
+- Names in steps are node names: people, props, waypoints, or any node in the room.
+- The tests check every cutscene file, so a typo shows up as a failed check.
+
+**Show something once a level is cleared** (the lit theater sign): add a Node2D with
+`scripts/room/progress_switch.gd`, set **Level**, and put the art under it. Set **Reveal Cutscene**
+to a `once` cutscene that has a `{"reveal": "<node name>"}` step, so it fades in the first time.
+
+**Hints** (pick up with E, rewind after a loss or a break) and the first time of each note (a
+locked door, a new power) show once per save as thought boxes.
+
+**All the other text** (hints, notes, the end screens, the top bar) is in `data/lines.json`. Reword
+freely, but keep the `{words}` in braces: the game fills them in. Per-room text stays on the room:
+the goal line (root node), a door's **Locked Note**, a display case's teaser.
+
+**Help (Escape menu).** Each level's nudge and answer are in `data/help.json`.
+
+## Sound
+
+Every room has a **RoomAudio** node (from `room_base`). Select it in your room and set:
+- **Music**: the room's song (empty = silence).
+- **Band** + **Band Music**: once all the listed sleepers are awake, this plays instead (the jazz
+  club's band).
+- A gramophone or radio's own **Track** plays while it's on.
+- **Sound effects**: scare voices, knock-over, push, rewind, reset, door, new power. Swap any of them.
+
+The music follows the room's state, so a rewind that undoes something undoes its music too.
+
 ## Tuning numbers
 
 `data/balance.tres` (open it in the Inspector): rewind charges and recharge, how long people flee,
@@ -227,6 +311,7 @@ change one.
 
 ## Trying out your room
 
+- Hide the **HUD** node (eye icon) while you build if it's in the way: the game shows it again by itself.
 - **F6** plays the scene you have open. **F1** in the game shows turn count and NPC script progress.
 - If something's wrong, look at the **Output** panel for lines starting with **`Sim:`**:
 

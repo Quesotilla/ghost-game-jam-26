@@ -32,24 +32,22 @@ func _ready() -> void:
 	settings_button.mouse_entered.connect(_on_settings_button_mouse_entered)
 	credits_button.mouse_entered.connect(_on_credits_button_mouse_entered)
 
-	# Check SaveManager for Save File
-	var has_save = SaveManager.has_save_file()
-	continue_button.disabled = not has_save
+	# Continue once a level has been cleared (a save with only the volumes doesn't count)
+	continue_button.disabled = LevelManager.get_completed_count() == 0
 	
 	new_game_button.grab_focus()
 
 
 func _on_new_game_pressed() -> void:
-	# The shop is the first level. Swap for the hub world once it exists.
+	# Starts in the record shop (the tutorial); clearing it leads out onto the street.
 	_on_option_sfx_pressed()
-	get_tree().change_scene_to_file("res://scenes/rooms/shop.tscn")
+	LevelManager.new_game()
 
 
 func _on_continue_pressed() -> void:
+	# Progress is loaded at startup: back to the street, outside the last building.
 	_on_option_sfx_pressed()
-	SaveManager.load_game()
-	# get_tree().change_scene_to_packed(HUB_WORLD)
-	pass
+	LevelManager.continue_game()
 
 func _on_collection_pressed() -> void:
 	_on_option_sfx_pressed()

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/characters/bartender_4dir_16x24_tile.png" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://assets/art/shadow_16x_tile.png" id="2_shadow"]
+
+[node name="Bartender" type="Node2D"]
+editor_description = "Scenery only: he isn't in the Sim, so he never moves, blocks or panics. Keep him somewhere the ghost can't walk."
+
+[node name="Shadow" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.6)
+position = Vector2(0, 4)
+texture = ExtResource("2_shadow")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -4)
+texture = ExtResource("1_sheet")
+hframes = 4
+vframes = 4
+frame = 12

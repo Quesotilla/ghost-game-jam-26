@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://cw28vk24iebfl" path="res://assets/placeholder/invisible_wall.png" id="1_wall"]
 [ext_resource type="Texture2D" uid="uid://6v6fhyc5e0rk" path="res://assets/placeholder/invisible_thin_wall.png" id="2_thin"]
+[ext_resource type="Texture2D" uid="uid://d05aomqlvixtu" path="res://assets/placeholder/invisible_floor.png" id="3_floor"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wall"]
 resource_name = "Invisible wall"
@@ -16,6 +17,11 @@ texture = ExtResource("2_thin")
 0:0/0/custom_data_0 = true
 0:0/0/custom_data_1 = true
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_floor"]
+resource_name = "Invisible floor (walkable, for rooms drawn as one picture)"
+texture = ExtResource("3_floor")
+0:0/0 = 0
+
 [resource]
 custom_data_layer_0/name = "solid"
 custom_data_layer_0/type = 1
@@ -23,3 +29,4 @@ custom_data_layer_1/name = "thin"
 custom_data_layer_1/type = 1
 sources/0 = SubResource("TileSetAtlasSource_wall")
 sources/1 = SubResource("TileSetAtlasSource_thin")
+sources/2 = SubResource("TileSetAtlasSource_floor")

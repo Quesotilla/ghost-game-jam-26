@@ -1,0 +1,31 @@
+{
+	"cutscenes": [
+		{
+			"id": "intro",
+			"on": "enter",
+			"show": "until_cleared",
+			"steps": [
+				{"ghost_from": "Gramophone"},
+				{"say": ["What the heck!", "My records!"]},
+				{"camera_to": "RecordA", "zoom": 1.5},
+				{"turns_until": "Buyer", "item": "RecordA", "max": 20},
+				{"say": "Hey, that's fragile!"},
+				{"say": "No…"},
+				{"rewind_to_start": true},
+				{"camera_back": true},
+				{"say": ["I've got to get my record back before she walks out the door with it.", "(Press Q to rewind time: the world steps back one turn, and I stay right where I am.)"]}
+			]
+		},
+		{
+			"id": "got_record",
+			"on": "pickup",
+			"item": "RecordA",
+			"show": "until_cleared",
+			"steps": [
+				{"camera_to": "Door"},
+				{"say": "Where are the others?"},
+				{"camera_back": true}
+			]
+		}
+	]
+}

@@ -8,6 +8,11 @@
 [ext_resource type="Script" path="res://scripts/room/footsteps_overlay.gd" id="6_steps"]
 [ext_resource type="Script" path="res://scripts/room/blockers_layer.gd" id="7_block"]
 [ext_resource type="TileSet" path="res://assets/tilesets/blockers_tileset.tres" id="8_blockts"]
+[ext_resource type="Script" path="res://scripts/room/room_audio.gd" id="9_audio"]
+[ext_resource type="Script" path="res://scripts/room/cutscenes.gd" id="10_cut"]
+[ext_resource type="Script" path="res://scripts/room/hints.gd" id="11_hints"]
+[ext_resource type="Script" path="res://scripts/room/top_bar.gd" id="12_bar"]
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="13_pause"]
 
 [node name="Room" type="Node2D" unique_id=28050195]
 script = ExtResource("1_8w0xn")
@@ -39,13 +44,28 @@ script = ExtResource("7_block")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1205443591]
 
+[node name="RoomAudio" type="Node" parent="." unique_id=1873301452]
+script = ExtResource("9_audio")
+
+[node name="Cutscenes" type="Node" parent="." unique_id=1873301460]
+script = ExtResource("10_cut")
+
+[node name="Hints" type="Node" parent="." unique_id=1873301461]
+script = ExtResource("11_hints")
+
 [node name="HUD" type="CanvasLayer" parent="." unique_id=260999831]
 
 [node name="DebugHud" type="Label" parent="HUD" unique_id=172385975]
 offset_left = 12.0
-offset_top = 8.0
+offset_top = 72.0
 offset_right = 12.0
-offset_bottom = 8.0
+offset_bottom = 72.0
 script = ExtResource("4_ql374")
 
 [node name="RoomOverlay" parent="HUD" unique_id=1260164095 instance=ExtResource("5_overlay")]
+
+[node name="TopBar" type="PanelContainer" parent="HUD" unique_id=1873301462]
+script = ExtResource("12_bar")
+
+[node name="PauseMenu" type="Control" parent="HUD" unique_id=1873301463]
+script = ExtResource("13_pause")

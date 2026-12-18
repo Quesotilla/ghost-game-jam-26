@@ -73,13 +73,14 @@ func _ready() -> void:
 		rec.mouse_exited.connect(_on_record_mouse_exited.bind(i))
 		rec.gui_input.connect(_on_record_gui_input.bind(i))
 
-	unlock_record(0)
-	unlock_record(1)
-	unlock_record(2)
-	unlock_record(3)
-	unlock_record(4)
-	unlock_record(5)
-	unlock_record(6)
+	_unlock_found_records()
+	visibility_changed.connect(_unlock_found_records)
+
+
+## Every record the player has found (LevelManager), lit up.
+func _unlock_found_records() -> void:
+	for i in LevelManager.unlocked_records():
+		unlock_record(i)
 
 
 func _process(_delta: float) -> void:
@@ -99,7 +100,8 @@ func _set_now_playing(title: String) -> void:
 
 func _show_hover_song(index: int) -> void:
 	_hovered_index = index
-	hover_song_label.text = _get_song_title(index)
+	var is_collected := index >= 0 and index < _unlocked.size() and _unlocked[index]
+	hover_song_label.text = _get_song_title(index) if is_collected else "???"
 	hover_song_label.visible = true
 	_update_hover_label_position()
 

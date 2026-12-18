@@ -253,6 +253,42 @@ func do_turn(action: StringName) -> bool:
 	return true
 
 
+## Put back how the world was when the ghost last left this room (the street remembers where
+## everyone was). Entities the room no longer has are skipped. Becomes the new room start.
+func restore_world(saved_entities: Dictionary) -> void:
+	if not started:
+		return
+	for raw_id in saved_entities:
+		var id := StringName(raw_id)
+		if entities.has(id) and entities[id].kind == saved_entities[raw_id].get("kind"):
+			entities[id] = saved_entities[raw_id].duplicate(true)
+	_sync_held()
+	_rebase()
+
+
+## Let the world run by itself for `turns` turns while the ghost does nothing (time passing while
+## he was inside a building). Then that becomes the room start: rewind and reset stop there.
+func pass_time(turns: int) -> void:
+	if not started or turns <= 0:
+		return
+	for i in turns:
+		for id in order:
+			rules_for(entities[id]).take_turn(self, id, entities[id])
+			_sync_held()
+		_npc_rules.spread_panic(self)
+	_rebase()
+
+
+## Make the current state the room start (turn 0, nothing to rewind) and redraw everything.
+func _rebase() -> void:
+	turn = 0
+	result = &""
+	world_stack = [_snapshot_world()]
+	room_start = {"ghost": ghost.duplicate(true), "world": _snapshot_world()}
+	last_change = &"start"
+	_emit_all(0.0)
+
+
 ## Where each NPC will be after the next turn if the ghost just waits: id -> cell. Runs the real
 ## rules on the current state, then puts everything back, without emitting signals.
 ## NPCs that have left the room are left out. For the footsteps preview.
@@ -332,10 +368,12 @@ func all_awake(npc_ids: Array) -> bool:
 	return true
 
 
-## Will this exit let the ghost out right now? He must carry its `needs_item` (if any), and
-## nobody listed in its `needs_awake` may still be asleep.
+## Will this exit let the ghost out right now? It mustn't be `locked`, he must carry its
+## `needs_item` (if any), and nobody listed in its `needs_awake` may still be asleep.
 func door_open(id: StringName) -> bool:
 	var d: Dictionary = entities.get(id, {})
+	if d.get("locked", false):
+		return false
 	var needs := StringName(d.get("needs_item", &""))
 	if needs != &"" and ghost.get("carrying", &"") != needs:
 		return false
@@ -373,6 +411,22 @@ func rewind() -> void:
 	result = &"lost" if lost_item() != &"" else &""
 	_emit_changes(before, ghost_before, REWIND_TIME)
 	rewound.emit(ghost.charges)
+
+
+## Step the world back one turn without using a charge (a cutscene showing time running backwards).
+## The ghost stays put. Returns false at the room start.
+func rewind_free() -> bool:
+	if not started or world_stack.size() < 2:
+		return false
+	var before := _snapshot_world()
+	var ghost_before := ghost.duplicate(true)
+	world_stack.pop_back()
+	_apply_world(world_stack.back())
+	_sync_held()
+	last_change = &"rewind"
+	result = &"lost" if lost_item() != &"" else &""
+	_emit_changes(before, ghost_before, REWIND_TIME)
+	return true
 
 
 ## Back to how the room was when the ghost entered it, ghost included.

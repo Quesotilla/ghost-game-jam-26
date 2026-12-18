@@ -58,6 +58,7 @@ func _on_sfx_slider_changed(value: float) -> void:
 	
 func _on_back_pressed() -> void:
 	_on_option_sfx_pressed()
+	SaveManager.save_game()   # keep the volumes
 	visible = false
 
 func _on_option_sfx_pressed() -> void:

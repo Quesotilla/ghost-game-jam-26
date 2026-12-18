@@ -18,6 +18,8 @@ extends PropView
 ## Sleeping NPCs (their sim ids, usually the node names) that wake up when this starts playing.
 ## For a band member's own instrument. Set `radius` to 0 so it doesn't pull anyone over.
 @export var wakes: Array[StringName] = []
+## The song it plays while possessed (the room's RoomAudio plays it). Empty = keep the room's music.
+@export var track: AudioStream
 
 var _playing := false
 var _time := 0.0
