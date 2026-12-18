@@ -53,6 +53,8 @@ extends SimObject
 @export var sheet_panic: Texture2D
 ## Asleep (same 4x4 layout, or a single frame: hframes/vframes 1).
 @export var sheet_sleep: Texture2D
+## Asleep: how far the sprite moves from its usual place, in pixels (a sitter sits higher: (0, -2)).
+@export var sleep_offset := Vector2.ZERO
 ## Panic animation speed (frames per second). Walking moves one frame per tile instead.
 @export var panic_fps := 8.0
 @export var row_up := 0
@@ -132,6 +134,9 @@ func show_state(state: Dictionary, duration: float) -> void:
 		if s:
 			sheet = s
 	_apply_sheet(sheet)
+	var sprite := _sprite()
+	if sprite:
+		sprite.offset = sleep_offset if sheet == sheet_sleep else Vector2.ZERO
 	_update_frame()
 	queue_redraw()
 
