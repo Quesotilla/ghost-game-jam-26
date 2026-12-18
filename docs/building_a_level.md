@@ -259,12 +259,12 @@ steps is at the top of `scripts/room/cutscenes.gd`):
 ```json
 {"cutscenes": [
   {"id": "intro", "on": "enter", "show": "until_cleared", "steps": [
-    {"camera_to": "Stagehand"},
-    {"say": "I think it's in there."},
-    {"camera_back": true}
+	{"camera_to": "Stagehand"},
+	{"say": "I think it's in there."},
+	{"camera_back": true}
   ]},
   {"id": "guard_hint", "on": "scared", "npc": "Stagehand", "count": 3, "steps": [
-    {"say": "I wonder if something loud will get him."}
+	{"say": "I wonder if something loud will get him."}
   ]}
 ]}
 ```
