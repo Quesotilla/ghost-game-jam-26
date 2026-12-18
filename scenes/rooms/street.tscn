@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/elements/waypoint.tscn" id="wp"]
 [ext_resource type="AudioStream" path="res://assets/art/Music/Fats Waller - Aint Misbehavin.mp3" id="music"]
 [ext_resource type="Texture2D" path="res://assets/art/customer_4dir_16x24_tile_with_bag-sheet.png" id="bag"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/newsboy_4dir_16x24_tile.png" id="newsboy"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/businessman_4dir_16x24_tile.png" id="businessman"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/old_lady_4dir_16x24_tile.png" id="old_lady"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/patron_4dir_16x24_tile.png" id="patron"]
@@ -111,10 +112,11 @@ texture = ExtResource("bag")
 [node name="Walker3" parent="Entities" instance=ExtResource("walker")]
 position = Vector2(248, 344)
 walk_dir = Vector2i(-1, 0)
-sheet_walk = ExtResource("bag")
+sheet_walk = ExtResource("newsboy")
+sheet_panic = null
 
 [node name="Sprite" parent="Entities/Walker3"]
-texture = ExtResource("bag")
+texture = ExtResource("newsboy")
 
 [node name="Walker4" parent="Entities" instance=ExtResource("walker")]
 position = Vector2(808, 344)

@@ -4,7 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/elements/ghost.tscn" id="2_3r6o6"]
 [ext_resource type="PackedScene" path="res://scenes/elements/piano.tscn" id="3_3jinq"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_stagehand.tscn" id="4_y0xql"]
-[ext_resource type="PackedScene" path="res://scenes/elements/npc_musician.tscn" id="5_bxndt"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_musician_trumpet.tscn" id="39_mt"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_musician_sax.tscn" id="40_ms"]
 [ext_resource type="PackedScene" path="res://scenes/elements/instrument_bass.tscn" id="6_165er"]
 [ext_resource type="PackedScene" path="res://scenes/elements/waypoint.tscn" id="7_3jinq"]
 [ext_resource type="TileSet" uid="uid://c0eiitus02sqo" path="res://assets/tilesets/shop_tileset.tres" id="9_tiles"]
@@ -135,14 +136,14 @@ position = Vector2(408, -8)
 [node name="InstrumentCase" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="25" unique_id=98998380 instance=ExtResource("24_jz")]
 position = Vector2(392, -8)
 
-[node name="Musician_trumpet" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("5_bxndt")]
+[node name="Musician_trumpet" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("39_mt")]
 position = Vector2(392, -136)
 
 [node name="Trumpet" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("30_tr")]
 position = Vector2(408, -136)
 wakes = Array[StringName]([&"Musician_trumpet"])
 
-[node name="Musician_sax" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("5_bxndt")]
+[node name="Musician_sax" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("40_ms")]
 position = Vector2(344, -40)
 
 [node name="Sax" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("31_sx")]
