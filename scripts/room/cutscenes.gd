@@ -18,6 +18,7 @@ extends Node
 ##   "enter"                          when the ghost comes into the room
 ##   "pickup", "item": "RecordA"      when the ghost picks that item up
 ##   "scared", "npc": "Stagehand", "count": 3   the 3rd time that person is scared
+##   "switched", "switch": "Breaker"  when the ghost turns that switch on
 ## How often ("show"):
 ##   "until_cleared" (default)  every visit until this level is cleared
 ##   "once"                     the first time only (remembered in the save)
@@ -42,7 +43,7 @@ extends Node
 const DIR := "res://data/cutscenes/"
 const STEP_KEYS := ["say", "camera_to", "camera_back", "wait", "turns", "turns_until",
 	"rewind_to_start", "ghost_from", "walk", "reveal"]
-const TRIGGERS := ["enter", "pickup", "scared"]
+const TRIGGERS := ["enter", "pickup", "scared", "switched"]
 const SHOWS := ["until_cleared", "once", "always"]
 
 ## Seconds between turns the world plays in a cutscene, and between rewind steps.
@@ -57,6 +58,7 @@ var _list: Array = []
 var _played := {}
 var _scares := {}
 var _moods := {}
+var _switched := {}
 var _carrying: StringName = &""
 var _triggered: Array = []
 var _queue: Array = []
@@ -115,6 +117,8 @@ static func problems(list: Array) -> Array[String]:
 			out.append("%s: a pickup needs \"item\"" % name)
 		if c.get("on") == "scared" and not c.has("npc"):
 			out.append("%s: scared needs \"npc\"" % name)
+		if c.get("on") == "switched" and not c.has("switch"):
+			out.append("%s: switched needs \"switch\"" % name)
 		var steps: Variant = c.get("steps", [])
 		if not steps is Array:
 			out.append("%s: steps must be a list" % name)
@@ -134,12 +138,18 @@ func _on_state(id: StringName, state: Dictionary, _d: float) -> void:
 			_carrying = state.get("carrying", &"")
 		if state.has("mood"):
 			_moods[id] = state.mood
+		if state.get("kind") == &"switch":
+			_switched[id] = state.on
 		return
 	if id == SimWorld.GHOST_ID:
 		var held: StringName = state.get("carrying", &"")
 		if held != &"" and held != _carrying:
 			_triggered.append(["pickup", {"item": held}])
 		_carrying = held
+	elif state.get("kind") == &"switch":
+		if state.on and not _switched.get(id, false):
+			_triggered.append(["switched", {"switch": id}])
+		_switched[id] = state.on
 	elif state.has("mood"):
 		var was: StringName = _moods.get(id, &"calm")
 		_moods[id] = state.mood
@@ -165,6 +175,9 @@ func _check(trigger: String, info: Dictionary) -> void:
 					continue
 			"scared":
 				if StringName(c.npc) != info.npc or info.count != int(c.get("count", 1)):
+					continue
+			"switched":
+				if StringName(c.switch) != info.switch:
 					continue
 		_played[c.id] = true
 		_queue.append(c)

@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/curtain_view.gd" id="1_curtain"]
+
+[node name="Curtains" type="Node2D"]
+z_index = 5
+script = ExtResource("1_curtain")
+opens_with = &"Ropework"

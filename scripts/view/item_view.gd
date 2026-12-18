@@ -16,6 +16,11 @@ extends SimObject
 ## Hidden until all of these NPCs are awake; then it drops on the tile of whoever woke last
 ## (the band member who had the record).
 @export var appears_when_awake: Array[StringName] = []
+## For anything that isn't a record (a ticket, a cog): the picture the top bar shows while the ghost
+## carries it. Empty = a record, which he visibly holds.
+@export var icon: Texture2D
+## What the game calls it ("the ticket"). Empty = the node name.
+@export var label := ""
 ## A pulsing glow behind it (supernatural things only: the B-side).
 @export var glow := false:
 	set(v):
@@ -45,10 +50,18 @@ func _init() -> void:
 	placeholder_round = true
 
 
+func _ready() -> void:
+	super()
+	if not Engine.is_editor_hint():
+		add_to_group(&"item_views")   # the top bar looks up the icon here
+
+
 func to_sim() -> Dictionary:
 	var d := super()
 	d.bagged = start_bagged
 	d.sealed = sealed
+	d.label = label
+	d.is_record = icon == null
 	d.appears_when_awake = appears_when_awake.duplicate()
 	return d
 

@@ -31,7 +31,7 @@ func _initialize() -> void:
 		"test_music", "test_switch_and_gate", "test_sleeper_and_instrument",
 		"test_guard_holds_post", "test_guard_lured_by_music", "test_door_needs_awake",
 		"test_can_interact_at", "test_pedestrian_loops_round", "test_pass_time_and_restore",
-		"test_locked_door",
+		"test_locked_door", "test_switch_needs_item_and_power", "test_rewind_gives_back_a_used_item",
 	]:
 		current = t
 		call(t)
@@ -303,6 +303,57 @@ func test_switch_and_gate() -> void:
 	check(not sim.entities.gate.open, "closes once he's out")
 	sim.rewind()
 	check(sim.entities.gate.open, "rewind reopens it")
+	sim.free()
+
+
+func test_switch_needs_item_and_power() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 1)), "cog": item(Vector2i(2, 1)),
+		"breaker": {"kind": &"switch", "cell": Vector2i(1, 2), "stays_on": true},
+		"ropes": {"kind": &"switch", "cell": Vector2i(2, 2), "targets": [&"gate"], "stays_on": true,
+			"needs_item": &"cog", "needs_on": [&"breaker"], "checkpoint": true},
+		"gate": {"kind": &"gate", "cell": Vector2i(3, 1)}})
+	var blocked := []
+	sim.switch_blocked.connect(func(_id: StringName, i: StringName) -> void: blocked.append(i))
+	sim.do_turn(&"move_right")
+	sim.ghost.facing = Vector2i.DOWN
+	check(not sim.do_turn(&"interact") and blocked == [&""], "no power yet: no turn, nothing used")
+	check(sim.ghost.carrying == &"cog", "he keeps the cog")
+	sim.do_turn(&"move_left")
+	sim.ghost.facing = Vector2i.DOWN
+	check(sim.do_turn(&"interact") and sim.entities.breaker.on, "breaker on")
+	check(not sim.do_turn(&"interact") and not sim.can_interact_at(Vector2i(1, 2)), "it stays on")
+	sim.do_turn(&"move_right")
+	sim.ghost.facing = Vector2i.DOWN
+	check(sim.do_turn(&"interact") and sim.entities.gate.open, "cog fitted: the gate opens")
+	check(sim.ghost.carrying == &"" and sim.item_at(sim.ghost.cell) == &"", "the cog is used up")
+	check(sim.lost_item() == &"", "used up isn't lost")
+	sim.do_turn(&"move_right")
+	check(sim.ghost.cell == Vector2i(3, 1), "through the gate")
+	sim.reset_room()
+	check(sim.ghost.cell == Vector2i(2, 1) and sim.entities.ropes.on and sim.entities.gate.open,
+		"reset goes back to the checkpoint")
+	check(sim.ghost.charges == sim.balance.max_charges, "with all his rewinds")
+	sim.result = &"won"
+	sim.reset_room()
+	check(sim.ghost.cell == Vector2i(1, 1) and not sim.entities.breaker.on, "Play again starts from the very start")
+	sim.free()
+
+
+func test_rewind_gives_back_a_used_item() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 1)), "ticket": item(Vector2i(2, 1)),
+		"box": {"kind": &"switch", "cell": Vector2i(2, 2), "needs_item": &"ticket"}})
+	var blocked := []
+	sim.switch_blocked.connect(func(_id: StringName, i: StringName) -> void: blocked.append(i))
+	sim.entities.box.cell = Vector2i(1, 2)
+	sim.ghost.facing = Vector2i.DOWN
+	check(not sim.do_turn(&"interact") and blocked == [&"ticket"], "says which item is missing")
+	sim.entities.box.cell = Vector2i(2, 2)
+	sim.do_turn(&"move_right")
+	sim.ghost.facing = Vector2i.DOWN
+	sim.do_turn(&"interact")
+	check(sim.ghost.carrying == &"", "ticket handed in")
+	sim.rewind()
+	check(sim.ghost.carrying == &"ticket" and not sim.entities.box.on, "a rewind hands it back")
 	sim.free()
 
 

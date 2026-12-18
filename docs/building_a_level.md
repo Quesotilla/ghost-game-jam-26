@@ -114,6 +114,10 @@ you can build a room before its art exists. Add a `Sprite2D` child named `Sprite
 | `npc_patron.tscn` | ● | A club patron; give them a table → bar route | Route markers |
 | `switch.tscn` | S | A lever. Press E facing it to open/close gates | **Targets** (gate node names), **Needs Ability** |
 | `gate.tscn` | = | A gate inside the room. Closed: blocks walking and sight | **Start Open** |
+| `theater/ticket.tscn`, `theater/cog.tscn` | (art) | Things to carry that aren't records. The top bar shows them | **Icon**, **Label** ("the cog") |
+| `theater/breaker_box.tscn`, `theater/ropework.tscn`, `theater/light_board.tscn` | (art) | `switch.tscn` with theater art. See [Switches that need something](#switches-that-need-something) | as switch |
+| `theater/door_left.tscn`, `theater/door_right.tscn` | (art) | `gate.tscn` drawn as a theater door (handle on that side). Put floor under both of its tiles, not a wall | as gate |
+| `theater/curtains.tscn` | (art) | Stage curtains: only a picture, so block the stage with gates. Place it directly under the room's root, at the stage's top-left corner. They close again when the room is won | **Opens With** (a switch), **Size Tiles** |
 | `ability_pickup.tscn` | Ps/Pg/Ph | Teaches the ghost a power when he moves onto it | **Ability** |
 | `waypoint.tscn` | ◇ | A named spot for NPC scripts (goes under **Waypoints**, not Entities) | its name |
 
@@ -229,6 +233,15 @@ power the ghost has learned; a **reset** takes away powers learned in this room.
 
 One switch can work several gates, and several switches can work one gate.
 
+### Switches that need something
+
+- **Needs Item**: the ghost must be carrying this item, and using the switch uses it up (the cog).
+- **Needs On**: other switches that must be on first (the breaker box).
+- **Stays On**: works once, then it's done. A rewind still undoes it.
+- **Checkpoint**: from then on, a reset (R) comes back to this moment. "Play again" after winning still
+  starts from the beginning. Put it where no guard is about to catch him.
+- **Blocked Note**: what to say when it won't work yet. Empty = a standard line.
+
 ---
 
 ## Connecting your room to the street
@@ -273,7 +286,8 @@ steps is at the top of `scripts/room/cutscenes.gd`):
 ]}
 ```
 
-- **on**: `enter`, `pickup` (with `"item"`), `scared` (with `"npc"` and `"count"`).
+- **on**: `enter`, `pickup` (with `"item"`), `scared` (with `"npc"` and `"count"`), `switched` (with
+  `"switch"`: when the ghost turns it on).
 - **show**: `until_cleared` (the default), `once` (ever, saved) or `always`.
 - **Steps**: `say`, `camera_to`, `camera_back`, `wait`, `turns`, `turns_until`, `rewind_to_start`,
   `ghost_from`, `walk` (figures walk a path of waypoints and go in a door), `reveal`.

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/switch_view.gd" id="1_switch"]
+[ext_resource type="Texture2D" path="res://assets/art/theater/breaker_box.png" id="2_art"]
+
+[node name="Breaker" type="Node2D"]
+script = ExtResource("1_switch")
+stays_on = true
+kind = &"switch"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_art")
+hframes = 2

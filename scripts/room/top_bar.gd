@@ -11,6 +11,9 @@ const CHARGE := Color(0.55, 0.85, 0.82)
 var _rewinds: Label
 var _powers: Label
 var _goal: Label
+var _held: HBoxContainer
+var _held_icon: TextureRect
+var _held_name: Label
 
 
 func _ready() -> void:
@@ -34,6 +37,18 @@ func _ready() -> void:
 	rows.add_child(top)
 	_rewinds = _label(20, CHARGE)
 	top.add_child(_rewinds)
+	_held = HBoxContainer.new()
+	_held.add_theme_constant_override(&"separation", 8)
+	_held.visible = false
+	top.add_child(_held)
+	_held_icon = TextureRect.new()
+	_held_icon.custom_minimum_size = Vector2(32, 0)
+	_held_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_held_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_held_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_held.add_child(_held_icon)
+	_held_name = _label(18, INK)
+	_held.add_child(_held_name)
 	_goal = _label(20, INK)
 	_goal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -66,6 +81,7 @@ func _refresh() -> void:
 	if room == null:
 		room = owner as Room
 	_goal.text = room.goal if room and room.show_goal else ""
+	_refresh_held()
 	if Sim.ghost.is_empty():
 		_rewinds.text = ""
 		_powers.text = ""
@@ -75,3 +91,14 @@ func _refresh() -> void:
 		{"charges": "●".repeat(n) + "○".repeat(maxi(0, Sim.balance.max_charges - n))})
 	var powers: Array = Sim.ghost.get("abilities", []).map(func(a: StringName) -> String: return String(a).capitalize())
 	_powers.text = Lines.text("top_bar.powers", {"powers": ", ".join(powers)}) if not powers.is_empty() else ""
+
+
+## The ticket, the cog...: anything the ghost carries that isn't a record (he holds that himself).
+func _refresh_held() -> void:
+	var held: StringName = Sim.ghost.get("carrying", &"")
+	_held.visible = false
+	for view in get_tree().get_nodes_in_group(&"item_views"):
+		if view.sim_id == held and view.icon:
+			_held_icon.texture = view.icon
+			_held_name.text = Sim.item_name(held).trim_prefix("the ").capitalize()
+			_held.visible = true

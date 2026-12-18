@@ -30,6 +30,8 @@ func _ready() -> void:
 	Sim.door_locked.connect(_on_door_locked)
 	Sim.ability_gained.connect(_on_ability_gained)
 	Sim.needs_ability.connect(_on_needs_ability)
+	Sim.switch_blocked.connect(_on_switch_blocked)
+	Sim.checkpoint_reached.connect(func() -> void: notify("checkpoint", Lines.text("notes.checkpoint")))
 	Sim.rewound.connect(_refresh.unbind(1))
 	Sim.room_reset.connect(_refresh)
 	Sim.room_started.connect(_refresh)
@@ -73,10 +75,16 @@ func _on_lost(item: StringName) -> void:
 func _on_won(_door: StringName) -> void:
 	if _in_hub():
 		return
+	# The theater: let the curtains close before the end screen comes up.
+	var curtains := get_tree().get_first_node_in_group(&"curtains")
+	if curtains:
+		await get_tree().create_timer(curtains.close_time + 0.4).timeout
+		if Sim.result != &"won":
+			return   # played again in the meantime
 	var held: StringName = Sim.ghost.get("carrying", &"")
 	if held != &"":
 		_title.text = Lines.text("end_screens.won_title")
-		_body.text = Lines.text("end_screens.won_body", {"item": held, "turns": Sim.turn})
+		_body.text = Lines.text("end_screens.won_body", {"item": Sim.item_name(held), "turns": Sim.turn})
 	else:
 		_title.text = Lines.text("end_screens.cleared_title")
 		_body.text = Lines.text("end_screens.cleared_body", {"turns": Sim.turn})
@@ -91,9 +99,17 @@ func _on_won(_door: StringName) -> void:
 func _on_door_locked(door: StringName, needs: StringName) -> void:
 	var note: String = Sim.entities.get(door, {}).get("locked_note", "")
 	if note == "":
-		note = Lines.text("notes.door_needs_item", {"item": needs}) if needs != &"" \
+		note = Lines.text("notes.door_needs_item", {"item": Sim.item_name(needs)}) if needs != &"" \
 			else Lines.text("notes.door_not_yet")
 	notify("door_" + String(door) + "_" + note, note)
+
+
+func _on_switch_blocked(id: StringName, item: StringName) -> void:
+	var note: String = Sim.entities.get(id, {}).get("blocked_note", "")
+	if note == "":
+		note = Lines.text("notes.door_needs_item", {"item": Sim.item_name(item)}) if item != &"" \
+			else Lines.text("notes.switch_dead")
+	notify("switch_" + String(id) + "_" + note, note)
 
 
 func _on_ability_gained(ability: StringName) -> void:

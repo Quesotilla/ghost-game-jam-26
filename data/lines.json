@@ -12,7 +12,9 @@
 		"power_other": "A new power: {power}!",
 		"needs_power": "I'd need {power} for that.",
 		"door_needs_item": "Not without {item}.",
-		"door_not_yet": "Not yet."
+		"door_not_yet": "Not yet.",
+		"switch_dead": "Nothing happens. It needs something else first.",
+		"checkpoint": "(R brings me back to here from now on.)"
 	},
 	"end_screens": {
 		"lost_title": "The record is gone",
