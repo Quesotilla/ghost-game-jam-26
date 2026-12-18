@@ -172,20 +172,20 @@ in `data/npc_scripts/`. Copy `shop_buyer.json` and change it:
 {
   "exit_waypoint": "FrontDoor",
   "steps": [
-    {"do": "walk", "to": "AtDisplay"},
-    {"do": "take", "item": "RecordA"},
-    {"do": "walk", "to": "CounterFront"},
-    {"do": "put",  "item": "RecordA", "on": "Counter"},
-    {"do": "wait", "turns": 3},
-    {"do": "bag",  "item": "RecordA"},
-    {"do": "take", "item": "RecordA"},
-    {"do": "walk", "to": "FrontDoor"},
-    {"do": "exit"}
+	{"do": "walk", "to": "AtDisplay"},
+	{"do": "take", "item": "RecordA"},
+	{"do": "walk", "to": "CounterFront"},
+	{"do": "put",  "item": "RecordA", "on": "Counter"},
+	{"do": "wait", "turns": 3},
+	{"do": "bag",  "item": "RecordA"},
+	{"do": "take", "item": "RecordA"},
+	{"do": "walk", "to": "FrontDoor"},
+	{"do": "exit"}
   ],
   "when_scared": [
-    {"if": "carrying_unbagged", "then": "break_item_and_leave"},
-    {"if": "carrying_bagged",   "then": "throw_item"},
-    {"else": "resume"}
+	{"if": "carrying_unbagged", "then": "break_item_and_leave"},
+	{"if": "carrying_bagged",   "then": "throw_item"},
+	{"else": "resume"}
   ]
 }
 ```
@@ -263,12 +263,12 @@ steps is at the top of `scripts/room/cutscenes.gd`):
 ```json
 {"cutscenes": [
   {"id": "intro", "on": "enter", "show": "until_cleared", "steps": [
-    {"camera_to": "Stagehand"},
-    {"say": "I think it's in there."},
-    {"camera_back": true}
+	{"camera_to": "Stagehand"},
+	{"say": "I think it's in there."},
+	{"camera_back": true}
   ]},
   {"id": "guard_hint", "on": "scared", "npc": "Stagehand", "count": 3, "steps": [
-    {"say": "I wonder if something loud will get him."}
+	{"say": "I wonder if something loud will get him."}
   ]}
 ]}
 ```
