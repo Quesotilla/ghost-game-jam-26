@@ -48,6 +48,7 @@ sim_id = &"ghost"
 
 [node name="Elevator" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="1" unique_id=1556746997 instance=ExtResource("elevator")]
 position = Vector2(216, 24)
+target_room = "res://scenes/rooms/penthouse.tscn"
 needs_item = &"Record"
 locked_note = "Not without my record."
 

@@ -31,7 +31,8 @@ func _initialize() -> void:
 		"test_music", "test_switch_and_gate", "test_sleeper_and_instrument",
 		"test_guard_holds_post", "test_guard_lured_by_music", "test_door_needs_awake",
 		"test_can_interact_at", "test_pedestrian_loops_round", "test_pass_time_and_restore",
-		"test_locked_door",
+		"test_locked_door", "test_switch_needs_item_and_power", "test_rewind_gives_back_a_used_item",
+		"test_gate_takes_the_ticket",
 	]:
 		current = t
 		call(t)
@@ -66,6 +67,12 @@ func _initialize() -> void:
 	await test_street_band()
 	current = "test_hotel_lobby_solution"
 	await test_hotel_lobby_solution()
+	current = "test_hotel_floors"
+	await test_hotel_floors()
+	current = "test_theater_solution"
+	await test_theater_solution()
+	current = "test_penthouse_solution"
+	await test_penthouse_solution()
 	current = "test_pause_menu"
 	await test_pause_menu()
 	root.get_node("Dialog").auto_advance = false
@@ -303,6 +310,81 @@ func test_switch_and_gate() -> void:
 	check(not sim.entities.gate.open, "closes once he's out")
 	sim.rewind()
 	check(sim.entities.gate.open, "rewind reopens it")
+	sim.free()
+
+
+func test_switch_needs_item_and_power() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 1)), "cog": item(Vector2i(2, 1)),
+		"breaker": {"kind": &"switch", "cell": Vector2i(1, 2), "stays_on": true},
+		"ropes": {"kind": &"switch", "cell": Vector2i(2, 2), "targets": [&"gate"], "stays_on": true,
+			"needs_item": &"cog", "needs_on": [&"breaker"], "checkpoint": true},
+		"gate": {"kind": &"gate", "cell": Vector2i(3, 1)}})
+	var blocked := []
+	sim.switch_blocked.connect(func(_id: StringName, i: StringName) -> void: blocked.append(i))
+	sim.do_turn(&"move_right")
+	sim.ghost.facing = Vector2i.DOWN
+	check(not sim.do_turn(&"interact") and blocked == [&""], "no power yet: no turn, nothing used")
+	check(sim.ghost.carrying == &"cog", "he keeps the cog")
+	sim.do_turn(&"move_left")
+	sim.ghost.facing = Vector2i.DOWN
+	check(sim.do_turn(&"interact") and sim.entities.breaker.on, "breaker on")
+	check(not sim.do_turn(&"interact") and not sim.can_interact_at(Vector2i(1, 2)), "it stays on")
+	sim.do_turn(&"move_right")
+	sim.ghost.facing = Vector2i.DOWN
+	check(sim.do_turn(&"interact") and sim.entities.gate.open, "cog fitted: the gate opens")
+	check(sim.ghost.carrying == &"" and sim.item_at(sim.ghost.cell) == &"", "the cog is used up")
+	check(sim.lost_item() == &"", "used up isn't lost")
+	sim.do_turn(&"move_right")
+	check(sim.ghost.cell == Vector2i(3, 1), "through the gate")
+	sim.reset_room()
+	check(sim.ghost.cell == Vector2i(2, 1) and sim.entities.ropes.on and sim.entities.gate.open,
+		"reset goes back to the checkpoint")
+	check(sim.ghost.charges == sim.balance.max_charges, "with all his rewinds")
+	check(sim.has_checkpoint(), "there's a checkpoint")
+	sim.do_turn(&"move_right")
+	sim.reset_room()
+	check(sim.ghost.cell == Vector2i(2, 1), "one reset after moving: the checkpoint again")
+	sim.reset_room()
+	check(sim.ghost.cell == Vector2i(1, 1) and not sim.entities.breaker.on and not sim.has_checkpoint(),
+		"a second reset in a row: the room's start")
+	sim.entities.breaker.on = true
+	sim.result = &"won"
+	sim.reset_room()
+	check(sim.ghost.cell == Vector2i(1, 1) and not sim.entities.breaker.on, "Play again starts from the very start")
+	sim.free()
+
+
+func test_rewind_gives_back_a_used_item() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(1, 1)), "ticket": item(Vector2i(2, 1)),
+		"box": {"kind": &"switch", "cell": Vector2i(2, 2), "needs_item": &"ticket"}})
+	var blocked := []
+	sim.switch_blocked.connect(func(_id: StringName, i: StringName) -> void: blocked.append(i))
+	sim.entities.box.cell = Vector2i(1, 2)
+	sim.ghost.facing = Vector2i.DOWN
+	check(not sim.do_turn(&"interact") and blocked == [&"ticket"], "says which item is missing")
+	sim.entities.box.cell = Vector2i(2, 2)
+	sim.do_turn(&"move_right")
+	sim.ghost.facing = Vector2i.DOWN
+	sim.do_turn(&"interact")
+	check(sim.ghost.carrying == &"", "ticket handed in")
+	sim.rewind()
+	check(sim.ghost.carrying == &"ticket" and not sim.entities.box.on, "a rewind hands it back")
+	sim.free()
+
+
+func test_gate_takes_the_ticket() -> void:
+	var sim := make_sim({"ghost": ghost_at(Vector2i(2, 1)), "ticket": item(Vector2i(1, 1)),
+		"d1": {"kind": &"gate", "cell": Vector2i(3, 1), "needs_item": &"ticket", "opens_with_it": [&"d2"],
+			"blocked_note": "I should get a ticket."},
+		"d2": {"kind": &"gate", "cell": Vector2i(3, 2), "needs_item": &"ticket", "opens_with_it": [&"d1"]}})
+	var blocked := []
+	sim.switch_blocked.connect(func(id: StringName, _i: StringName) -> void: blocked.append(id))
+	check(not sim.do_turn(&"move_right") and blocked == [&"d1"], "no ticket: says so, no turn")
+	sim.do_turn(&"move_left")
+	sim.do_turn(&"move_right")
+	check(sim.do_turn(&"move_right") and sim.entities.d1.open and sim.entities.d2.open, "walking in with it opens both")
+	check(sim.ghost.carrying == &"" and sim.ghost.cell == Vector2i(2, 1), "ticket used, he's still outside")
+	check(sim.do_turn(&"move_right") and sim.ghost.cell == Vector2i(3, 1), "and then through")
 	sim.free()
 
 
@@ -1046,6 +1128,49 @@ func test_street_band() -> void:
 	levels.reset_progress()
 
 
+## The lobby's elevator leads on to the penthouse, or back to the street; after that the hotel's
+## street door asks which floor.
+func test_hotel_floors() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var levels: Node = root.get_node("LevelManager")
+	levels.reset_progress()
+	for id in ["shop", "jazz_club", "theater"]:
+		levels.complete_level(levels.LEVELS[id].num, "A")
+	for up in [false, true]:
+		levels.go_to(levels.LEVELS.hotel_lobby.scene)
+		await _frames(4)
+		await _wait_cutscenes(current_scene)
+		sim.give_item(&"Record", SimWorld.GHOST_ID)
+		sim.entities.Clerk.cell = Vector2i(20, 12)
+		sim.ghost.cell = sim.entities.Elevator.cell + Vector2i.DOWN
+		sim.do_turn(&"move_up")
+		await process_frame
+		var overlay: Node = current_scene.get_node("HUD/RoomOverlay")
+		check(sim.result == &"won" and overlay._menu.visible and overlay._onward.visible, "street or elevator")
+		(overlay._onward if up else overlay._menu).pressed.emit()
+		await _frames(4)
+		check(current_scene.scene_file_path == (levels.LEVELS.penthouse.scene if up else levels.STREET), "went the right way")
+		if not up:
+			await _wait_cutscenes(current_scene)
+	for floor in ["hotel_lobby", "penthouse"]:
+		levels.go_to(levels.STREET)
+		await _frames(4)
+		await _wait_cutscenes(current_scene)
+		sim.ghost.cell = sim.entities.HotelDoor.cell + Vector2i.DOWN
+		sim.do_turn(&"move_up")
+		await _frames(2)
+		var overlay: Node = current_scene.get_node("HUD/RoomOverlay")
+		check(overlay._panel.visible and overlay._title.text == "Which floor?", "the hotel door asks which floor")
+		(overlay._onward if floor == "penthouse" else overlay._menu).pressed.emit()
+		await create_timer(levels.DOOR_DELAY + 0.1).timeout
+		await _frames(4)
+		check(current_scene.scene_file_path == levels.LEVELS[floor].scene, "to the " + floor)
+	current_scene.queue_free()
+	current_scene = null
+	await process_frame
+	levels.reset_progress()
+
+
 ## Plays the hotel lobby start to finish: wake the guests with the radio, push it so they follow it
 ## onto the carpet, scare one so the clerk comes out, shut him out with the cart, phase to the record
 ## and take the elevator. If a layout or balance change breaks this route, find a new one.
@@ -1070,6 +1195,87 @@ func test_hotel_lobby_solution() -> void:
 	check(shut_out, "the cart shut the clerk out")
 	check(sim.result == &"won", "hotel lobby solved")
 	print("  hotel lobby: solved in %d turns" % sim.turn)
+	room.queue_free()
+	await process_frame
+
+
+func test_theater_solution() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var room: Node = load("res://scenes/rooms/theater.tscn").instantiate()
+	root.add_child(room)
+	await process_frame
+	await _wait_cutscenes(room)
+	# Everything that should be shut is, for a ghost without Phase.
+	for cell: Vector2i in [Vector2i(14, 25), Vector2i(18, 25), Vector2i(26, 17), Vector2i(29, 6), Vector2i(3, 11),
+			Vector2i(29, 31), Vector2i(6, 8), Vector2i(15, 37), Vector2i(26, 12), Vector2i(19, 35)]:
+		check(sim.is_blocked(cell), "%s is shut at the start" % cell)
+	for cell: Vector2i in [Vector2i(26, 17), Vector2i(29, 6), Vector2i(29, 7), Vector2i(3, 11), Vector2i(3, 12)]:
+		check(sim.grid.is_thin(cell), "Phase works on %s" % cell)
+	var keys := {"U": &"move_up", "D": &"move_down", "L": &"move_left", "R": &"move_right", "W": &"wait", "I": &"interact"}
+	check(sim.entities.PropDoor.cell == Vector2i(29, 31) and not sim.grid.is_thin(Vector2i(29, 31)),
+		"the B-side room takes Poltergeist, not Phase")
+	# Three quick bumps into the man at the backstage door: the hint, on the third.
+	var scenes: Node = room.find_children("*", "Cutscenes", true, false)[0]
+	for i in 3:
+		check(not scenes._played.has("stagehand_hint"), "no hint after %d bumps" % i)
+		sim.ghost.cell = sim.entities.Stagehand.cell + Vector2i.DOWN
+		sim.do_turn(&"move_up")
+		await _wait_cutscenes(room)
+	check(scenes._played.has("stagehand_hint"), "the hint comes on the third bump")
+	sim.restart_room()
+	await _wait_cutscenes(room)
+	var moves := "DUUUUUUUUUUUDDDDDDDDDLLLLLLLLLLLLLIURRRRRRRRRUUUUUUUURRRUUUUUUUUUURRRRRRRRRRDDDDDDDLLIDDDDRRRRUUUUUUUUUUUUUUUU" \
+		+ "UUULLUUIDUDDDDRUULUURUUULLLLLLLLLLLLLLLLLLLLLLLLDDDDDLLLDDDDDDDLLDDDDRRILUUUUUUUURRRUILUUUUUURRRRRRRRRRRRRDRRU"
+	for m in moves:
+		sim.do_turn(keys[m])
+		await _wait_cutscenes(room)
+	check(sim.result == &"won", "theater solved")
+	check(sim.has_ability(&"phase"), "he learned Phase")
+	print("  theater: solved in %d turns" % sim.turn)
+	room.queue_free()
+	await process_frame
+
+
+func test_penthouse_solution() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var room: Node = load("res://scenes/rooms/penthouse.tscn").instantiate()
+	root.add_child(room)
+	await process_frame
+	await _wait_cutscenes(room)
+	for cell: Vector2i in [Vector2i(0, 9), Vector2i(22, 9), Vector2i(7, 4), Vector2i(15, 4), Vector2i(4, 3),
+			Vector2i(11, 3), Vector2i(18, 4), Vector2i(19, 14), Vector2i(10, 12), Vector2i(10, 16)]:
+		check(sim.is_blocked(cell), "%s is shut at the start" % cell)
+	for cell: Vector2i in [Vector2i(4, 6), Vector2i(4, 7), Vector2i(7, 14)]:
+		check(sim.grid.is_thin(cell), "Phase works on %s" % cell)
+	var scenes: Node = room.find_children("*", "Cutscenes", true, false)[0]
+	for i in 3:
+		check(not scenes._played.has("collector_hint"), "no hint after %d bumps" % i)
+		sim.ghost.cell = sim.entities.Collector.cell + Vector2i.DOWN
+		sim.do_turn(&"move_up")
+		await _wait_cutscenes(room)
+	check(scenes._played.has("collector_hint"), "the hint comes on the third bump")
+	sim.restart_room()
+	await _wait_cutscenes(room)
+	var keys := {"U": &"move_up", "D": &"move_down", "L": &"move_left", "R": &"move_right", "I": &"interact"}
+	# [moves, what should be true afterwards, its name]. Q = rewind.
+	var legs := [
+		["RRUUUURRRRRQQRR", func() -> bool: return sim.ghost.carrying == &"AlarmKey", "scared the maid, has the key"],
+		["URRRRRRUUUUULURRRRRRDDRRUI", func() -> bool: return sim.entities.FuseBox.on, "power cut"],
+		["DLLUULLDDDDDDLLLLLLLLLLLLLUUUUI", func() -> bool: return sim.entities.GlassFront.open, "alarm off, glass open"],
+		["DDDDDDRDDDDRRRURRRRRRRRDRI", func() -> bool: return sim.entities.Gramophone.playing, "gramophone playing"],
+		["LLLLDLLUUUUUUUUU", func() -> bool: return sim.entities.Radio.cell.y < 11, "radio in the hall"],
+		["UIUULLUUUUUUU", func() -> bool: return sim.ghost.carrying == &"Record", "has the record"],
+		["DUDUDDDLRRDDDDDRDDDDRRRRRR", func() -> bool: return sim.result == &"won", "penthouse solved"],
+	]
+	for leg: Array in legs:
+		for m: String in leg[0]:
+			if m == "Q":
+				sim.rewind()
+			else:
+				sim.do_turn(keys[m])
+			await _wait_cutscenes(room)
+		check(leg[1].call(), leg[2])
+	print("  penthouse: solved in %d turns" % sim.turn)
 	room.queue_free()
 	await process_frame
 

@@ -20,6 +20,8 @@ extends Node
 signal state_changed(id: StringName, state: Dictionary, duration: float)
 ## The ghost tried to move into a wall (no turn passed). Good for a bump animation.
 signal bumped(id: StringName, dir: Vector2i)
+## The ghost walked into a person (whether or not they were already scared).
+signal person_bumped(id: StringName)
 signal turn_finished(turn: int)
 signal rewound(charges_left: int)
 signal room_reset
@@ -35,6 +37,11 @@ signal door_locked(door_id: StringName, needs_item: StringName)
 signal ability_gained(ability: StringName)
 ## The ghost tried to use something that needs a power he doesn't have yet. No turn passed.
 signal needs_ability(id: StringName, ability: StringName)
+## The ghost tried a switch that won't work yet: he isn't carrying `item`, or (item = &"") another
+## switch has to be on first. No turn passed.
+signal switch_blocked(id: StringName, item: StringName)
+## A reset now comes back to this moment instead of the room's start.
+signal checkpoint_reached
 ## A gramophone or radio started or stopped (emitted by MusicView, for sound).
 signal music_changed(id: StringName, playing: bool)
 
@@ -46,6 +53,8 @@ const BALANCE_PATH := "res://data/balance.tres"
 const DEFAULT_TILE := Vector2i(16, 16)
 ## Where an NPC goes when it walks out of the room.
 const OFF_MAP := Vector2i(-99999, -99999)
+## The `holder` of an item that has been used up (a ticket handed in). Nobody has this id.
+const USED_UP := &"(used up)"
 
 var balance: Balance
 var grid := SimGrid.new()
@@ -59,6 +68,7 @@ var turn := 0
 var order: Array[StringName] = []
 ## One world snapshot per completed turn; [0] is the room start.
 var world_stack: Array[Dictionary] = []
+## What a reset goes back to: the room's start, or the last checkpoint.
 var room_start: Dictionary = {}
 var started := false
 ## Waypoint name -> cell. Static for the room (not rewound).
@@ -69,6 +79,8 @@ var last_change: StringName = &""
 ## &"" while playing, &"won" or &"lost". Lost clears again if a rewind undoes it.
 var result: StringName = &""
 
+var _first_start: Dictionary = {}   # the real start, for Play again after a win
+var _checkpoint_due := false
 var _pending_waypoints: Array[Node] = []
 var _pending: Array[Node] = []   # SimObjects (untyped here so this script compiles on its own)
 var _layer: TileMapLayer
@@ -158,7 +170,9 @@ func clear() -> void:
 	ghost.clear()
 	order.clear()
 	world_stack.clear()
-	room_start.clear()
+	room_start = {}
+	_first_start = {}
+	_checkpoint_due = false
 	turn = 0
 	started = false
 	result = &""
@@ -193,7 +207,7 @@ func _begin(data: Dictionary) -> void:
 		if entities[id].has("steps"):
 			for problem in NpcScript.validate(self, entities[id]):
 				push_error("Sim: %s's script: %s" % [id, problem])
-		for key in ["wakes", "needs_awake", "appears_when_awake", "post_when_awake"]:
+		for key in ["wakes", "needs_awake", "appears_when_awake", "post_when_awake", "needs_on"]:
 			for other in entities[id].get(key, []):
 				if not entities.has(StringName(other)):
 					push_error("Sim: %s's %s lists '%s', which isn't in the room" % [id, key, other])
@@ -201,6 +215,8 @@ func _begin(data: Dictionary) -> void:
 	turn = 0
 	world_stack = [_snapshot_world()]
 	room_start = {"ghost": ghost.duplicate(true), "world": _snapshot_world()}
+	_first_start = room_start
+	_checkpoint_due = false
 	started = true
 	result = &""
 	last_change = &"start"
@@ -247,10 +263,21 @@ func do_turn(action: StringName) -> bool:
 	_sync_held()
 	world_stack.append(_snapshot_world())
 	last_change = &"turn"
+	if _checkpoint_due:
+		_checkpoint_due = false
+		room_start = {"ghost": ghost.duplicate(true), "world": _snapshot_world()}
+		room_start.ghost.charges = balance.max_charges   # never stuck there without rewinds
+		room_start.ghost.recharge = 0
 	_emit_changes(before, ghost_before, STEP_TIME)
 	turn_finished.emit(turn)
 	_check_result()
 	return true
+
+
+## Called by rules during a turn: once it's over, a reset comes back to here.
+func request_checkpoint() -> void:
+	_checkpoint_due = true
+	checkpoint_reached.emit()
 
 
 ## Put back how the world was when the ghost last left this room (the street remembers where
@@ -285,6 +312,7 @@ func _rebase() -> void:
 	result = &""
 	world_stack = [_snapshot_world()]
 	room_start = {"ghost": ghost.duplicate(true), "world": _snapshot_world()}
+	_first_start = room_start
 	last_change = &"start"
 	_emit_all(0.0)
 
@@ -429,10 +457,25 @@ func rewind_free() -> bool:
 	return true
 
 
-## Back to how the room was when the ghost entered it, ghost included.
+## Is there a checkpoint to go back to (instead of the room's start)?
+func has_checkpoint() -> bool:
+	return started and not is_same(room_start, _first_start)
+
+
+## Forget the checkpoint and go back to the very start of the room.
+func restart_room() -> void:
+	room_start = _first_start
+	reset_room()
+
+
+## Back to how the room was when the ghost entered it (or at the last checkpoint), ghost included.
+## A second reset without a turn in between drops the checkpoint and goes to the room's start, and
+## so does one after a win: that's Play again.
 func reset_room() -> void:
 	if not started:
 		return
+	if result == &"won" or (last_change == &"reset" and world_stack.size() == 1):
+		room_start = _first_start
 	var before := _snapshot_world()
 	var ghost_before := ghost.duplicate(true)
 	ghost = room_start.ghost.duplicate(true)
@@ -453,6 +496,7 @@ func _ghost_move(dir: Vector2i) -> bool:
 	var id := entity_at(target)
 	if id != &"" and rules_for(entities[id]).can_be_scared(entities[id]):
 		rules_for(entities[id]).on_scared(self, id, entities[id], ghost.cell)
+		person_bumped.emit(id)
 		return true   # scaring is the ghost's action; he stays put
 	if id != &"" and _is_pushable(id):
 		if _push(id, dir):
@@ -462,10 +506,24 @@ func _ghost_move(dir: Vector2i) -> bool:
 		bumped.emit(GHOST_ID, dir)
 		return false
 	if is_blocked(target) and not _can_phase(target):
+		# A door that takes what he's carrying (the ticket): walking into it is enough.
+		var door := _shut_gate_at(target)
+		if door != &"" and entities[door].needs_item != &"" \
+				and entities[door].needs_item == carried_by(GHOST_ID):
+			return rules_for(entities[door]).on_interact(self, door, entities[door])
+		if door != &"" and entities[door].get("blocked_note", "") != "":
+			switch_blocked.emit(door, entities[door].needs_item)
 		bumped.emit(GHOST_ID, dir)
 		return false
 	_ghost_enter(target)
 	return true
+
+
+func _shut_gate_at(cell: Vector2i) -> StringName:
+	for id in order:
+		if entities[id].cell == cell and entities[id].kind == &"gate" and not entities[id].open:
+			return id
+	return &""
 
 
 func _ghost_enter(cell: Vector2i) -> void:
@@ -612,6 +670,18 @@ func give_item(item: StringName, holder_id: StringName) -> void:
 func release_item(item: StringName, cell: Vector2i) -> void:
 	entities[item].holder = &""
 	entities[item].cell = cell
+	_sync_held()
+
+
+## What to call an item in a message: its label ("the ticket"), else its id.
+func item_name(item: StringName) -> String:
+	var text: String = entities.get(item, {}).get("label", "")
+	return text if text != "" else String(item)
+
+
+## Take an item out of play (a ticket handed in, a cog fitted). A rewind gives it back.
+func use_up(item: StringName) -> void:
+	entities[item].holder = USED_UP
 	_sync_held()
 
 

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/ability_pickup_view.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/theater/first_disk.png" id="2_art"]
+
+[node name="FirstDisk" type="Node2D"]
+script = ExtResource("1_script")
+ability = "phase"
+kind = &"ability"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -3)
+texture = ExtResource("2_art")

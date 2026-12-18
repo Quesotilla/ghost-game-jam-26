@@ -31,6 +31,10 @@
 [ext_resource type="Texture2D" uid="uid://luvumk6ot1n3" path="res://assets/art/Gramophone.png" id="22_om2qb"]
 [ext_resource type="Texture2D" uid="uid://b8axx5n13ix0v" path="res://assets/art/chair.png" id="23_2mjyk"]
 [ext_resource type="Texture2D" uid="uid://duvcgaq8nk3d5" path="res://assets/art/hubworldWall.png" id="25_p652l"]
+[ext_resource type="Texture2D" uid="uid://ctb84gf0jfovm" path="res://assets/art/hotel_lobby/wall_tiles.png" id="27_5sx2g"]
+[ext_resource type="Texture2D" uid="uid://brdgvn154ig67" path="res://assets/art/penthouse/side_wall_v1.png" id="28_34e42"]
+[ext_resource type="Texture2D" uid="uid://bbv6b5l72ksyo" path="res://assets/art/penthouse/side_wall_v2.png" id="29_5ofo6"]
+[ext_resource type="Texture2D" uid="uid://dte7l02amcrim" path="res://assets/art/hotel_lobby/vent_tile.png" id="vent"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_g3ug1"]
 resource_name = "Wood floor"
@@ -1492,8 +1496,10 @@ texture = ExtResource("25_p652l")
 40:16/0 = 0
 41:16/0 = 0
 42:16/0 = 0
+42:16/0/custom_data_0 = true
 42:16/0/custom_data_1 = true
 43:16/0 = 0
+43:16/0/custom_data_0 = true
 43:16/0/custom_data_1 = true
 44:16/0 = 0
 45:16/0 = 0
@@ -1560,8 +1566,10 @@ texture = ExtResource("25_p652l")
 40:17/0 = 0
 41:17/0 = 0
 42:17/0 = 0
+42:17/0/custom_data_0 = true
 42:17/0/custom_data_1 = true
 43:17/0 = 0
+43:17/0/custom_data_0 = true
 43:17/0/custom_data_1 = true
 44:17/0 = 0
 45:17/0 = 0
@@ -1603,13 +1611,17 @@ texture = ExtResource("25_p652l")
 15:18/0 = 0
 16:18/0 = 0
 17:18/0 = 0
+17:18/0/custom_data_0 = true
 17:18/0/custom_data_1 = true
 18:18/0 = 0
+18:18/0/custom_data_0 = true
 18:18/0/custom_data_1 = true
 19:18/0 = 0
 20:18/0 = 0
+20:18/0/custom_data_0 = true
 20:18/0/custom_data_1 = true
 21:18/0 = 0
+21:18/0/custom_data_0 = true
 21:18/0/custom_data_1 = true
 22:18/0 = 0
 23:18/0 = 0
@@ -1620,8 +1632,10 @@ texture = ExtResource("25_p652l")
 28:18/0 = 0
 29:18/0 = 0
 30:18/0 = 0
+30:18/0/custom_data_0 = true
 30:18/0/custom_data_1 = true
 31:18/0 = 0
+31:18/0/custom_data_0 = true
 31:18/0/custom_data_1 = true
 32:18/0 = 0
 33:18/0 = 0
@@ -1634,8 +1648,10 @@ texture = ExtResource("25_p652l")
 40:18/0 = 0
 41:18/0 = 0
 42:18/0 = 0
+42:18/0/custom_data_0 = true
 42:18/0/custom_data_1 = true
 43:18/0 = 0
+43:18/0/custom_data_0 = true
 43:18/0/custom_data_1 = true
 44:18/0 = 0
 45:18/0 = 0
@@ -1677,13 +1693,17 @@ texture = ExtResource("25_p652l")
 15:19/0 = 0
 16:19/0 = 0
 17:19/0 = 0
+17:19/0/custom_data_0 = true
 17:19/0/custom_data_1 = true
 18:19/0 = 0
+18:19/0/custom_data_0 = true
 18:19/0/custom_data_1 = true
 19:19/0 = 0
 20:19/0 = 0
+20:19/0/custom_data_0 = true
 20:19/0/custom_data_1 = true
 21:19/0 = 0
+21:19/0/custom_data_0 = true
 21:19/0/custom_data_1 = true
 22:19/0 = 0
 23:19/0 = 0
@@ -1694,8 +1714,10 @@ texture = ExtResource("25_p652l")
 28:19/0 = 0
 29:19/0 = 0
 30:19/0 = 0
+30:19/0/custom_data_0 = true
 30:19/0/custom_data_1 = true
 31:19/0 = 0
+31:19/0/custom_data_0 = true
 31:19/0/custom_data_1 = true
 32:19/0 = 0
 33:19/0 = 0
@@ -1727,6 +1749,88 @@ texture = ExtResource("25_p652l")
 63:19/0 = 0
 64:19/0 = 0
 65:19/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vent"]
+resource_name = "Vent: thin wall (Phase)"
+texture = ExtResource("vent")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+0:0/0/custom_data_1 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_34e42"]
+texture = ExtResource("27_5sx2g")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+1:0/0 = 0
+1:0/0/custom_data_0 = true
+2:0/0 = 0
+2:0/0/custom_data_0 = true
+1:1/0 = 0
+1:1/0/custom_data_0 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+2:1/0 = 0
+2:1/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5ofo6"]
+texture = ExtResource("28_34e42")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+1:0/0 = 0
+1:0/0/custom_data_0 = true
+2:0/0 = 0
+2:0/0/custom_data_0 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+1:1/0 = 0
+1:1/0/custom_data_0 = true
+2:1/0 = 0
+2:1/0/custom_data_0 = true
+0:2/0 = 0
+0:2/0/custom_data_0 = true
+1:2/0 = 0
+1:2/0/custom_data_0 = true
+2:2/0 = 0
+2:2/0/custom_data_0 = true
+3:1/0 = 0
+3:1/0/custom_data_0 = true
+3:2/0 = 0
+3:2/0/custom_data_0 = true
+4:0/0 = 0
+4:0/0/custom_data_0 = true
+4:1/0 = 0
+4:1/0/custom_data_0 = true
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_52v06"]
+texture = ExtResource("29_5ofo6")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+1:0/0 = 0
+1:0/0/custom_data_0 = true
+2:0/0 = 0
+2:0/0/custom_data_0 = true
+4:0/0 = 0
+4:0/0/custom_data_0 = true
+1:1/0 = 0
+1:1/0/custom_data_0 = true
+2:1/0 = 0
+2:1/0/custom_data_0 = true
+3:1/0 = 0
+3:1/0/custom_data_0 = true
+4:1/0 = 0
+4:1/0/custom_data_0 = true
+0:2/0 = 0
+0:2/0/custom_data_0 = true
+1:2/0 = 0
+1:2/0/custom_data_0 = true
+2:2/0 = 0
+2:2/0/custom_data_0 = true
+3:2/0 = 0
+3:2/0/custom_data_0 = true
+0:1/0 = 0
+0:1/0/custom_data_0 = true
+3:0/0 = 0
+3:0/0/custom_data_0 = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_thin"]
 resource_name = "Thin wall (Phase)"
@@ -1824,3 +1928,7 @@ sources/27 = SubResource("TileSetAtlasSource_jdsed")
 sources/28 = SubResource("TileSetAtlasSource_d2mfo")
 sources/29 = SubResource("TileSetAtlasSource_ldm00")
 sources/30 = SubResource("TileSetAtlasSource_ppudx")
+sources/31 = SubResource("TileSetAtlasSource_vent")
+sources/32 = SubResource("TileSetAtlasSource_34e42")
+sources/33 = SubResource("TileSetAtlasSource_5ofo6")
+sources/34 = SubResource("TileSetAtlasSource_52v06")

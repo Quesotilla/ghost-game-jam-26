@@ -35,4 +35,4 @@ Reused from the jazz club: potted palm, sofa, steamer trunk.
 ## Characters
 
 - [ ] **Desk clerk** and **janitor**: walk frames (each row is one frame repeated for now).
-- [ ] Optional: a **sleeping** frame for the three guests (they stand with a "z" for now).
+- [x] **Sleeping** sheets for the three guests, `<name>_sleep_4dir_16x24_tile.png`.

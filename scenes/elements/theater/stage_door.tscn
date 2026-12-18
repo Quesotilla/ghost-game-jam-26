@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/gate_view.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/theater/stage_door_side.png" id="2_art"]
+
+[node name="StageDoor" type="Node2D"]
+script = ExtResource("1_script")
+kind = &"gate"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+texture = ExtResource("2_art")
+hframes = 2

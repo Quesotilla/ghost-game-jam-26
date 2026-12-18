@@ -7,6 +7,12 @@ extends PropView
 ## Art (optional): a Sprite2D child named "Sprite" with 2 frames in a row: closed, open.
 
 @export var start_open := false
+## The ghost opens it by carrying this item into it (its node name), and it's used up: the ticket.
+@export var needs_item: StringName
+## Other gates (node names) that open along with it, e.g. the other half of a double door.
+@export var opens_with_it: Array[StringName] = []
+## What to say when he walks into it while it's shut. Empty = nothing.
+@export var blocked_note := ""
 
 
 func _init() -> void:
@@ -19,6 +25,9 @@ func _init() -> void:
 func to_sim() -> Dictionary:
 	var d := super()
 	d.open = start_open
+	d.needs_item = needs_item
+	d.opens_with_it = opens_with_it.duplicate()
+	d.blocked_note = blocked_note
 	return d
 
 
