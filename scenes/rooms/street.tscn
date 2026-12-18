@@ -81,16 +81,14 @@ target_room = "res://scenes/rooms/jazz_club.tscn"
 [node name="HotelDoor" parent="Entities" instance=ExtResource("door")]
 position = Vector2(904, 312)
 target_room = "res://scenes/rooms/hotel_lobby.tscn"
-locked = true
 needs_cleared = &"jazz_club"
-locked_note = "The doorman won't let anyone in. (Coming soon)"
+locked_note = "The doorman won't let anyone in."
 
 [node name="HotelDoor2" parent="Entities" instance=ExtResource("door")]
 position = Vector2(920, 312)
 target_room = "res://scenes/rooms/hotel_lobby.tscn"
-locked = true
 needs_cleared = &"jazz_club"
-locked_note = "The doorman won't let anyone in. (Coming soon)"
+locked_note = "The doorman won't let anyone in."
 
 [node name="Walker1" parent="Entities" instance=ExtResource("walker")]
 position = Vector2(88, 328)
