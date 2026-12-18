@@ -91,7 +91,7 @@ you can build a room before its art exists. Add a `Sprite2D` child named `Sprite
 |---|---|---|---|
 | `ghost.tscn` | G | The player. One per room. | **Start Abilities**: powers he already has here (for testing) |
 | `npc_customer.tscn` | ● | A person who walks a route and panics when scared | Route markers (see below), **Ignores Music** |
-| `npc_businessman.tscn`, `npc_old_lady.tscn`, `npc_bellhop.tscn` | (art) | `npc_customer.tscn` with a finished sprite | as customer. To change anyone's look, set **Sheet Walk** |
+| `npc_businessman.tscn`, `npc_old_lady.tscn`, `npc_bellhop.tscn`, `npc_newsboy.tscn`, `npc_janitor.tscn`, `npc_usher.tscn`, `npc_desk_clerk.tscn` | (art) | `npc_customer.tscn` with its own sprite | as customer. To change anyone's look, set **Sheet Walk** |
 | `npc_shopkeeper.tscn` | K | A **guard**: walks toward trouble instead of fleeing | **Is Guard** (already on) |
 | `npc_buyer.tscn` | ● | A person who follows a script (the shop's buyer) | **Script File** |
 | `prop.tscn` | P | Any furniture or object | **Solid**, **Fragile**, **Blocks Sight**, **Light** |
@@ -105,8 +105,8 @@ you can build a room before its art exists. Add a `Sprite2D` child named `Sprite
 | `piano.tscn` | P | Music that plays for a few turns (the jazz club's lure) | as gramophone |
 | `instrument.tscn` | I | A sleeper's own instrument. Possess it to wake them | **Wakes** (the sleepers' names). Radius 0: it pulls nobody over |
 | `npc_musician.tscn` | B | A band member, **asleep**. Awake, walks out by `band_leaves.json` | **Asleep**, **Script File** |
-| `npc_musician_bass.tscn` | (art) | The bassist: `npc_musician.tscn` with his sprite | as musician |
-| `npc_stagehand.tscn` | S | A guard who goes to music, and **holds his post** on a commotion | **Lured By Music**, **Holds Post**, **Post When Awake** + **New Post** |
+| `npc_musician_bass.tscn`, `npc_musician_trumpet.tscn`, `npc_musician_sax.tscn` | (art) | The band: `npc_musician.tscn` with each player's sprite | as musician |
+| `npc_stagehand.tscn` | (art) | A guard who goes to music, and **holds his post** on a commotion | **Lured By Music**, **Holds Post**, **Post When Awake** + **New Post** |
 | `npc_patron.tscn` | ● | A club patron; give them a table → bar route | Route markers |
 | `switch.tscn` | S | A lever. Press E facing it to open/close gates | **Targets** (gate node names), **Needs Ability** |
 | `gate.tscn` | = | A gate inside the room. Closed: blocks walking and sight | **Start Open** |

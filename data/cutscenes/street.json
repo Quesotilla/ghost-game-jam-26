@@ -19,9 +19,9 @@
 			"steps": [
 				{"camera_to": "TheaterView"},
 				{"walk": ["FromJazz", "FromTheater", "TheaterDoor"], "actors": [
-					{"color": "#33385a", "letter": "T"},
+					{"sheet": "res://assets/art/characters/trumpeter_4dir_16x24_tile.png"},
 					{"sheet": "res://assets/art/characters/bassist_4dir_16x24_tile.png"},
-					{"color": "#33385a", "letter": "S"}
+					{"sheet": "res://assets/art/characters/saxophonist_4dir_16x24_tile.png"}
 				]},
 				{"reveal": "TheaterLights"},
 				{"say": "The band's off to the theater!"},
