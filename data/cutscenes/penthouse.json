@@ -1,0 +1,14 @@
+{
+	"cutscenes": [
+		{
+			"id": "collector_hint",
+			"on": "bumped",
+			"npc": "Collector",
+			"count": 3,
+			"show": "always",
+			"steps": [
+				{"say": "He only moves for a good record."}
+			]
+		}
+	]
+}

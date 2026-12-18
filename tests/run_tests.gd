@@ -71,6 +71,8 @@ func _initialize() -> void:
 	await test_hotel_floors()
 	current = "test_theater_solution"
 	await test_theater_solution()
+	current = "test_penthouse_solution"
+	await test_penthouse_solution()
 	current = "test_pause_menu"
 	await test_pause_menu()
 	root.get_node("Dialog").auto_advance = false
@@ -1230,6 +1232,50 @@ func test_theater_solution() -> void:
 	check(sim.result == &"won", "theater solved")
 	check(sim.has_ability(&"phase"), "he learned Phase")
 	print("  theater: solved in %d turns" % sim.turn)
+	room.queue_free()
+	await process_frame
+
+
+func test_penthouse_solution() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var room: Node = load("res://scenes/rooms/penthouse.tscn").instantiate()
+	root.add_child(room)
+	await process_frame
+	await _wait_cutscenes(room)
+	for cell: Vector2i in [Vector2i(0, 9), Vector2i(22, 9), Vector2i(7, 4), Vector2i(15, 4), Vector2i(4, 3),
+			Vector2i(11, 3), Vector2i(18, 4), Vector2i(19, 14), Vector2i(10, 12), Vector2i(10, 16)]:
+		check(sim.is_blocked(cell), "%s is shut at the start" % cell)
+	for cell: Vector2i in [Vector2i(4, 6), Vector2i(4, 7), Vector2i(7, 14)]:
+		check(sim.grid.is_thin(cell), "Phase works on %s" % cell)
+	var scenes: Node = room.find_children("*", "Cutscenes", true, false)[0]
+	for i in 3:
+		check(not scenes._played.has("collector_hint"), "no hint after %d bumps" % i)
+		sim.ghost.cell = sim.entities.Collector.cell + Vector2i.DOWN
+		sim.do_turn(&"move_up")
+		await _wait_cutscenes(room)
+	check(scenes._played.has("collector_hint"), "the hint comes on the third bump")
+	sim.restart_room()
+	await _wait_cutscenes(room)
+	var keys := {"U": &"move_up", "D": &"move_down", "L": &"move_left", "R": &"move_right", "I": &"interact"}
+	# [moves, what should be true afterwards, its name]. Q = rewind.
+	var legs := [
+		["RRUUUURRRRRQQRR", func() -> bool: return sim.ghost.carrying == &"AlarmKey", "scared the maid, has the key"],
+		["URRRRRRUUUUULURRRRRRDDRRUI", func() -> bool: return sim.entities.FuseBox.on, "power cut"],
+		["DLLUULLDDDDDDLLLLLLLLLLLLLUUUUI", func() -> bool: return sim.entities.GlassFront.open, "alarm off, glass open"],
+		["DDDDDDRDDDDRRRURRRRRRRRDRI", func() -> bool: return sim.entities.Gramophone.playing, "gramophone playing"],
+		["LLLLDLLUUUUUUUUU", func() -> bool: return sim.entities.Radio.cell.y < 11, "radio in the hall"],
+		["UIUULLUUUUUUU", func() -> bool: return sim.ghost.carrying == &"Record", "has the record"],
+		["DUDUDDDLRRDDDDDRDDDDRRRRRR", func() -> bool: return sim.result == &"won", "penthouse solved"],
+	]
+	for leg: Array in legs:
+		for m: String in leg[0]:
+			if m == "Q":
+				sim.rewind()
+			else:
+				sim.do_turn(keys[m])
+			await _wait_cutscenes(room)
+		check(leg[1].call(), leg[2])
+	print("  penthouse: solved in %d turns" % sim.turn)
 	room.queue_free()
 	await process_frame
 

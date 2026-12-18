@@ -110,6 +110,7 @@ func _on_won(_door: StringName) -> void:
 	if held != &"":
 		_title.text = Lines.text("end_screens.won_title")
 		_body.text = Lines.text("end_screens.won_body", {"item": Sim.item_name(held), "turns": Sim.turn})
+		_body.text = _body.text.left(1).to_upper() + _body.text.substr(1)   # "my record is back..."
 	else:
 		_title.text = Lines.text("end_screens.cleared_title")
 		_body.text = Lines.text("end_screens.cleared_body", {"turns": Sim.turn})

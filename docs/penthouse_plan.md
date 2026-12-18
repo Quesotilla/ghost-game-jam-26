@@ -1,7 +1,7 @@
 # Penthouse: puzzle path
 
 For Sam, Micah and Tanner. Branch `level/penthouse`. **The layout below is solved in the game's own rules:
-149 turns.** The room isn't built yet: Sam paints it, then Claude places the pieces.
+149 turns.** The room is painted, the pieces are in, and it can be played from start to finish.
 
 The jam ends Saturday 12/19, so there's no new power. The room uses each one in turn, then asks for them
 together.
@@ -14,19 +14,10 @@ stands in front of it and never moves. He isn't scared of ghosts, but he can't r
 The ghost came out of a gramophone in the first level. Here he puts his own record on one, and that ends
 the game.
 
-## For Sam: painting the room
+## The layout
 
-Open `scenes/rooms/penthouse.tscn`. The layout is there as a picture (**LayoutGuide**) to paint over.
-
-| Guide colour | Paint |
-|---|---|
-| Tan | Floor |
-| Dark | Wall, on the **Walls** layer (already set to the hotel tiles) |
-| Purple | The hotel's **vent** tile. The staff door at the top left needs it on both cells |
-| Brown | Furniture that blocks: a bed or screen in the bedroom, a bar or plants at the right of the lounge |
-
-Please keep walls, openings and furniture on the same cells, because the route depends on them. Looks are
-up to you. Don't paint the people or objects; the yellow squares only mark the service lift and the finish.
+Walls, openings and blocking furniture need to stay on these cells, because the route depends on them.
+Looks can change freely.
 
 ```
               1         2
@@ -82,10 +73,11 @@ It still solves the room, but skips the twist in step 7.
 - [x] Clearing the lobby offers **Ride the elevator up** or **Back to the street**. After that, the hotel's
   street door asks which floor
 
+- [x] The room painted (Sam), pieces placed, collector hint, help nudge, and a test that plays the whole route
+
 ## Still to do
 
-- [ ] **Sam:** paint the room
-- [ ] **Claude:** place the pieces, add the solving test, the collector hint and the help text
+- [ ] Playtest it, and write the Esc menu's answer text in `data/help.json`
 - [ ] The ending: the last line at the gramophone, the guests dancing, credits
 - [ ] **John:** a party song, and the song on the last record
 

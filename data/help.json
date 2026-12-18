@@ -32,7 +32,7 @@
 		},
 		"penthouse": {
 			"name": "The penthouse",
-			"nudge": "Sam: write the nudge here.",
+			"nudge": "Start with the maid: she has the alarm key, and a rewind moves her but not you. The alarm box has to lose its power before the key does anything. And the collector only leaves his post for music.",
 			"answer": "Sam: write the answer here."
 		}
 	}

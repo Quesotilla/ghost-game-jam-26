@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d66wg3awtf4i"
-path="res://.godot/imported/penthouse_guide.png-5331bcd7204a20828bd10bb4e248a3e1.ctex"
+uid="uid://brdgvn154ig67"
+path="res://.godot/imported/side_wall_v1.png-91d38fe3df1d91983c9a1ed424915b16.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/placeholder/penthouse_guide.png"
-dest_files=["res://.godot/imported/penthouse_guide.png-5331bcd7204a20828bd10bb4e248a3e1.ctex"]
+source_file="res://assets/art/penthouse/side_wall_v1.png"
+dest_files=["res://.godot/imported/side_wall_v1.png-91d38fe3df1d91983c9a1ed424915b16.ctex"]
 
 [params]
 
