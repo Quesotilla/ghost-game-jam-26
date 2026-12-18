@@ -67,6 +67,8 @@ func _initialize() -> void:
 	await test_street_band()
 	current = "test_hotel_lobby_solution"
 	await test_hotel_lobby_solution()
+	current = "test_hotel_floors"
+	await test_hotel_floors()
 	current = "test_theater_solution"
 	await test_theater_solution()
 	current = "test_pause_menu"
@@ -1120,6 +1122,49 @@ func test_street_band() -> void:
 	check(not room.get_node("Cutscenes").is_running() and room.get_node("TheaterLights").visible,
 		"next time: no cutscene, theater still lit")
 	room.queue_free()
+	await process_frame
+	levels.reset_progress()
+
+
+## The lobby's elevator leads on to the penthouse, or back to the street; after that the hotel's
+## street door asks which floor.
+func test_hotel_floors() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var levels: Node = root.get_node("LevelManager")
+	levels.reset_progress()
+	for id in ["shop", "jazz_club", "theater"]:
+		levels.complete_level(levels.LEVELS[id].num, "A")
+	for up in [false, true]:
+		levels.go_to(levels.LEVELS.hotel_lobby.scene)
+		await _frames(4)
+		await _wait_cutscenes(current_scene)
+		sim.give_item(&"Record", SimWorld.GHOST_ID)
+		sim.entities.Clerk.cell = Vector2i(20, 12)
+		sim.ghost.cell = sim.entities.Elevator.cell + Vector2i.DOWN
+		sim.do_turn(&"move_up")
+		await process_frame
+		var overlay: Node = current_scene.get_node("HUD/RoomOverlay")
+		check(sim.result == &"won" and overlay._menu.visible and overlay._onward.visible, "street or elevator")
+		(overlay._onward if up else overlay._menu).pressed.emit()
+		await _frames(4)
+		check(current_scene.scene_file_path == (levels.LEVELS.penthouse.scene if up else levels.STREET), "went the right way")
+		if not up:
+			await _wait_cutscenes(current_scene)
+	for floor in ["hotel_lobby", "penthouse"]:
+		levels.go_to(levels.STREET)
+		await _frames(4)
+		await _wait_cutscenes(current_scene)
+		sim.ghost.cell = sim.entities.HotelDoor.cell + Vector2i.DOWN
+		sim.do_turn(&"move_up")
+		await _frames(2)
+		var overlay: Node = current_scene.get_node("HUD/RoomOverlay")
+		check(overlay._panel.visible and overlay._title.text == "Which floor?", "the hotel door asks which floor")
+		(overlay._onward if floor == "penthouse" else overlay._menu).pressed.emit()
+		await create_timer(levels.DOOR_DELAY + 0.1).timeout
+		await _frames(4)
+		check(current_scene.scene_file_path == levels.LEVELS[floor].scene, "to the " + floor)
+	current_scene.queue_free()
+	current_scene = null
 	await process_frame
 	levels.reset_progress()
 

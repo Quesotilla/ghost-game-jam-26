@@ -16,6 +16,9 @@ extends Control
 @onready var _note: Label = $Note
 
 var _note_tween: Tween
+var _onward: Button   # "Ride the elevator up", next to "Back to the street"
+
+signal _floor_picked(level: String)
 
 
 func _ready() -> void:
@@ -24,7 +27,21 @@ func _ready() -> void:
 	_note.modulate.a = 0.0
 	_rewind.pressed.connect(func() -> void: Sim.rewind())
 	_reset.pressed.connect(func() -> void: Sim.reset_room())
-	_menu.pressed.connect(func() -> void: LevelManager.leave_level())
+	_onward = _menu.duplicate(0)
+	_onward.unique_name_in_owner = false
+	_onward.name = "OnwardButton"
+	_onward.visible = false
+	_menu.add_sibling(_onward)
+	_menu.pressed.connect(func() -> void:
+		if _in_hub():
+			_floor_picked.emit(String(_menu.get_meta(&"level", "")))
+		else:
+			LevelManager.leave_level(true))
+	_onward.pressed.connect(func() -> void:
+		if _in_hub():
+			_floor_picked.emit(String(_onward.get_meta(&"level", "")))
+		else:
+			LevelManager.leave_level())
 	Sim.room_lost.connect(_on_lost)
 	Sim.room_won.connect(_on_won)
 	Sim.door_locked.connect(_on_door_locked)
@@ -55,12 +72,16 @@ func _in_hub() -> bool:
 
 func _on_lost(item: StringName) -> void:
 	var who := ""
+	var broken: bool = Sim.entities[item].broken
 	for id in Sim.order:
 		var e: Dictionary = Sim.entities[id]
 		if e.get("exited", false) and (e.get("carrying", &"") == item or Sim.entities[item].broken_by == id):
 			who = String(id)
-	_title.text = Lines.text("end_screens.lost_title")
-	if Sim.entities[item].broken:
+	var label: String = Sim.entities[item].get("label", "")
+	_title.text = Lines.text("end_screens.lost_title") if label == "" \
+		else Lines.text("end_screens.lost_title_other", {"item": label})
+	item = StringName(Sim.item_name(item)) if label != "" else item
+	if broken:
 		_body.text = Lines.text("end_screens.lost_broke", {"who": who, "item": item})
 	else:
 		_body.text = Lines.text("end_screens.lost_took", {"who": who, "item": item})
@@ -72,6 +93,7 @@ func _on_lost(item: StringName) -> void:
 	_reset.visible = true
 	_reset.text = Lines.text("end_screens.reset_button")
 	_menu.visible = false
+	_onward.visible = false
 	_panel.visible = true
 
 
@@ -96,7 +118,25 @@ func _on_won(_door: StringName) -> void:
 	_reset.text = Lines.text("end_screens.play_again")
 	_menu.text = Lines.text("end_screens.back_to_street")
 	_menu.visible = true
+	_onward.visible = LevelManager.onward_level() != ""
+	_onward.text = Lines.text("end_screens.ride_up")
 	_panel.visible = true
+
+
+## The hotel's street door, once the lobby is cleared: which floor? Returns the level's id.
+func ask_floor(below: String, above: String) -> String:
+	_title.text = Lines.text("end_screens.floor_title")
+	_body.text = ""
+	_rewind.visible = false
+	_reset.visible = false
+	_menu.text = Lines.text("floors." + below)
+	_menu.set_meta(&"level", below)
+	_menu.visible = true
+	_onward.text = Lines.text("floors." + above)
+	_onward.set_meta(&"level", above)
+	_onward.visible = true
+	_panel.visible = true
+	return await _floor_picked
 
 
 func _on_door_locked(door: StringName, needs: StringName) -> void:

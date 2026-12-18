@@ -1,5 +1,17 @@
 [gd_scene format=3 uid="uid://dsuub032gdmno"]
 
 [ext_resource type="PackedScene" uid="uid://cu03x8bcynno0" path="res://scenes/rooms/room_base.tscn" id="1_fju1m"]
+[ext_resource type="TileSet" uid="uid://c5boytjp5aet5" path="res://assets/tilesets/hotel_tileset.tres" id="2_hotel"]
+[ext_resource type="Texture2D" path="res://assets/placeholder/penthouse_guide.png" id="3_guide"]
 
 [node name="Penthouse" unique_id=28050195 instance=ExtResource("1_fju1m")]
+goal = "My last record. It's right there."
+
+[node name="LayoutGuide" type="Sprite2D" parent="." index="0"]
+editor_description = "Paint over this, then Claude deletes it and places the real pieces. Dark = wall, tan = floor, brown = furniture, purple = vent (thin wall)."
+z_index = -20
+texture = ExtResource("3_guide")
+centered = false
+
+[node name="Walls" parent="." index="2" unique_id=1422147906]
+tile_set = ExtResource("2_hotel")
