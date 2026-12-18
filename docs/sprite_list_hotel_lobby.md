@@ -13,8 +13,8 @@ Everything here is painted on the tile layers of `scenes/rooms/hotel_lobby.tscn`
 - [x] **Lobby wall**, 3 variants: `assets/art/hotel_lobby/wall_tiles.png`. The Walls layer uses
   `assets/tilesets/hotel_tileset.tres`.
 - [ ] **Dividing wall**, seen from the front, one tile wide (borrowed: the jazz club's).
-- [ ] **Staff-only thin wall** (borrowed: the purple placeholder). Must look like something the ghost
-  can slip through, the same way in every level. Tick *solid* and *thin* on the tile.
+- [x] **Staff-only thin wall**: a vent, `assets/art/hotel_lobby/vent_tile.png`. The ghost can Phase
+  through it.
 
 ## Props (done: rfab drafts, clean up as you like)
 
