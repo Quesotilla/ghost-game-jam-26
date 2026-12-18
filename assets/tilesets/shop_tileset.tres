@@ -1747,6 +1747,13 @@ texture = ExtResource("25_p652l")
 64:19/0 = 0
 65:19/0 = 0
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vent"]
+resource_name = "Vent: thin wall (Phase)"
+texture = ExtResource("vent")
+0:0/0 = 0
+0:0/0/custom_data_0 = true
+0:0/0/custom_data_1 = true
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_thin"]
 resource_name = "Thin wall (Phase)"
 texture = ExtResource("5_thin")
@@ -1806,13 +1813,6 @@ texture = ExtResource("12_427et")
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vent"]
-resource_name = "Vent: thin wall (Phase)"
-texture = ExtResource("vent")
-0:0/0 = 0
-0:0/0/custom_data_0 = true
-0:0/0/custom_data_1 = true
 
 [resource]
 custom_data_layer_0/name = "solid"
