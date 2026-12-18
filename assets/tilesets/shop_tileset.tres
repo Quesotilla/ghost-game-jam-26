@@ -361,6 +361,12 @@ texture = ExtResource("22_om2qb")
 texture = ExtResource("23_2mjyk")
 0:0/0 = 0
 0:0/0/custom_data_0 = true
+1:0/0 = 0
+1:0/0/custom_data_0 = true
+3:0/0 = 0
+3:0/0/custom_data_0 = true
+2:0/0 = 0
+2:0/0/custom_data_0 = true
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_io1fb"]
 resource_name = "Counter (left to right)"
