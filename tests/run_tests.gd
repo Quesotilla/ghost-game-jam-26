@@ -1059,7 +1059,15 @@ func test_pause_menu() -> void:
 	check(menu._level_box.get_child_count() == 1, "help lists the one level visited")
 	menu._show_level("shop")
 	check(menu._level_text.text != "" and menu._answer_button.visible, "nudge and answer button")
+	menu._show_main()
+	menu._open_collection()
+	check(menu._collection.visible and menu._collection.is_record_unlocked(0) and not menu._collection.is_record_unlocked(6),
+		"the collection opens with the records found so far")
+	menu._collection.back_button.pressed.emit()
+	check(menu._collection == null and menu._main.is_visible_in_tree() and dialog.is_busy(), "Back returns to the Escape menu")
+	menu._open_collection()
 	menu.close()
+	check(menu._collection == null, "closing the menu closes the collection")
 	check(not menu.visible and not dialog.is_busy(), "closed, keys back")
 	room.queue_free()
 	await process_frame
