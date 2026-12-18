@@ -159,7 +159,8 @@ While on alert he ignores music, so scaring someone undoes a music lure for a fe
 
 **Asleep.** A sleeper doesn't move, can't be scared and blocks their tile ("z" over their head). An
 instrument (any music piece) whose **Wakes** lists them wakes them when the ghost plays it. Awake,
-they follow their route or script. A rewind puts them back to sleep. A door's **Needs Awake** keeps
+they follow their route or script. A rewind puts them back to sleep. **Sheet Sleep** is how they
+look asleep (the businessman, old lady and patron have one, sitting), and **Sleep Offset** nudges it into the chair. A door's **Needs Awake** keeps
 the room going until they're all up.
 
 **When the whole band is up.** Two settings wait for a group of sleepers:
