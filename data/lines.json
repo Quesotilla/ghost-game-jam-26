@@ -3,7 +3,7 @@
 	"hints": {
 		"take_item": ["Something I can grab!", "(Face it and press E.)"],
 		"broken": ["Oh no, it broke!", "Quick, (press Q) to rewind: the world steps back one turn, and I stay right here."],
-		"lost": ["It's gone…", "(Press Q) to rewind time: the world steps back one turn, and I stay right here."]
+		"lost": ["It's gone...", "(Press Q) to rewind time: the world steps back one turn, and I stay right here."]
 	},
 	"notes": {
 		"power_possess": "Possess! (Face a gramophone or radio and press E to play it.)",

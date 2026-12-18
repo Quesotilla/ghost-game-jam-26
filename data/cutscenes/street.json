@@ -7,7 +7,7 @@
 			"steps": [
 				{"say": "The rest of my records are out here somewhere."},
 				{"camera_to": "JazzDoor"},
-				{"say": ["Somebody's playing records in the jazz club…", "(Walk into a door to go inside.)"]},
+				{"say": ["Somebody's playing records in the jazz club...", "(Walk into a door to go inside.)"]},
 				{"camera_back": true}
 			]
 		},

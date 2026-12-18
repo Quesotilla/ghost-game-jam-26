@@ -191,7 +191,7 @@ func _build() -> void:
 	stack.add_child(_help)
 	_help.add_child(_title("How it works"))
 	var rules := _text(18)
-	rules.text = "\n".join(_help_data.get("rules", []).map(func(r: Variant) -> String: return "• " + str(r)))
+	rules.text = "\n".join(_help_data.get("rules", []).map(func(r: Variant) -> String: return "- " + str(r)))
 	_help.add_child(rules)
 	_level_box = VBoxContainer.new()
 	_help.add_child(_level_box)
