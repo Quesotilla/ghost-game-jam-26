@@ -10,5 +10,5 @@ blocks_sight = true
 kind = &"prop"
 
 [node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -8)
+position = Vector2(0, 8)
 texture = ExtResource("2_art")

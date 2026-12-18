@@ -20,6 +20,8 @@ extends Node
 signal state_changed(id: StringName, state: Dictionary, duration: float)
 ## The ghost tried to move into a wall (no turn passed). Good for a bump animation.
 signal bumped(id: StringName, dir: Vector2i)
+## The ghost walked into a person (whether or not they were already scared).
+signal person_bumped(id: StringName)
 signal turn_finished(turn: int)
 signal rewound(charges_left: int)
 signal room_reset
@@ -494,6 +496,7 @@ func _ghost_move(dir: Vector2i) -> bool:
 	var id := entity_at(target)
 	if id != &"" and rules_for(entities[id]).can_be_scared(entities[id]):
 		rules_for(entities[id]).on_scared(self, id, entities[id], ghost.cell)
+		person_bumped.emit(id)
 		return true   # scaring is the ghost's action; he stays put
 	if id != &"" and _is_pushable(id):
 		if _push(id, dir):

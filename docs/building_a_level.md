@@ -290,7 +290,8 @@ steps is at the top of `scripts/room/cutscenes.gd`):
 ]}
 ```
 
-- **on**: `enter`, `pickup` (with `"item"`), `scared` (with `"npc"` and `"count"`), `switched` (with
+- **on**: `enter`, `pickup` (with `"item"`), `scared` (with `"npc"` and `"count"`), `bumped`
+  (the same, but every walk into them counts, even while they're still scared), `switched` (with
   `"switch"`: when the ghost turns it on).
 - **show**: `until_cleared` (the default), `once` (ever, saved) or `always`.
 - **Steps**: `say`, `camera_to`, `camera_back`, `wait`, `turns`, `turns_until`, `rewind_to_start`,

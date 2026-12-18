@@ -12,6 +12,16 @@
 			]
 		},
 		{
+			"id": "stagehand_hint",
+			"on": "bumped",
+			"npc": "Stagehand",
+			"count": 3,
+			"show": "always",
+			"steps": [
+				{"say": "I think he will move to help someone."}
+			]
+		},
+		{
 			"id": "breaker",
 			"on": "switched",
 			"switch": "Breaker",

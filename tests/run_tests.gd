@@ -1162,9 +1162,21 @@ func test_theater_solution() -> void:
 	for cell: Vector2i in [Vector2i(14, 25), Vector2i(18, 25), Vector2i(26, 17), Vector2i(29, 6), Vector2i(3, 11),
 			Vector2i(29, 31), Vector2i(6, 8), Vector2i(15, 37), Vector2i(26, 12), Vector2i(19, 35)]:
 		check(sim.is_blocked(cell), "%s is shut at the start" % cell)
-	for cell: Vector2i in [Vector2i(26, 17), Vector2i(29, 6), Vector2i(29, 7), Vector2i(3, 11), Vector2i(3, 12), Vector2i(29, 31)]:
+	for cell: Vector2i in [Vector2i(26, 17), Vector2i(29, 6), Vector2i(29, 7), Vector2i(3, 11), Vector2i(3, 12)]:
 		check(sim.grid.is_thin(cell), "Phase works on %s" % cell)
 	var keys := {"U": &"move_up", "D": &"move_down", "L": &"move_left", "R": &"move_right", "W": &"wait", "I": &"interact"}
+	check(sim.entities.PropDoor.cell == Vector2i(29, 31) and not sim.grid.is_thin(Vector2i(29, 31)),
+		"the B-side room takes Poltergeist, not Phase")
+	# Three quick bumps into the man at the backstage door: the hint, on the third.
+	var scenes: Node = room.find_children("*", "Cutscenes", true, false)[0]
+	for i in 3:
+		check(not scenes._played.has("stagehand_hint"), "no hint after %d bumps" % i)
+		sim.ghost.cell = sim.entities.Stagehand.cell + Vector2i.DOWN
+		sim.do_turn(&"move_up")
+		await _wait_cutscenes(room)
+	check(scenes._played.has("stagehand_hint"), "the hint comes on the third bump")
+	sim.restart_room()
+	await _wait_cutscenes(room)
 	var moves := "DUUUUUUUUUUUDDDDDDDDDLLLLLLLLLLLLLIURRRRRRRRRUUUUUUUURRRUUUUUUUUUURRRRRRRRRRDDDDDDDLLIDDDDRRRRUUUUUUUUUUUUUUUU" \
 		+ "UUULLUUIDUDDDDRUULUURUUULLLLLLLLLLLLLLLLLLLLLLLLDDDDDLLLDDDDDDDLLDDDDRRILUUUUUUUURRRUILUUUUUURRRRRRRRRRRRRDRRU"
 	for m in moves:
