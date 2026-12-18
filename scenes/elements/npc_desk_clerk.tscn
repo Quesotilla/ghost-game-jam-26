@@ -5,6 +5,10 @@
 [ext_resource type="Texture2D" path="res://assets/art/shadow_16x_tile.png" id="3_shadow"]
 
 [node name="DeskClerk" instance=ExtResource("1_base")]
+is_guard = true
+kind = &"guard"
+sight = 8
+alert_turns = 14
 sheet_walk = ExtResource("2_walk")
 
 [node name="Shadow" type="Sprite2D" parent="."]
