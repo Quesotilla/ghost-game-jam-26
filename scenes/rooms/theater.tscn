@@ -242,7 +242,9 @@ vframes = 4
 frame = 8
 
 [node name="PropDoor" parent="Entities" instance=ExtResource("th_22")]
+editor_description = "Shut for the jam: the B-side room behind it isn't finished. Turn Light back on to let Poltergeist push it."
 position = Vector2(472, 504)
+light = false
 
 [node name="Blockers" parent="." index="7" unique_id=1859230741]
 tile_map_data = PackedByteArray("AAAOACUAAAAAAAAAAAAPACUAAAAAAAAAAAAQACUAAAAAAAAAAAARACUAAAAAAAAAAAASACUAAAAAAAAAAAA=")

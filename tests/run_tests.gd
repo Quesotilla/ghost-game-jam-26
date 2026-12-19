@@ -1217,7 +1217,20 @@ func test_theater_solution() -> void:
 		check(sim.grid.is_thin(cell), "Phase works on %s" % cell)
 	var keys := {"U": &"move_up", "D": &"move_down", "L": &"move_left", "R": &"move_right", "W": &"wait", "I": &"interact"}
 	check(sim.entities.PropDoor.cell == Vector2i(29, 31) and not sim.grid.is_thin(Vector2i(29, 31)),
-		"the B-side room takes Poltergeist, not Phase")
+		"Phase doesn't work on the B-side room's door")
+	# Shut for the jam: even with every power, walking into it from any side leaves it there.
+	var powers: Array = sim.ghost.abilities.duplicate()
+	for dir: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		sim.ghost.abilities.assign([&"possess", &"poltergeist", &"phase"])
+		sim.ghost.cell = Vector2i(29, 31) - dir
+		sim.do_turn({Vector2i.UP: &"move_up", Vector2i.DOWN: &"move_down",
+			Vector2i.LEFT: &"move_left", Vector2i.RIGHT: &"move_right"}[dir])
+		await _wait_cutscenes(room)
+		check(sim.entities.PropDoor.cell == Vector2i(29, 31) and sim.ghost.cell != Vector2i(29, 31),
+			"the B-side door stays shut, pushed %s" % dir)
+	sim.ghost.abilities.assign(powers)
+	sim.restart_room()
+	await _wait_cutscenes(room)
 	# Three quick bumps into the man at the backstage door: the hint, on the third.
 	var scenes: Node = room.find_children("*", "Cutscenes", true, false)[0]
 	for i in 3:
