@@ -28,7 +28,6 @@
 [ext_resource type="PackedScene" path="res://scenes/elements/jazz_club/bartender.tscn" id="38_bt"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_musician_trumpet.tscn" id="39_mt"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_musician_sax.tscn" id="40_ms"]
-[ext_resource type="AudioStream" uid="uid://dvfaifmaahxup" path="res://assets/art/Music/13 Records/Louis Armstrong - West End Blues.mp3" id="band_music"]
 
 [node name="Jazz Club" unique_id=28050195 instance=ExtResource("1_d33kd")]
 goal = "Find my record in the club, then out the front door."
@@ -217,7 +216,6 @@ tile_map_data = PackedByteArray("AAAZAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAXAAAAAAAAAAA
 
 [node name="RoomAudio" parent="." index="10" unique_id=1873301452]
 band = Array[StringName]([&"Musician_trumpet", &"Musician_bass", &"Musician_sax"])
-band_music = ExtResource("band_music")
 
 [node name="HUD" parent="." index="13" unique_id=260999831]
 visible = false
