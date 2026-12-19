@@ -168,7 +168,9 @@ func _build() -> void:
 	_main.add_theme_constant_override(&"separation", 10)
 	stack.add_child(_main)
 	_main.add_child(_title("Paused"))
-	_resume = _button(_main, "Resume", close)
+	_button(_main, "Main menu", func() -> void:
+		close()
+		LevelManager.go_to(LevelManager.MAIN_MENU))
 	_restart = _button(_main, "Restart level", func() -> void:
 		close()
 		Sim.restart_room())
@@ -178,10 +180,9 @@ func _build() -> void:
 	_button(_main, "Save", func() -> void:
 		SaveManager.save_game()
 		_saved.text = "Progress saved.")
-	_button(_main, "Main menu", func() -> void:
-		close()
-		LevelManager.go_to(LevelManager.MAIN_MENU))
+	_resume = _button(_main, "Resume", close)
 	_saved = _text(18)
+	
 	_saved.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_main.add_child(_saved)
 
