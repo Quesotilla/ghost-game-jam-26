@@ -6,6 +6,8 @@ signal stop_music(fade_duration: float)
 signal play_sfx(stream: AudioStream, custom_pitch: float, variance: bool)
 signal stop_sfx(stream: AudioStream)
 signal stop_all_sfx()
+## A record from the collection played to its end.
+signal record_ended()
 signal set_bus_volume(bus_name: String, volume_percent: float)
 
 const BUS_MASTER := "Master"
@@ -23,6 +25,11 @@ const POOL_SIZE := 8
 var current_playlist: Array[AudioStream] = []
 var playlist_index: int = 0
 var playlist_active: bool = false
+
+## Collection slot of the record that's playing, or -1.
+var record_slot := -1
+var _current: AudioStreamPlayer   # the one playing or fading in; null = silence
+var _fade: Tween
 
 func _ready() -> void:
 	add_to_group("persist")
@@ -43,8 +50,8 @@ func _ready() -> void:
 	add_child(music_player_b)
 
 	# Connect finished signals to automatically cycle playlist tracks
-	music_player_a.finished.connect(_on_music_player_finished)
-	music_player_b.finished.connect(_on_music_player_finished)
+	music_player_a.finished.connect(_on_music_player_finished.bind(music_player_a))
+	music_player_b.finished.connect(_on_music_player_finished.bind(music_player_b))
 
 	# Setup SFX Player Pool
 	sfx_player_pool.name = "SFXPlayerPool"
@@ -74,7 +81,14 @@ func _play_current_playlist_track(fade_duration: float) -> void:
 	var stream := current_playlist[playlist_index]
 	_on_play_music(stream, fade_duration)
 
-func _on_music_player_finished() -> void:
+func _on_music_player_finished(player: AudioStreamPlayer) -> void:
+	if player != _current:
+		return
+	_current = null
+	if record_slot != -1:
+		record_slot = -1   # the record has played to its end
+		record_ended.emit()
+		return
 	if not playlist_active or current_playlist.is_empty():
 		return
 
@@ -83,41 +97,53 @@ func _on_music_player_finished() -> void:
 	_play_current_playlist_track(2.0) # 2-second fade between course tracks
 
 func _on_play_music(stream: AudioStream, fade_duration: float = 1.0) -> void:
-	if not stream:
-		return
-
-	for p in [music_player_a, music_player_b]:
-		if p.stream == stream and p.playing and p.volume_db > -40.0:
-			return   # already playing (or fading in)
-
-	var active_player = music_player_a if music_player_a.playing else music_player_b
-	var incoming_player = music_player_b if active_player == music_player_a else music_player_a
-
-	incoming_player.stream = stream
-	incoming_player.volume_db = -80.0
-	incoming_player.play()
-
-	var tween := create_tween().set_parallel(true)
-	if active_player.playing:
-		tween.tween_property(active_player, "volume_db", -80.0, fade_duration)
-	tween.tween_property(incoming_player, "volume_db", 0.0, fade_duration)
-
-	if active_player.playing:
-		await tween.finished
-		active_player.stop()
+	if stream and record_slot == -1:
+		_fade_to(stream, fade_duration)
 
 func _on_stop_music(fade_duration: float = 1.0) -> void:
+	if record_slot != -1:
+		return
 	playlist_active = false
 	current_playlist.clear()
+	if _current:
+		_fade_to(null, fade_duration)
 
-	var active_player = music_player_a if music_player_a.playing else music_player_b
-	if not active_player.playing:
+## A record from the collection. It plays on through every room and menu, instead of their own
+## music, until it's taken off (stop_record) or ends (record_ended).
+func play_record(slot: int, stream: AudioStream) -> void:
+	record_slot = slot
+	_fade_to(stream, 1.0)
+
+func stop_record() -> void:
+	if record_slot == -1:
 		return
+	record_slot = -1
+	_fade_to(null, 1.0)
 
-	var tween := create_tween()
-	tween.tween_property(active_player, "volume_db", -80.0, fade_duration)
-	await tween.finished
-	active_player.stop()
+## Fade over to `stream`; null = to silence.
+func _fade_to(stream: AudioStream, fade_duration: float) -> void:
+	if stream and _current and _current.playing and _current.stream == stream:
+		return   # already playing (or fading in)
+	if _fade:
+		_fade.kill()
+	var old := _current
+	if old == null:
+		old = music_player_a if music_player_a.playing else music_player_b
+	var other := music_player_b if old == music_player_a else music_player_a
+	_current = null
+	_fade = create_tween().set_parallel(true)
+	_fade.tween_interval(0.01)
+	if stream:
+		_current = other
+		other.stream = stream
+		other.volume_db = -80.0
+		other.play()
+		_fade.tween_property(other, "volume_db", 0.0, fade_duration)
+	elif other.playing:
+		other.stop()   # what was left of an earlier fade
+	if old.playing:
+		_fade.tween_property(old, "volume_db", -80.0, fade_duration)
+		_fade.chain().tween_callback(old.stop)
 
 # --- SFX ---
 func _on_play_sfx(stream: AudioStream, custom_pitch: float = 1.0, variance: bool = true) -> void:

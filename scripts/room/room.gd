@@ -48,6 +48,11 @@ const TURN_ACTIONS: Array[StringName] = [
 ## Show the goal line at all (switch it off if it gives too much away).
 @export var show_goal := true
 
+@export_group("Powers")
+## A power the ghost gets just by coming in here (it's in his Start Abilities too), e.g.
+## "poltergeist". Says so in a box after the opening cutscene, the first time.
+@export var new_power: StringName
+
 ## A cutscene has the camera: following the ghost stops until it gives it back.
 var camera_held := false
 
@@ -76,6 +81,17 @@ func _ready() -> void:
 	var cutscenes := get_node_or_null("Cutscenes")
 	if cutscenes:
 		cutscenes.start(self)
+	_announce_power(cutscenes)
+
+
+func _announce_power(cutscenes: Node) -> void:
+	if new_power == &"" or LevelManager.has_seen("hint_power_" + String(new_power)):
+		return
+	while cutscenes and cutscenes.is_running():
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	Sim.ability_gained.emit(new_power)
 
 
 ## The ghost's node (for cutscenes).

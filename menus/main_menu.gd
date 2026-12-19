@@ -17,6 +17,11 @@ const MENU_HOVER: AudioStream = preload("res://assets/art/SFX/option hover.wav")
 
 func _ready() -> void:
 	AudioManager.play_music.emit(menu_music)
+	# The menu's song comes back when a record ends, or when the collection closes with none on.
+	AudioManager.record_ended.connect(_play_menu_music)
+	collection.visibility_changed.connect(func() -> void:
+		if not collection.visible:
+			_play_menu_music())
 	settings.visible = false
 	credits.visible = false
 	collection.visible = false
@@ -36,6 +41,10 @@ func _ready() -> void:
 	continue_button.disabled = LevelManager.get_completed_count() == 0
 	
 	new_game_button.grab_focus()
+
+
+func _play_menu_music() -> void:
+	AudioManager.play_music.emit(menu_music)
 
 
 func _on_new_game_pressed() -> void:

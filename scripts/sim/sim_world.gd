@@ -287,6 +287,8 @@ func restore_world(saved_entities: Dictionary) -> void:
 		return
 	for raw_id in saved_entities:
 		var id := StringName(raw_id)
+		if entities.has(id) and entities[id].kind == &"exit":
+			continue   # a door may have unlocked since: keep what the scene says now
 		if entities.has(id) and entities[id].kind == saved_entities[raw_id].get("kind"):
 			entities[id] = saved_entities[raw_id].duplicate(true)
 	_sync_held()
@@ -315,6 +317,7 @@ func _rebase() -> void:
 	_first_start = room_start
 	last_change = &"start"
 	_emit_all(0.0)
+	room_started.emit()   # the footsteps redraw from where everyone is now
 
 
 ## Where each NPC will be after the next turn if the ghost just waits: id -> cell. Runs the real

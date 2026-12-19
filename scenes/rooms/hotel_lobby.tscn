@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/elements/hotel_lobby/suitcases.tscn" id="suitcases"]
 
 [node name="Hotel Lobby" unique_id=1079715870 instance=ExtResource("base")]
+new_power = &"poltergeist"
 goal = "Get my record, then take the elevator up."
 
 [node name="Floor" parent="." index="0" unique_id=82707802]

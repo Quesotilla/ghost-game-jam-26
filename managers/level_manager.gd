@@ -19,6 +19,7 @@ const BONUS_LEVEL_NUM := 7 # Level 7 = Bonus level
 const BONUS_HAS_B_SIDE := false
 
 const STREET := "res://scenes/rooms/street.tscn"
+const COLLECTION := "res://menus/collection.tscn"
 const MAIN_MENU := "res://menus/Main_Menu.tscn"
 ## id (scene file name) -> num: level number (Tanner's A/B numbering);
 ## street_spot: the street waypoint the ghost comes out at; record: Collection slot of its A-side.
@@ -47,6 +48,7 @@ var seen: Array[String] = []
 var visited: Array[String] = []
 
 var _entry_waypoint: StringName = &""
+var _record_titles: Array[String] = []
 var _hub_memory: Dictionary = {}   # scene path -> Sim entities when the ghost left it
 var _back_from_level := false
 var _exit_door: Dictionary = {}    # the door a level was cleared by, for leave_level()
@@ -61,6 +63,7 @@ func _ready() -> void:
 # ---------------------------------------------------------------- moving between rooms
 
 func new_game() -> void:
+	AudioManager.stop_record()
 	reset_progress()
 	go_to(LEVELS[FIRST_LEVEL].scene)
 
@@ -145,6 +148,18 @@ func unlocked_records() -> Array[int]:
 		if is_level_completed(level.num, "B"):
 			out.append(level.record + 1)
 	return out
+
+
+## The song on a level's record (its A-side, or the B-side), as the collection names it.
+func record_title(level_id: String, b_side := false) -> String:
+	if not LEVELS.has(level_id):
+		return ""
+	if _record_titles.is_empty():
+		var c: Node = load(COLLECTION).instantiate()   # the titles are set in that scene
+		_record_titles = c.record_titles.duplicate()
+		c.free()
+	var slot: int = LEVELS[level_id].record + (1 if b_side else 0)
+	return _record_titles[slot] if slot < _record_titles.size() else ""
 
 
 ## The level the door that cleared this room leads straight on to (the lobby's elevator), or "".
