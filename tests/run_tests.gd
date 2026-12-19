@@ -825,6 +825,8 @@ func test_jazz_club_solution() -> void:
 	await process_frame
 	await _wait_cutscenes(room)
 	var band := [&"Musician_trumpet", &"Musician_bass", &"Musician_sax"]
+	for id in ["Trumpet", "Sax", "Bass", "Piano"]:
+		check(room.get_node("Entities/" + id).sound != null, "%s has its clip" % id)
 	check(sim.started and sim.ghost.abilities.has(&"possess"), "jazz club started, ghost can Possess")
 	check(room.get_node("HUD").visible, "HUD shown in game even though it's hidden in the editor")
 	check(sim.entities.Record.hidden and sim.item_at(sim.entities.Record.cell) == &"", "record hidden at the start")

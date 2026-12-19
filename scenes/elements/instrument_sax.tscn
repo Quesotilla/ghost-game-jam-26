@@ -2,8 +2,10 @@
 
 [ext_resource type="PackedScene" path="res://scenes/elements/instrument.tscn" id="1_base"]
 [ext_resource type="Texture2D" path="res://assets/art/instrument_sax_16x24.png" id="2_art"]
+[ext_resource type="AudioStream" path="res://assets/art/SFX/sax_motif_c.wav" id="sound"]
 
 [node name="Sax" instance=ExtResource("1_base")]
+sound = ExtResource("sound")
 
 [node name="Sprite" type="Sprite2D" parent="."]
 position = Vector2(0, -4)
