@@ -76,7 +76,7 @@ func _ready() -> void:
 	_unlock_found_records()
 	visibility_changed.connect(_unlock_found_records)
 	visibility_changed.connect(_show_playing_record)
-	AudioManager.record_ended.connect(_on_record_ended)
+	AudioManager.music_ended.connect(_on_record_ended)
 	await get_tree().process_frame   # the layout is done
 	_show_playing_record()
 

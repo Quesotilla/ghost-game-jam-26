@@ -37,7 +37,7 @@
 	"ending": {
 		"title": "The End",
 		"line": "There it is. That's my song.",
-		"thanks": "Thanks for playing! Turns: {turns}",
+		"thanks": "Thanks for playing! Turns: {turns}. Every song is now in your Collection.",
 		"play_again": "Play again",
 		"credits": "Credits",
 		"street": "Back to the street",

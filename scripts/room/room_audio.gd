@@ -7,7 +7,9 @@ extends Node
 ## undoes the band waking also undoes their song:
 ##   1. the band's song once everyone in `band` is awake (the jazz club),
 ##   2. else the `track` of a gramophone or radio that's playing,
-##   3. else the room's `music` (empty = silence).
+##   3. else the song of the last level beaten (LevelManager.last_song), over and over,
+##   4. else the room's `music` (empty = silence).
+## A record playing from the collection goes over all of them (AudioManager.play_record).
 
 const VOICES: Array[AudioStream] = [
 	preload("res://assets/art/SFX/female spooked Voice 1.wav"),
@@ -51,16 +53,12 @@ func _ready() -> void:
 	Sim.rewound.connect(func(_c: int) -> void: _sfx(rewind_sound); _update_music())
 	Sim.room_reset.connect(func() -> void:
 		_sfx(reset_sound)
-		if not band.is_empty():
-			AudioManager.drop_carried()   # Play again: they're back asleep
 		_update_music())
-	if not band.is_empty():
-		AudioManager.drop_carried()   # the band is asleep again in here
 	Sim.room_started.connect(_update_music)
-	Sim.room_won.connect(_carry_band_song.unbind(1))
+	Sim.room_won.connect(_update_music.unbind(1))   # beaten: this level's song takes over
 	Sim.room_won.connect(func(_d: StringName) -> void: _sfx(door_sound))
 	Sim.music_changed.connect(func(_id: StringName, _p: bool) -> void: _update_music())
-	AudioManager.record_ended.connect(_update_music)
+	AudioManager.music_ended.connect(_update_music)
 	Sim.ability_gained.connect(func(_a: StringName) -> void: _sfx(power_sound))
 
 
@@ -99,6 +97,9 @@ func _update_music() -> void:
 	if not Sim.started:
 		return
 	var song := music
+	var last := LevelManager.last_song()
+	if last and not (last == band_music and not band.is_empty()):   # not the band's own song while they sleep
+		song = last
 	var source := _playing_track()
 	if source:
 		song = source
@@ -108,12 +109,6 @@ func _update_music() -> void:
 		AudioManager.play_music.emit(song, music_fade)
 	else:
 		AudioManager.stop_music.emit(music_fade)
-
-
-## Leaving with the whole band: their song follows the ghost out until it ends.
-func _carry_band_song() -> void:
-	if not band.is_empty() and band_music and Sim.all_awake(band):
-		AudioManager.carry_song()
 
 
 ## The track of a playing gramophone or radio in this room, or null.
