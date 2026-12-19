@@ -44,12 +44,13 @@ theme_override_constants/margin_left = 30
 
 [node name="VB" type="VBoxContainer" parent="MC" unique_id=1897986773]
 layout_mode = 2
+theme_override_constants/separation = 22
 alignment = 1
 
 [node name="Title" type="Label" parent="MC/VB" unique_id=1719312371]
 layout_mode = 2
 size_flags_horizontal = 0
-text = "Untitled Ghost Game"
+text = "Rythym & Boos"
 
 [node name="PC" type="PanelContainer" parent="MC/VB" unique_id=2064812277]
 layout_mode = 2
