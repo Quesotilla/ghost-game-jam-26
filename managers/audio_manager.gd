@@ -6,8 +6,8 @@ signal stop_music(fade_duration: float)
 signal play_sfx(stream: AudioStream, custom_pitch: float, variance: bool)
 signal stop_sfx(stream: AudioStream)
 signal stop_all_sfx()
-## A record from the collection played to its end.
-signal record_ended()
+## The music played to its end (not stopped): whoever chose it picks what comes next.
+signal music_ended()
 signal set_bus_volume(bus_name: String, volume_percent: float)
 
 const BUS_MASTER := "Master"
@@ -85,11 +85,10 @@ func _on_music_player_finished(player: AudioStreamPlayer) -> void:
 	if player != _current:
 		return
 	_current = null
-	if record_slot != -1:
-		record_slot = -1   # the record has played to its end
-		record_ended.emit()
-		return
-	if not playlist_active or current_playlist.is_empty():
+	var was_record := record_slot != -1
+	record_slot = -1
+	if was_record or not playlist_active or current_playlist.is_empty():
+		music_ended.emit()
 		return
 
 	# Advance to the next track, wrapping around to the beginning (looping)
@@ -109,7 +108,7 @@ func _on_stop_music(fade_duration: float = 1.0) -> void:
 		_fade_to(null, fade_duration)
 
 ## A record from the collection. It plays on through every room and menu, instead of their own
-## music, until it's taken off (stop_record) or ends (record_ended).
+## music, until it's taken off (stop_record) or ends (music_ended).
 func play_record(slot: int, stream: AudioStream) -> void:
 	record_slot = slot
 	_fade_to(stream, 1.0)

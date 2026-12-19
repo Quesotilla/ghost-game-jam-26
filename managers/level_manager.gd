@@ -22,10 +22,11 @@ const STREET := "res://scenes/rooms/street.tscn"
 const COLLECTION := "res://menus/collection.tscn"
 const MAIN_MENU := "res://menus/Main_Menu.tscn"
 ## id (scene file name) -> num: level number (Tanner's A/B numbering);
+## song: the Collection slot of the song that plays once it's beaten, if that isn't its record;
 ## street_spot: the street waypoint the ghost comes out at; record: Collection slot of its A-side.
 const LEVELS := {
 	"shop": {"num": 1, "scene": "res://scenes/rooms/shop.tscn", "street_spot": &"FromShop", "record": 0},
-	"jazz_club": {"num": 2, "scene": "res://scenes/rooms/jazz_club.tscn", "street_spot": &"FromJazz", "record": 2},
+	"jazz_club": {"num": 2, "scene": "res://scenes/rooms/jazz_club.tscn", "street_spot": &"FromJazz", "record": 2, "song": 6},
 	"theater": {"num": 3, "scene": "res://scenes/rooms/theater.tscn", "street_spot": &"FromTheater", "record": 4},
 	"hotel_lobby": {"num": 4, "scene": "res://scenes/rooms/hotel_lobby.tscn", "street_spot": &"FromHotel", "record": 6},
 	"penthouse": {"num": 5, "scene": "res://scenes/rooms/penthouse.tscn", "street_spot": &"FromHotel", "record": 8},
@@ -33,6 +34,8 @@ const LEVELS := {
 const FIRST_LEVEL := "shop"
 ## Winning this one ends the game: the ending screen instead of "Record recovered!".
 const LAST_LEVEL := "penthouse"
+## Slots in the Collection.
+const RECORD_COUNT := 13
 ## A level reached through another one, by the same street door.
 const UPSTAIRS := {"hotel_lobby": "penthouse"}
 ## Seconds to let the ghost's last step play before the next room loads.
@@ -48,6 +51,9 @@ var street_spot: StringName = &"FromShop"
 var seen: Array[String] = []
 ## Levels the ghost has been inside (ids). Help shows a level's answer once it's here.
 var visited: Array[String] = []
+
+## The last level beaten (id), or "". See last_song().
+var last_beaten := ""
 
 var _entry_waypoint: StringName = &""
 var _record_titles: Array[String] = []
@@ -141,9 +147,12 @@ func is_cleared(id: StringName) -> bool:
 
 
 ## Collection slots (0-12) of the records found so far: a level's A-side is LEVELS[id].record,
-## its B-side the slot after it.
+## its B-side the slot after it. Finishing the game unlocks every one.
 func unlocked_records() -> Array[int]:
 	var out: Array[int] = []
+	if is_cleared(LAST_LEVEL):
+		out.assign(range(RECORD_COUNT))
+		return out
 	for id in LEVELS:
 		var level: Dictionary = LEVELS[id]
 		if is_level_completed(level.num, "A"):
@@ -162,12 +171,17 @@ func record_title(level_id: String, b_side := false) -> String:
 	return _record_titles[slot] if slot < _record_titles.size() else ""
 
 
-## The song itself, for a level's A-side record, or null.
+## The last level beaten (id): its song plays from then on, until the next one is beaten.
+func last_song() -> AudioStream:
+	return record_song(last_beaten)
+
+
+## The song a level leaves playing: its record's, unless LEVELS names another. Null if none.
 func record_song(level_id: String) -> AudioStream:
 	if not LEVELS.has(level_id):
 		return null
 	_read_collection()
-	var slot: int = LEVELS[level_id].record
+	var slot: int = LEVELS[level_id].get("song", LEVELS[level_id].record)
 	return _record_songs[slot] if slot < _record_songs.size() else null
 
 
@@ -238,6 +252,9 @@ func complete_level(level_num: int, side: String = "A", extra_data: Dictionary =
 		entry[key] = extra_data[key]
 
 	completed_levels[level_num][side] = entry
+	for id in LEVELS:
+		if LEVELS[id].num == level_num:
+			last_beaten = id
 	level_completed.emit(level_num, side, entry)
 
 
@@ -300,6 +317,7 @@ func get_level_data(level_num: int, side: String = "A") -> Dictionary:
 func reset_progress() -> void:
 	completed_levels.clear()
 	abilities.clear()
+	last_beaten = ""
 	street_spot = LEVELS[FIRST_LEVEL].street_spot
 	seen.clear()
 	visited.clear()
@@ -324,6 +342,7 @@ func save() -> Dictionary:
 		"completed_levels": completed_levels.duplicate(true),
 		"abilities": abilities.map(func(a: StringName) -> String: return String(a)),
 		"street_spot": String(street_spot),
+		"last_beaten": last_beaten,
 		"seen": seen.duplicate(),
 		"visited": visited.duplicate(),
 	}
@@ -347,3 +366,9 @@ func load_data(data: Dictionary) -> void:
 		var sides: Variant = data["completed_levels"][raw_key]
 		if sides is Dictionary:
 			completed_levels[level_num] = sides.duplicate(true)
+	last_beaten = ""
+	for id in LEVELS:   # a save from before this was kept: the furthest level
+		if is_cleared(id):
+			last_beaten = id
+	if LEVELS.has(data.get("last_beaten", "")):
+		last_beaten = data.last_beaten

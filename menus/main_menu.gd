@@ -18,7 +18,7 @@ const MENU_HOVER: AudioStream = preload("res://assets/art/SFX/option hover.wav")
 func _ready() -> void:
 	AudioManager.play_music.emit(menu_music)
 	# The menu's song comes back when a record ends, or when the collection closes with none on.
-	AudioManager.record_ended.connect(_play_menu_music)
+	AudioManager.music_ended.connect(_play_menu_music)
 	collection.visibility_changed.connect(func() -> void:
 		if not collection.visible:
 			_play_menu_music())

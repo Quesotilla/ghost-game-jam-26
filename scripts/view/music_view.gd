@@ -23,6 +23,9 @@ extends PropView
 @export var wakes: Array[StringName] = []
 ## The song it plays while possessed (the room's RoomAudio plays it). Empty = keep the room's music.
 @export var track: AudioStream
+## A short clip played once when the ghost starts it (a lick on the band's instruments). Plays over
+## the room's music. Empty = none.
+@export var sound: AudioStream
 
 var _playing := false
 var _time := 0.0
@@ -48,6 +51,10 @@ func show_state(state: Dictionary, duration: float) -> void:
 	_playing = state.get("playing", false)
 	if was != _playing and not Engine.is_editor_hint():
 		Sim.music_changed.emit(sim_id, _playing)
+		if sound and _playing and Sim.last_change == &"turn":
+			AudioManager.play_sfx.emit(sound, 1.0, false)
+		elif sound and Sim.last_change != &"turn":
+			AudioManager.stop_sfx.emit(sound)   # rewound or reset: it never happened
 	queue_redraw()
 
 

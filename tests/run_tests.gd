@@ -825,6 +825,8 @@ func test_jazz_club_solution() -> void:
 	await process_frame
 	await _wait_cutscenes(room)
 	var band := [&"Musician_trumpet", &"Musician_bass", &"Musician_sax"]
+	for id in ["Trumpet", "Sax", "Bass", "Piano"]:
+		check(room.get_node("Entities/" + id).sound != null, "%s has its clip" % id)
 	check(sim.started and sim.ghost.abilities.has(&"possess"), "jazz club started, ghost can Possess")
 	check(room.get_node("HUD").visible, "HUD shown in game even though it's hidden in the editor")
 	check(sim.entities.Record.hidden and sim.item_at(sim.entities.Record.cell) == &"", "record hidden at the start")
@@ -1290,6 +1292,37 @@ func test_playtest_fixes() -> void:
 	check(audio._current.stream == song, "the street doesn't talk over the record")
 	audio._on_music_player_finished(audio._current)
 	check(audio.record_slot == -1 and audio._current != null and audio._current.stream != song, "the street's music is back when it ends")
+	# The last level beaten leaves its song playing until the next one is beaten.
+	levels.reset_progress()
+	for id in ["shop", "jazz_club", "theater", "hotel_lobby"]:
+		levels.go_to(levels.LEVELS[id].scene)
+		await _frames(4)
+		await _wait_cutscenes(current_scene)
+		var before: AudioStream = levels.last_song()
+		if before:
+			check(audio._current.stream == before, "%s: the last level's song plays" % id)
+		if id == "jazz_club":
+			for m in [&"Musician_trumpet", &"Musician_bass", &"Musician_sax"]:
+				sim.entities[m].asleep = false
+			sim.do_turn(&"wait")
+			check(audio._current.stream == current_scene.get_node("RoomAudio").band_music, "the band's song starts")
+		sim.room_won.emit(&"Door")
+		await _frames(2)
+		var won: AudioStream = levels.record_song(id)
+		check(won != null and levels.last_song() == won and audio._current.stream == won, "%s: its own song once it's beaten" % id)
+		levels.go_to(levels.STREET)
+		await _frames(4)
+		await _wait_cutscenes(current_scene)
+		check(audio._current.stream == won, "%s: and on the street" % id)
+		audio._on_music_player_finished(audio._current)
+		check(audio._current != null and audio._current.stream == won, "%s: over and over" % id)
+	check(levels.unlocked_records().size() == 4, "four records found")
+	var kept: Dictionary = levels.save()
+	levels.load_data(kept)
+	check(levels.last_beaten == "hotel_lobby", "remembered in the save")
+	kept.erase("last_beaten")
+	levels.load_data(kept)
+	check(levels.last_beaten == "hotel_lobby", "worked out for an older save")
 	levels.go_to(levels.LEVELS.penthouse.scene)
 	await _frames(4)
 	menu = current_scene.get_node("HUD/PauseMenu")
@@ -1306,6 +1339,7 @@ func test_playtest_fixes() -> void:
 	check(sim.result == &"won" and overlay._ending != null and overlay._ending.visible and not overlay._panel.visible, "the ending shows")
 	check(overlay._ending._words.visible and root.get_node("Dialog").is_busy(), "with its buttons, and the room's keys off")
 	check(audio._current.stream == levels.record_song("penthouse"), "the last record plays")
+	check(levels.unlocked_records().size() == 13, "every song unlocked at the end")
 	overlay._ending._again.pressed.emit()
 	check(not overlay._ending.visible and sim.result == &"" and not root.get_node("Dialog").is_busy(), "Play again starts the room over")
 	current_scene.queue_free()

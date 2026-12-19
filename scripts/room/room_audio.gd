@@ -7,7 +7,9 @@ extends Node
 ## undoes the band waking also undoes their song:
 ##   1. the band's song once everyone in `band` is awake (the jazz club),
 ##   2. else the `track` of a gramophone or radio that's playing,
-##   3. else the room's `music` (empty = silence).
+##   3. else the song of the last level beaten (LevelManager.last_song), over and over,
+##   4. else the room's `music` (empty = silence).
+## A record playing from the collection goes over all of them (AudioManager.play_record).
 
 const VOICES: Array[AudioStream] = [
 	preload("res://assets/art/SFX/female spooked Voice 1.wav"),
@@ -49,11 +51,14 @@ func _ready() -> void:
 	Sim.state_changed.connect(_on_state_changed)
 	Sim.turn_finished.connect(_on_turn_finished)
 	Sim.rewound.connect(func(_c: int) -> void: _sfx(rewind_sound); _update_music())
-	Sim.room_reset.connect(func() -> void: _sfx(reset_sound); _update_music())
+	Sim.room_reset.connect(func() -> void:
+		_sfx(reset_sound)
+		_update_music())
 	Sim.room_started.connect(_update_music)
+	Sim.room_won.connect(_update_music.unbind(1))   # beaten: this level's song takes over
 	Sim.room_won.connect(func(_d: StringName) -> void: _sfx(door_sound))
 	Sim.music_changed.connect(func(_id: StringName, _p: bool) -> void: _update_music())
-	AudioManager.record_ended.connect(_update_music)
+	AudioManager.music_ended.connect(_update_music)
 	Sim.ability_gained.connect(func(_a: StringName) -> void: _sfx(power_sound))
 
 
@@ -92,6 +97,9 @@ func _update_music() -> void:
 	if not Sim.started:
 		return
 	var song := music
+	var last := LevelManager.last_song()
+	if last and not (last == band_music and not band.is_empty()):   # not the band's own song while they sleep
+		song = last
 	var source := _playing_track()
 	if source:
 		song = source
