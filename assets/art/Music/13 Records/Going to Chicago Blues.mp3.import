@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cgyh6yi6beasp"
+path="res://.godot/imported/Going to Chicago Blues.mp3-4fe5a714996be6fd92795257c2dc26ca.mp3str"
+
+[deps]
+
+source_file="res://assets/art/Music/13 Records/Going to Chicago Blues.mp3"
+dest_files=["res://.godot/imported/Going to Chicago Blues.mp3-4fe5a714996be6fd92795257c2dc26ca.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

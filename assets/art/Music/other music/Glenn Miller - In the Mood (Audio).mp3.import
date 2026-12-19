@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cqpqbho7u7oad"
+path="res://.godot/imported/Glenn Miller - In the Mood (Audio).mp3-236d023b202c4ab68b26cbf71c400fa0.mp3str"
+
+[deps]
+
+source_file="res://assets/art/Music/other music/Glenn Miller - In the Mood (Audio).mp3"
+dest_files=["res://.godot/imported/Glenn Miller - In the Mood (Audio).mp3-236d023b202c4ab68b26cbf71c400fa0.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

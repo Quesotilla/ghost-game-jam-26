@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bsbwviiskvsut"
+path="res://.godot/imported/Bessie Smith - Down Hearted Blues (Audio).mp3-dd57dfb299f12814cd63373455d72d40.mp3str"
+
+[deps]
+
+source_file="res://assets/art/Music/13 Records/Bessie Smith - Down Hearted Blues (Audio).mp3"
+dest_files=["res://.godot/imported/Bessie Smith - Down Hearted Blues (Audio).mp3-dd57dfb299f12814cd63373455d72d40.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

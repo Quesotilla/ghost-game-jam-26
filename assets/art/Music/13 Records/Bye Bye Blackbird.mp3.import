@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dle741oyyp7rq"
+path="res://.godot/imported/Bye Bye Blackbird.mp3-d2c0d373d9b0530ee9f4cee801a0110e.mp3str"
+
+[deps]
+
+source_file="res://assets/art/Music/13 Records/Bye Bye Blackbird.mp3"
+dest_files=["res://.godot/imported/Bye Bye Blackbird.mp3-d2c0d373d9b0530ee9f4cee801a0110e.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

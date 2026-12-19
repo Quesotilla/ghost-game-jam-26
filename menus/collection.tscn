@@ -4,21 +4,27 @@
 [ext_resource type="Script" uid="uid://c4asvtibvar6o" path="res://menus/collection.gd" id="2_2ofg2"]
 [ext_resource type="Theme" uid="uid://ck6kntq3bkxp8" path="res://assets/theme/menu_theme.tres" id="3_a7ttq"]
 [ext_resource type="Texture2D" uid="uid://ebmrfrslpr5x" path="res://assets/art/UI_Record_Player.png" id="3_go7fh"]
-[ext_resource type="AudioStream" uid="uid://3q3rhppo2q4n" path="res://assets/art/Music/Beethoven - Moonlight Sonata.mp3" id="3_u5fbn"]
+[ext_resource type="AudioStream" uid="uid://3q3rhppo2q4n" path="res://assets/art/Music/13 Records/Beethoven - Moonlight Sonata.mp3" id="3_u5fbn"]
 [ext_resource type="Texture2D" uid="uid://dj8vg5isrlv3u" path="res://assets/art/UI_Arm.png" id="4_a7ttq"]
 [ext_resource type="Texture2D" uid="uid://x5dnsmvx6q7m" path="res://assets/art/UI_Record_Green.png" id="4_gd5vn"]
-[ext_resource type="AudioStream" uid="uid://dle741oyyp7rq" path="res://assets/art/Music/Bye Bye Blackbird.mp3" id="4_rb5gm"]
+[ext_resource type="AudioStream" uid="uid://dle741oyyp7rq" path="res://assets/art/Music/13 Records/Bye Bye Blackbird.mp3" id="4_rb5gm"]
 [ext_resource type="Texture2D" uid="uid://2j6pogbx31sc" path="res://assets/art/UI_Record.png" id="5_awr8v"]
 [ext_resource type="Texture2D" uid="uid://bp5tsmggj0k0b" path="res://assets/art/UI_Record_Light_Blue.png" id="5_lw1yb"]
-[ext_resource type="AudioStream" uid="uid://dji55xefthm8h" path="res://assets/art/Music/Canon in D.mp3" id="5_oe4od"]
-[ext_resource type="AudioStream" uid="uid://s1rtleo78hif" path="res://assets/art/Music/Erik Satie - Gymnopédie No.1.mp3" id="6_2lvau"]
+[ext_resource type="AudioStream" uid="uid://dji55xefthm8h" path="res://assets/art/Music/13 Records/Canon in D.mp3" id="5_oe4od"]
+[ext_resource type="AudioStream" uid="uid://s1rtleo78hif" path="res://assets/art/Music/13 Records/Erik Satie - Gymnopédie No.1.mp3" id="6_2lvau"]
 [ext_resource type="Texture2D" uid="uid://bhw7fsrsmk2c3" path="res://assets/art/UI_cover.png" id="6_ldxwo"]
 [ext_resource type="Texture2D" uid="uid://c8a5fo53wfs1k" path="res://assets/art/UI_Record_Light_Green.png" id="6_u5fbn"]
 [ext_resource type="Texture2D" uid="uid://xtqvj3kd36vh" path="res://assets/art/UI_Record_Purple.png" id="7_rb5gm"]
-[ext_resource type="AudioStream" uid="uid://bt6yi85myejht" path="res://assets/art/Music/Fats Waller - Aint Misbehavin.mp3" id="7_t2bq5"]
-[ext_resource type="AudioStream" uid="uid://bugu7e3r2mct8" path="res://assets/art/Music/I Dont Want to Set the World on Fire.mp3" id="8_ldu7n"]
+[ext_resource type="AudioStream" uid="uid://bt6yi85myejht" path="res://assets/art/Music/13 Records/Fats Waller - Aint Misbehavin.mp3" id="7_t2bq5"]
+[ext_resource type="AudioStream" uid="uid://bugu7e3r2mct8" path="res://assets/art/Music/13 Records/I Dont Want to Set the World on Fire.mp3" id="8_ldu7n"]
 [ext_resource type="Texture2D" uid="uid://l5l5yjvko4du" path="res://assets/art/UI_Record_Red.png" id="8_oe4od"]
-[ext_resource type="AudioStream" uid="uid://dvfaifmaahxup" path="res://assets/art/Music/Louis Armstrong - West End Blues.mp3" id="9_6u73o"]
+[ext_resource type="AudioStream" uid="uid://dvfaifmaahxup" path="res://assets/art/Music/13 Records/Louis Armstrong - West End Blues.mp3" id="9_6u73o"]
+[ext_resource type="AudioStream" uid="uid://bsbwviiskvsut" path="res://assets/art/Music/13 Records/Bessie Smith - Down Hearted Blues (Audio).mp3" id="10_vg78s"]
+[ext_resource type="AudioStream" uid="uid://c8g7w3bs86frp" path="res://assets/art/Music/13 Records/SING, SING, SING BY BENNY GOODMAN.mp3" id="11_rln4k"]
+[ext_resource type="AudioStream" uid="uid://coi65knu4ufb1" path="res://assets/art/Music/13 Records/1939 HITS ARCHIVE Cherokee - Charlie Barnet.mp3" id="12_mf78k"]
+[ext_resource type="AudioStream" uid="uid://cgyh6yi6beasp" path="res://assets/art/Music/13 Records/Going to Chicago Blues.mp3" id="13_mf78k"]
+[ext_resource type="AudioStream" uid="uid://m0pb6re43t48" path="res://assets/art/Music/13 Records/Ko-Ko.mp3" id="13_xio7s"]
+[ext_resource type="AudioStream" uid="uid://c06cflhetntyc" path="res://assets/art/Music/13 Records/Minor Swing - Quintette du Hot Club de France (Django Reinhardt) (1937) (photos by Brassaï).mp3" id="14_xio7s"]
 
 [node name="Collection" type="Control" unique_id=255487933]
 layout_mode = 3
@@ -29,8 +35,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_2ofg2")
 script = ExtResource("2_2ofg2")
-record_titles = Array[String](["Moonlight Sonata", "Bye Bye Blackbird", "Canon in D", "Gymnopédie", "Ain't Misbehavin'", "I Don't Want To Set The World On Fire", "West End Blues", "", "", "", "", "", ""])
-record_music = Array[AudioStream]([ExtResource("3_u5fbn"), ExtResource("4_rb5gm"), ExtResource("5_oe4od"), ExtResource("6_2lvau"), ExtResource("7_t2bq5"), ExtResource("8_ldu7n"), ExtResource("9_6u73o"), null, null, null, null, null, null, null])
+record_titles = Array[String](["Moonlight Sonata", "Bye Bye Blackbird", "Canon in D", "Gymnopédie", "Ain't Misbehavin'", "I Don't Want To Set The World On Fire", "West End Blues", "Down Hearted Blues", "Sing, Sing, Sing", "Cherokee", "Going to Chicago Blues", "Minor Swing", "Ko-Ko"])
+record_music = Array[AudioStream]([ExtResource("3_u5fbn"), ExtResource("4_rb5gm"), ExtResource("5_oe4od"), ExtResource("6_2lvau"), ExtResource("7_t2bq5"), ExtResource("8_ldu7n"), ExtResource("9_6u73o"), ExtResource("10_vg78s"), ExtResource("11_rln4k"), ExtResource("12_mf78k"), ExtResource("13_mf78k"), ExtResource("14_xio7s"), ExtResource("13_xio7s")])
 
 [node name="Background" type="ColorRect" parent="." unique_id=1591605599]
 layout_mode = 1
