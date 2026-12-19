@@ -50,7 +50,7 @@ alignment = 1
 [node name="Title" type="Label" parent="MC/VB" unique_id=1719312371]
 layout_mode = 2
 size_flags_horizontal = 0
-text = "Rythym & Boos"
+text = "Rhythm & Boos"
 
 [node name="PC" type="PanelContainer" parent="MC/VB" unique_id=2064812277]
 layout_mode = 2

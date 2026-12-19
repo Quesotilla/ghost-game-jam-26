@@ -15,7 +15,7 @@ What did the tester try first, and what did they expect to happen? (The lobby st
 
 **3. The title on the main menu says "Rythym & Boos".** The usual spelling is "Rhythm". Typo, or on purpose?
 
->
+> Sam: typo. Fixed.
 
 **4. B-sides: in or out for the jam?** Nothing can open the shop's second record yet, and the theater's
 bottom-right door opens onto an unfinished room once you have Poltergeist.
