@@ -28,9 +28,9 @@
 			"show": "until_cleared",
 			"steps": [
 				{"camera_to": "Ropework", "time": 1.0},
-				{"say": "The ropes have power now. Looks like there's a gear missing."},
+				{"say": "Looks like there's still a gear missing from the ropes."},
 				{"camera_to": "LightBoard", "time": 1.2},
-				{"say": "And so does the light board."},
+				{"say": "At least the light board has power now."},
 				{"camera_back": true}
 			]
 		},
