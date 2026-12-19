@@ -6,9 +6,9 @@
 			"show": "until_cleared",
 			"steps": [
 				{"camera_to": "Elevator"},
-				{"say": "That elevator goes all the way up. But that clerk never looks away from the red carpet."},
+				{"say": "That elevator goes all the way up, but that clerk never looks away from the red carpet."},
 				{"camera_back": true},
-				{"say": ["Hm. I feel stronger in here.", "I wonder if I can move that?"]}
+				{"say": ["Hm. I feel stronger in here.", "I wonder if I can move that luggage cart?"]}
 			]
 		}
 	]
