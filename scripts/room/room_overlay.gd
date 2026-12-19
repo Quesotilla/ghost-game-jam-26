@@ -18,6 +18,9 @@ extends Control
 var _note_tween: Tween
 var _onward: Button   # "Ride the elevator up", next to "Back to the street"
 
+const ENDING := preload("res://scenes/ui/ending_screen.tscn")
+var _ending: EndingScreen   # made when the last level is won
+
 signal _floor_picked(level: String)
 
 
@@ -61,7 +64,8 @@ func _refresh() -> void:
 	if Sim.result == &"lost":
 		_on_lost(Sim.lost_item())
 	else:
-		_panel.visible = Sim.result == &"won" and not _in_hub()
+		_panel.visible = Sim.result == &"won" and not _in_hub() \
+			and LevelManager.current_level_id() != LevelManager.LAST_LEVEL
 
 
 ## On the street a door just leads into a building: no "room cleared" screen.
@@ -99,6 +103,12 @@ func _on_lost(item: StringName) -> void:
 
 func _on_won(_door: StringName) -> void:
 	if _in_hub():
+		return
+	if LevelManager.current_level_id() == LevelManager.LAST_LEVEL:
+		if _ending == null:
+			_ending = ENDING.instantiate()
+			add_child(_ending)
+		_ending.play()
 		return
 	# The theater: let the curtains close before the end screen comes up.
 	var curtains := get_tree().get_first_node_in_group(&"curtains")

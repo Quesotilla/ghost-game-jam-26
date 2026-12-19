@@ -1296,6 +1296,18 @@ func test_playtest_fixes() -> void:
 	menu.open()
 	check(not menu._leave.visible, "a level that isn't beaten can't be left")
 	menu.close()
+	# Winning the last level: the ending screen, with the last record playing.
+	load("res://scripts/ui/ending_screen.gd").fast = true
+	sim.give_item(&"Record", SimWorld.GHOST_ID)
+	sim.ghost.cell = sim.entities.Finish.cell + Vector2i.LEFT
+	sim.do_turn(&"move_right")
+	await _frames(12)
+	var overlay: Node = current_scene.get_node("HUD/RoomOverlay")
+	check(sim.result == &"won" and overlay._ending != null and overlay._ending.visible and not overlay._panel.visible, "the ending shows")
+	check(overlay._ending._words.visible and root.get_node("Dialog").is_busy(), "with its buttons, and the room's keys off")
+	check(audio._current.stream == levels.record_song("penthouse"), "the last record plays")
+	overlay._ending._again.pressed.emit()
+	check(not overlay._ending.visible and sim.result == &"" and not root.get_node("Dialog").is_busy(), "Play again starts the room over")
 	current_scene.queue_free()
 	await _frames(2)
 	levels.reset_progress()
