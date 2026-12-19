@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/ending_screen.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/art/penthouse/ending_384x216.png" id="art"]
+[ext_resource type="Theme" path="res://assets/theme/menu_theme.tres" id="theme"]
+[ext_resource type="PackedScene" path="res://menus/credits.tscn" id="credits"]
+
+[node name="EndingScreen" type="CanvasLayer"]
+layer = 40
+script = ExtResource("script")
+
+[node name="Black" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.02, 0.04, 1)
+
+[node name="Picture" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("art")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Title" type="Label" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 12.0
+offset_bottom = 90.0
+theme = ExtResource("theme")
+theme_override_colors/font_color = Color(0.96, 0.87, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.07, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+text = "The End"
+
+[node name="Words" type="VBoxContainer" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -104.0
+offset_bottom = -8.0
+theme_override_constants/separation = 0
+alignment = 1
+
+[node name="Line" type="Label" parent="Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("theme")
+theme_override_colors/font_color = Color(0.55, 0.85, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.07, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+text = "There it is. That's my song."
+
+[node name="Thanks" type="Label" parent="Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("theme")
+theme_override_colors/font_color = Color(0.93, 0.89, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.07, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+text = "Thanks for playing!"
+
+[node name="Buttons" type="HBoxContainer" parent="Words"]
+layout_mode = 2
+theme_override_constants/separation = 36
+alignment = 1
+
+[node name="AgainButton" type="Button" parent="Words/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("theme")
+theme_override_font_sizes/font_size = 24
+text = "Play again"
+
+[node name="CreditsButton" type="Button" parent="Words/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("theme")
+theme_override_font_sizes/font_size = 24
+text = "Credits"
+
+[node name="StreetButton" type="Button" parent="Words/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("theme")
+theme_override_font_sizes/font_size = 24
+text = "Back to the street"
+
+[node name="MenuButton" type="Button" parent="Words/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme = ExtResource("theme")
+theme_override_font_sizes/font_size = 24
+text = "Main menu"
+
+[node name="Credits" parent="." instance=ExtResource("credits")]
+visible = false

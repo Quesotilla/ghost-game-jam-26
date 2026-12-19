@@ -78,7 +78,7 @@ It still solves the room, but skips the twist in step 7.
 ## Still to do
 
 - [ ] Playtest it, and write the Esc menu's answer text in `data/help.json`
-- [ ] The ending: the last line at the gramophone, the guests dancing, credits
+- [x] The ending: full-screen picture, the last line, credits button (`scenes/ui/ending_screen.tscn`)
 - [ ] **John:** a party song, and the song on the last record
 
 ## If time runs short, cut in this order

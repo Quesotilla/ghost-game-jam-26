@@ -31,6 +31,8 @@ const LEVELS := {
 	"penthouse": {"num": 5, "scene": "res://scenes/rooms/penthouse.tscn", "street_spot": &"FromHotel", "record": 8},
 }
 const FIRST_LEVEL := "shop"
+## Winning this one ends the game: the ending screen instead of "Record recovered!".
+const LAST_LEVEL := "penthouse"
 ## A level reached through another one, by the same street door.
 const UPSTAIRS := {"hotel_lobby": "penthouse"}
 ## Seconds to let the ghost's last step play before the next room loads.
@@ -49,6 +51,7 @@ var visited: Array[String] = []
 
 var _entry_waypoint: StringName = &""
 var _record_titles: Array[String] = []
+var _record_songs: Array[AudioStream] = []
 var _hub_memory: Dictionary = {}   # scene path -> Sim entities when the ghost left it
 var _back_from_level := false
 var _exit_door: Dictionary = {}    # the door a level was cleared by, for leave_level()
@@ -154,12 +157,28 @@ func unlocked_records() -> Array[int]:
 func record_title(level_id: String, b_side := false) -> String:
 	if not LEVELS.has(level_id):
 		return ""
-	if _record_titles.is_empty():
-		var c: Node = load(COLLECTION).instantiate()   # the titles are set in that scene
-		_record_titles = c.record_titles.duplicate()
-		c.free()
+	_read_collection()
 	var slot: int = LEVELS[level_id].record + (1 if b_side else 0)
 	return _record_titles[slot] if slot < _record_titles.size() else ""
+
+
+## The song itself, for a level's A-side record, or null.
+func record_song(level_id: String) -> AudioStream:
+	if not LEVELS.has(level_id):
+		return null
+	_read_collection()
+	var slot: int = LEVELS[level_id].record
+	return _record_songs[slot] if slot < _record_songs.size() else null
+
+
+## The titles and songs are set in the collection's scene.
+func _read_collection() -> void:
+	if not _record_titles.is_empty():
+		return
+	var c: Node = load(COLLECTION).instantiate()
+	_record_titles = c.record_titles.duplicate()
+	_record_songs = c.record_music.duplicate()
+	c.free()
 
 
 ## The level the door that cleared this room leads straight on to (the lobby's elevator), or "".

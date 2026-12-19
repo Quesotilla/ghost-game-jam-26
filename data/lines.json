@@ -34,6 +34,15 @@
 		"ride_up": "Ride the elevator up",
 		"floor_title": "Which floor?"
 	},
+	"ending": {
+		"title": "The End",
+		"line": "There it is. That's my song.",
+		"thanks": "Thanks for playing! Turns: {turns}",
+		"play_again": "Play again",
+		"credits": "Credits",
+		"street": "Back to the street",
+		"main_menu": "Main menu"
+	},
 	"floors": {
 		"hotel_lobby": "Lobby",
 		"penthouse": "Penthouse"

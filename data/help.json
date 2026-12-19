@@ -13,27 +13,59 @@
 		"shop": {
 			"name": "The record shop",
 			"nudge": "Get to your record before the customer walks out with it. If she beats you to it, rewind: she steps back, and you stay right where you are.",
-			"answer": "Sam: write the answer here."
+			"answer": [
+				"Walk to the record on the stand and press Q until the record is back.",
+				"Or follow the customer to the counter and spook her when she puts it down.",
+				"Or scare her after she buys the record. It's fragile, so don't scare her before it's wrapped."
+			]
 		},
 		"jazz_club": {
 			"name": "The jazz club",
 			"nudge": "The stagehand won't leave his door. Something loud might pull him away. And musicians wake up to the sound of their own instruments.",
-			"answer": "Sam: write the answer here."
+			"answer": [
+				"Go to the piano and play it.",
+				"Get backstage before the stagehand gets back.",
+				"Wake up the band members by playing their instruments.",
+				"Leave with the band members."
+			]
 		},
 		"theater": {
 			"name": "The theater",
-			"nudge": "Sam: write the nudge here.",
-			"answer": "Sam: write the answer here."
+			"nudge": "Start the show to get the record.",
+			"answer": [
+				"Get a ticket and enter the auditorium.",
+				"Pick up the record, then go through the vent.",
+				"Turn on the lights.",
+				"Pick up the gear and add it to the rope box.",
+				"Use the usher to get the janitor to move.",
+				"Spook the usher by the door.",
+				"Play the gramophone, then turn on the light behind the other usher.",
+				"Get on stage, take your record and go to the spotlight."
+			]
 		},
 		"hotel_lobby": {
 			"name": "The hotel lobby",
-			"nudge": "Sam: write the nudge here.",
-			"answer": "Sam: write the answer here."
+			"nudge": "You need to get the clerk to move.",
+			"answer": [
+				"Pick up the record.",
+				"Go to the main lobby with the sleeping people and play the radio.",
+				"Move the radio to the middle of the room.",
+				"Scare people on the red carpet.",
+				"While the clerk is walking to the commotion, walk toward him. Block him and press Q until he makes a path.",
+				"Move around him and get to the elevator."
+			]
 		},
 		"penthouse": {
 			"name": "The penthouse",
 			"nudge": "Start with the maid: she has the alarm key, and a rewind moves her but not you. The alarm box has to lose its power before the key does anything. And the collector only leaves his post for music.",
-			"answer": "Sam: write the answer here."
+			"answer": [
+				"Go to the maid. Rewind time to bring her back in range, then spook her and pick up the key.",
+				"Go to the room with the suitcases and turn off the power.",
+				"Go through the vent and turn off the alarm.",
+				"Go to the dinner party and move the radio to the middle of the hallway. You will need to scare the people more than once.",
+				"Turn on the radio in the hallway and get past the collector.",
+				"When you have the record, take it to the gramophone. The end!"
+			]
 		}
 	}
 }
