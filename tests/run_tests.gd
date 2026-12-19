@@ -1360,6 +1360,13 @@ func test_pause_menu() -> void:
 	check(menu._level_box.get_child_count() == 1, "help lists the one level visited")
 	menu._show_level("shop")
 	check(menu._level_text.text != "" and menu._answer_button.visible, "nudge and answer button")
+	menu._answer_button.pressed.emit()
+	check(menu._answer.text.begins_with("- ") and menu._answer.text.count("\n") == 2, "the answer is a bullet list")
+	for id in levels.LEVELS:
+		var info: Dictionary = menu._help_data.levels[id]
+		check(not str(info.nudge).contains("Sam:") and info.answer is Array and not info.answer.is_empty(), "%s has help text" % id)
+	menu._help_back()
+	check(menu._help.visible and menu._level_box.visible, "Back goes to the rules first")
 	menu._show_main()
 	menu._open_collection()
 	check(menu._collection.visible and menu._collection.is_record_unlocked(0) and not menu._collection.is_record_unlocked(6),
