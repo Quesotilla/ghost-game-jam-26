@@ -49,8 +49,15 @@ func _ready() -> void:
 	Sim.state_changed.connect(_on_state_changed)
 	Sim.turn_finished.connect(_on_turn_finished)
 	Sim.rewound.connect(func(_c: int) -> void: _sfx(rewind_sound); _update_music())
-	Sim.room_reset.connect(func() -> void: _sfx(reset_sound); _update_music())
+	Sim.room_reset.connect(func() -> void:
+		_sfx(reset_sound)
+		if not band.is_empty():
+			AudioManager.drop_carried()   # Play again: they're back asleep
+		_update_music())
+	if not band.is_empty():
+		AudioManager.drop_carried()   # the band is asleep again in here
 	Sim.room_started.connect(_update_music)
+	Sim.room_won.connect(_carry_band_song.unbind(1))
 	Sim.room_won.connect(func(_d: StringName) -> void: _sfx(door_sound))
 	Sim.music_changed.connect(func(_id: StringName, _p: bool) -> void: _update_music())
 	AudioManager.record_ended.connect(_update_music)
@@ -101,6 +108,12 @@ func _update_music() -> void:
 		AudioManager.play_music.emit(song, music_fade)
 	else:
 		AudioManager.stop_music.emit(music_fade)
+
+
+## Leaving with the whole band: their song follows the ghost out until it ends.
+func _carry_band_song() -> void:
+	if not band.is_empty() and band_music and Sim.all_awake(band):
+		AudioManager.carry_song()
 
 
 ## The track of a playing gramophone or radio in this room, or null.

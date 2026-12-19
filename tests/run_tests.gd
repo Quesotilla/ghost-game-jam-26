@@ -1292,6 +1292,25 @@ func test_playtest_fixes() -> void:
 	check(audio._current.stream == song, "the street doesn't talk over the record")
 	audio._on_music_player_finished(audio._current)
 	check(audio.record_slot == -1 and audio._current != null and audio._current.stream != song, "the street's music is back when it ends")
+	# The band's song follows the ghost out of the jazz club until it ends.
+	levels.go_to(levels.LEVELS.jazz_club.scene)
+	await _frames(4)
+	await _wait_cutscenes(current_scene)
+	var blues: AudioStream = current_scene.get_node("RoomAudio").band_music
+	for id in [&"Musician_trumpet", &"Musician_bass", &"Musician_sax"]:
+		sim.entities[id].asleep = false
+	sim.do_turn(&"wait")
+	check(audio._current != null and audio._current.stream == blues, "the band's song starts")
+	sim.room_won.emit(&"Door")
+	await _frames(2)
+	for scene in [levels.STREET, levels.LEVELS.theater.scene, levels.LEVELS.shop.scene]:
+		levels.go_to(scene)
+		await _frames(4)
+		await _wait_cutscenes(current_scene)
+		sim.do_turn(&"wait")
+		check(audio._current != null and audio._current.stream == blues, "the band's song plays on in %s" % scene.get_file())
+	audio._on_music_player_finished(audio._current)
+	check(not audio.carrying and audio._current.stream == current_scene.get_node("RoomAudio").music, "then the room's own music")
 	levels.go_to(levels.LEVELS.penthouse.scene)
 	await _frames(4)
 	menu = current_scene.get_node("HUD/PauseMenu")

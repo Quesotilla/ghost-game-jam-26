@@ -67,6 +67,7 @@ func _ready() -> void:
 
 func new_game() -> void:
 	AudioManager.stop_record()
+	AudioManager.drop_carried()
 	reset_progress()
 	go_to(LEVELS[FIRST_LEVEL].scene)
 

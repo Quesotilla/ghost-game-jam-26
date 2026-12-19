@@ -69,6 +69,7 @@ func play() -> void:
 		return
 	var song := LevelManager.record_song(LevelManager.current_level_id())
 	if song:
+		AudioManager.drop_carried()
 		AudioManager.play_music.emit(song, 1.0)
 	await _fade_in(_picture, 1.8)
 	await _fade_in(_title, 0.8)

@@ -6,7 +6,7 @@ signal stop_music(fade_duration: float)
 signal play_sfx(stream: AudioStream, custom_pitch: float, variance: bool)
 signal stop_sfx(stream: AudioStream)
 signal stop_all_sfx()
-## A record from the collection played to its end.
+## A record from the collection, or a carried song, played to its end.
 signal record_ended()
 signal set_bus_volume(bus_name: String, volume_percent: float)
 
@@ -28,6 +28,8 @@ var playlist_active: bool = false
 
 ## Collection slot of the record that's playing, or -1.
 var record_slot := -1
+## A level's song that plays on after the ghost has left (see carry_song).
+var carrying := false
 var _current: AudioStreamPlayer   # the one playing or fading in; null = silence
 var _fade: Tween
 
@@ -85,8 +87,9 @@ func _on_music_player_finished(player: AudioStreamPlayer) -> void:
 	if player != _current:
 		return
 	_current = null
-	if record_slot != -1:
-		record_slot = -1   # the record has played to its end
+	if record_slot != -1 or carrying:
+		record_slot = -1   # it has played to its end
+		carrying = false
 		record_ended.emit()
 		return
 	if not playlist_active or current_playlist.is_empty():
@@ -97,11 +100,11 @@ func _on_music_player_finished(player: AudioStreamPlayer) -> void:
 	_play_current_playlist_track(2.0) # 2-second fade between course tracks
 
 func _on_play_music(stream: AudioStream, fade_duration: float = 1.0) -> void:
-	if stream and record_slot == -1:
+	if stream and record_slot == -1 and not carrying:
 		_fade_to(stream, fade_duration)
 
 func _on_stop_music(fade_duration: float = 1.0) -> void:
-	if record_slot != -1:
+	if record_slot != -1 or carrying:
 		return
 	playlist_active = false
 	current_playlist.clear()
@@ -111,8 +114,18 @@ func _on_stop_music(fade_duration: float = 1.0) -> void:
 ## A record from the collection. It plays on through every room and menu, instead of their own
 ## music, until it's taken off (stop_record) or ends (record_ended).
 func play_record(slot: int, stream: AudioStream) -> void:
+	carrying = false
 	record_slot = slot
 	_fade_to(stream, 1.0)
+
+## Whatever is playing now plays on through the street and the next levels, instead of their own
+## music, until it ends (the band's song, when they leave the jazz club with the ghost).
+func carry_song() -> void:
+	carrying = record_slot == -1 and _current != null
+
+## Let the next room or menu pick its own music again.
+func drop_carried() -> void:
+	carrying = false
 
 func stop_record() -> void:
 	if record_slot == -1:
