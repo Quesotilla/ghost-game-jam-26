@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cvcqca508654n"
+path="res://.godot/imported/saxaphone rift.wav-01fa798eee634ed37606163600b24f2c.sample"
+
+[deps]
+
+source_file="res://assets/art/SFX/saxaphone rift.wav"
+dest_files=["res://.godot/imported/saxaphone rift.wav-01fa798eee634ed37606163600b24f2c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
