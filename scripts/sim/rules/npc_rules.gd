@@ -50,7 +50,7 @@ func on_scared(sim: SimWorld, id: StringName, e: Dictionary, from_cell: Vector2i
 	var was_calm: bool = e.mood == &"calm"
 	if e.kind == &"guard":
 		e.mood = &"investigate"
-		e.timer = sim.balance.investigate_turns
+		e.timer = e.alert_turns if e.get("alert_turns", 0) > 0 else sim.balance.investigate_turns
 	else:
 		e.mood = &"flee"
 		e.timer = sim.balance.flee_turns
@@ -79,9 +79,10 @@ func take_turn(sim: SimWorld, id: StringName, e: Dictionary) -> void:
 				_step(sim, id, e, sim.step_toward(e.cell, e.threat))
 			_count_down(e)
 		_:
-			var music := _music_for(sim, e)
-			if music != SimWorld.OFF_MAP:
-				if _distance(e.cell, music) <= 1:
+			var source := _music_for(sim, e)
+			if source != &"":
+				var music: Vector2i = sim.entities[source].cell
+				if _distance(e.cell, music) <= sim.entities[source].get("listen_distance", 1):
 					e.facing = _dir_toward(e.cell, music, e.facing)
 				else:
 					_step(sim, id, e, sim.step_toward(e.cell, music))
@@ -107,17 +108,17 @@ func spread_panic(sim: SimWorld) -> void:
 				var o: Dictionary = sim.entities[other_id]
 				if other_id == id or o.get("mood") != &"flee":
 					continue
-				if sim.can_see(e.cell, o.cell, sim.balance.sight_range):
+				if sim.can_see(e.cell, o.cell, e.sight if e.get("sight", 0) > 0 else sim.balance.sight_range):
 					on_scared(sim, id, e, o.cell)
 					changed = true
 					break
 
 
-## The cell of the nearest playing music source this NPC can hear, or OFF_MAP.
-func _music_for(sim: SimWorld, e: Dictionary) -> Vector2i:
+## The nearest playing music source this NPC can hear (its id), or &"".
+func _music_for(sim: SimWorld, e: Dictionary) -> StringName:
 	if not e.follows_music:
-		return SimWorld.OFF_MAP
-	var best := SimWorld.OFF_MAP
+		return &""
+	var best: StringName = &""
 	var best_d := 1 << 30
 	for id in sim.order:
 		var m: Dictionary = sim.entities[id]
@@ -125,7 +126,7 @@ func _music_for(sim: SimWorld, e: Dictionary) -> Vector2i:
 			continue
 		var d := _distance(e.cell, m.cell)
 		if d <= m.radius and d < best_d:
-			best = m.cell
+			best = id
 			best_d = d
 	return best
 

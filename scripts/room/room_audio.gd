@@ -82,6 +82,11 @@ func _on_turn_finished(_turn: int) -> void:
 	_update_music()
 
 
+## Put the room's music back after something else played (the collection in the Escape menu).
+func refresh_music() -> void:
+	_update_music()
+
+
 func _update_music() -> void:
 	if not Sim.started:
 		return

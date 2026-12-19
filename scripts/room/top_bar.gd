@@ -6,11 +6,19 @@ extends PanelContainer
 
 const INK := Color(0.93, 0.89, 0.8)
 const DIM := Color(0.93, 0.89, 0.8, 0.6)
+const PIP := 18.0   # px from one rewind dot to the next
 const CHARGE := Color(0.55, 0.85, 0.82)
 
-var _rewinds: Label
+var _rewinds: HBoxContainer
+var _rewinds_before: Label
+var _rewinds_after: Label
+var _pips: Control
+var _charges := 0
 var _powers: Label
 var _goal: Label
+var _held: HBoxContainer
+var _held_icon: TextureRect
+var _held_name: Label
 
 
 func _ready() -> void:
@@ -32,8 +40,30 @@ func _ready() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override(&"separation", 24)
 	rows.add_child(top)
-	_rewinds = _label(20, CHARGE)
+	# The charges are drawn, not typed: the game's font has no dots, and a web build can't borrow
+	# them from the computer's fonts.
+	_rewinds = HBoxContainer.new()
+	_rewinds.add_theme_constant_override(&"separation", 6)
 	top.add_child(_rewinds)
+	_rewinds_before = _label(20, CHARGE)
+	_rewinds.add_child(_rewinds_before)
+	_pips = Control.new()
+	_pips.draw.connect(_draw_pips)
+	_rewinds.add_child(_pips)
+	_rewinds_after = _label(20, CHARGE)
+	_rewinds.add_child(_rewinds_after)
+	_held = HBoxContainer.new()
+	_held.add_theme_constant_override(&"separation", 8)
+	_held.visible = false
+	top.add_child(_held)
+	_held_icon = TextureRect.new()
+	_held_icon.custom_minimum_size = Vector2(32, 0)
+	_held_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_held_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_held_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_held.add_child(_held_icon)
+	_held_name = _label(18, INK)
+	_held.add_child(_held_name)
 	_goal = _label(20, INK)
 	_goal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -66,12 +96,37 @@ func _refresh() -> void:
 	if room == null:
 		room = owner as Room
 	_goal.text = room.goal if room and room.show_goal else ""
+	_refresh_held()
+	_rewinds.visible = not Sim.ghost.is_empty()
 	if Sim.ghost.is_empty():
-		_rewinds.text = ""
 		_powers.text = ""
 		return
-	var n: int = Sim.ghost.charges
-	_rewinds.text = Lines.text("top_bar.rewinds",
-		{"charges": "●".repeat(n) + "○".repeat(maxi(0, Sim.balance.max_charges - n))})
+	_charges = Sim.ghost.charges
+	var parts := Lines.text("top_bar.rewinds").split("{charges}")
+	_rewinds_before.text = parts[0].strip_edges()
+	_rewinds_after.text = parts[1].strip_edges() if parts.size() > 1 else ""
+	_pips.custom_minimum_size = Vector2(maxi(_charges, Sim.balance.max_charges) * PIP, PIP)
+	_pips.queue_redraw()
 	var powers: Array = Sim.ghost.get("abilities", []).map(func(a: StringName) -> String: return String(a).capitalize())
 	_powers.text = Lines.text("top_bar.powers", {"powers": ", ".join(powers)}) if not powers.is_empty() else ""
+
+
+## Full = a rewind left, hollow = used up.
+func _draw_pips() -> void:
+	for i in maxi(_charges, Sim.balance.max_charges):
+		var at := Vector2((i + 0.5) * PIP, _pips.size.y / 2.0)
+		if i < _charges:
+			_pips.draw_circle(at, 7.0, CHARGE)
+		else:
+			_pips.draw_circle(at, 6.0, CHARGE, false, 2.0)
+
+
+## The ticket, the cog...: anything the ghost carries that isn't a record (he holds that himself).
+func _refresh_held() -> void:
+	var held: StringName = Sim.ghost.get("carrying", &"")
+	_held.visible = false
+	for view in get_tree().get_nodes_in_group(&"item_views"):
+		if view.sim_id == held and view.icon:
+			_held_icon.texture = view.icon
+			_held_name.text = Sim.item_name(held).trim_prefix("the ").capitalize()
+			_held.visible = true

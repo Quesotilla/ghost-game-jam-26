@@ -91,23 +91,37 @@ you can build a room before its art exists. Add a `Sprite2D` child named `Sprite
 |---|---|---|---|
 | `ghost.tscn` | G | The player. One per room. | **Start Abilities**: powers he already has here (for testing) |
 | `npc_customer.tscn` | ● | A person who walks a route and panics when scared | Route markers (see below), **Ignores Music** |
+| `npc_businessman.tscn`, `npc_old_lady.tscn`, `npc_bellhop.tscn`, `npc_newsboy.tscn`, `npc_janitor.tscn`, `npc_usher.tscn` | (art) | `npc_customer.tscn` with its own sprite | as customer. To change anyone's look, set **Sheet Walk** |
 | `npc_shopkeeper.tscn` | K | A **guard**: walks toward trouble instead of fleeing | **Is Guard** (already on) |
+| `npc_desk_clerk.tscn` | (art) | A guard who sees further and stays away longer | **Sight** (tiles), **Alert Turns** (both work on anyone; 0 = normal) |
 | `npc_buyer.tscn` | ● | A person who follows a script (the shop's buyer) | **Script File** |
 | `prop.tscn` | P | Any furniture or object | **Solid**, **Fragile**, **Blocks Sight**, **Light** |
 | `record_stack.tscn` | S | A fragile prop: a fleeing person knocks it over, then it blocks its tile | |
 | `light_prop.tscn` | L | A prop the ghost can push with **Poltergeist** | |
 | `window_display.tscn` | W | Display stand; put a record on the same tile | |
 | `item_record.tscn` | R | A record. Walk onto it to pick it up, or face it and press E | **Sealed** (can't be taken), **Glow**, **Appears When Awake** |
+| `hotel_lobby/luggage_cart.tscn` | (art) | A light prop: push it with **Poltergeist**; people can't get past it | |
+| `hotel_lobby/radio.tscn` | (art) | Music the ghost can also push. Guests follow it, but keep back so the ghost has room to push | **Radius**, **Listen Distance**, **Wakes**, **Light** |
+| `hotel_lobby/elevator.tscn` | (art) | `door_exit.tscn` drawn as an elevator (3 tiles wide, the middle one is the door) | as door |
 | `display_case.tscn` | C | Holds a sealed record (the B-side teaser) and shows a line when the ghost gets close | **Teaser Text**, **Teaser Range** |
 | `door_exit.tscn` | D | The way out. Walking onto it with the needed item wins the room | **Needs Item**, **Needs Awake** (sleepers that must be woken first), **Locked** / **Needs Cleared** (street doors), **Locked Note**, **Target Room** (empty = back to the street) |
 | `gramophone.tscn` | M | Music. The ghost plays it with **Possess** | **Radius**, **Play Turns**, **Needs Ability**, **Wakes** |
 | `piano.tscn` | P | Music that plays for a few turns (the jazz club's lure) | as gramophone |
 | `instrument.tscn` | I | A sleeper's own instrument. Possess it to wake them | **Wakes** (the sleepers' names). Radius 0: it pulls nobody over |
 | `npc_musician.tscn` | B | A band member, **asleep**. Awake, walks out by `band_leaves.json` | **Asleep**, **Script File** |
-| `npc_stagehand.tscn` | S | A guard who goes to music, and **holds his post** on a commotion | **Lured By Music**, **Holds Post**, **Post When Awake** + **New Post** |
+| `npc_musician_bass.tscn`, `npc_musician_trumpet.tscn`, `npc_musician_sax.tscn` | (art) | The band: `npc_musician.tscn` with each player's sprite | as musician |
+| `npc_stagehand.tscn` | (art) | A guard who goes to music, and **holds his post** on a commotion | **Lured By Music**, **Holds Post**, **Post When Awake** + **New Post** |
 | `npc_patron.tscn` | ● | A club patron; give them a table → bar route | Route markers |
 | `switch.tscn` | S | A lever. Press E facing it to open/close gates | **Targets** (gate node names), **Needs Ability** |
 | `gate.tscn` | = | A gate inside the room. Closed: blocks walking and sight | **Start Open** |
+| `theater/ticket.tscn`, `theater/cog.tscn` | (art) | Things to carry that aren't records. The top bar shows them | **Icon**, **Label** ("the cog") |
+| `theater/breaker_box.tscn`, `theater/ropework.tscn`, `theater/light_board.tscn` | (art) | `switch.tscn` with theater art. See [Switches that need something](#switches-that-need-something) | as switch |
+| `theater/door_left.tscn`, `theater/door_right.tscn` | (art) | `gate.tscn` drawn as a theater door (handle on that side). Put floor under both of its tiles, not a wall | as gate, plus **Needs Item** (walk into it carrying the ticket), **Opens With It**, **Blocked Note** |
+| `theater/padlock_gate.tscn`, `theater/stage_door.tscn` | (art) | Gates too. The padlock can sit on a thin-wall door, so even Phase won't open it until the switch does | as gate |
+| `theater/first_disk.tscn` | (art) | `ability_pickup.tscn` as a record that teaches Phase | as ability pickup |
+| `theater/spotlight.tscn` | (art) | `door_exit.tscn` as a spot on the stage: it lights up once he carries what it needs | as door |
+| `theater/prop_door.tscn` | (art) | A stage-set door he can push with **Poltergeist** | as light prop |
+| `theater/curtains.tscn` | (art) | Stage curtains: only a picture, so block the stage with gates. Place it directly under the room's root, at the stage's top-left corner. They close again when the room is won | **Opens With** (a switch), **Size Tiles** |
 | `ability_pickup.tscn` | Ps/Pg/Ph | Teaches the ghost a power when he moves onto it | **Ability** |
 | `waypoint.tscn` | ◇ | A named spot for NPC scripts (goes under **Waypoints**, not Entities) | its name |
 
@@ -145,7 +159,8 @@ While on alert he ignores music, so scaring someone undoes a music lure for a fe
 
 **Asleep.** A sleeper doesn't move, can't be scared and blocks their tile ("z" over their head). An
 instrument (any music piece) whose **Wakes** lists them wakes them when the ghost plays it. Awake,
-they follow their route or script. A rewind puts them back to sleep. A door's **Needs Awake** keeps
+they follow their route or script. A rewind puts them back to sleep. **Sheet Sleep** is how they
+look asleep (the businessman, old lady and patron have one, sitting), and **Sleep Offset** nudges it into the chair. A door's **Needs Awake** keeps
 the room going until they're all up.
 
 **When the whole band is up.** Two settings wait for a group of sleepers:
@@ -166,20 +181,20 @@ in `data/npc_scripts/`. Copy `shop_buyer.json` and change it:
 {
   "exit_waypoint": "FrontDoor",
   "steps": [
-    {"do": "walk", "to": "AtDisplay"},
-    {"do": "take", "item": "RecordA"},
-    {"do": "walk", "to": "CounterFront"},
-    {"do": "put",  "item": "RecordA", "on": "Counter"},
-    {"do": "wait", "turns": 3},
-    {"do": "bag",  "item": "RecordA"},
-    {"do": "take", "item": "RecordA"},
-    {"do": "walk", "to": "FrontDoor"},
-    {"do": "exit"}
+	{"do": "walk", "to": "AtDisplay"},
+	{"do": "take", "item": "RecordA"},
+	{"do": "walk", "to": "CounterFront"},
+	{"do": "put",  "item": "RecordA", "on": "Counter"},
+	{"do": "wait", "turns": 3},
+	{"do": "bag",  "item": "RecordA"},
+	{"do": "take", "item": "RecordA"},
+	{"do": "walk", "to": "FrontDoor"},
+	{"do": "exit"}
   ],
   "when_scared": [
-    {"if": "carrying_unbagged", "then": "break_item_and_leave"},
-    {"if": "carrying_bagged",   "then": "throw_item"},
-    {"else": "resume"}
+	{"if": "carrying_unbagged", "then": "break_item_and_leave"},
+	{"if": "carrying_bagged",   "then": "throw_item"},
+	{"else": "resume"}
   ]
 }
 ```
@@ -223,6 +238,15 @@ power the ghost has learned; a **reset** takes away powers learned in this room.
 
 One switch can work several gates, and several switches can work one gate.
 
+### Switches that need something
+
+- **Needs Item**: the ghost must be carrying this item, and using the switch uses it up (the cog).
+- **Needs On**: other switches that must be on first (the breaker box).
+- **Stays On**: works once, then it's done. A rewind still undoes it.
+- **Checkpoint**: from then on, a reset (R) comes back to this moment. R twice in a row, "Restart
+  level" in the Escape menu, and "Play again" all start from the beginning. Put it where no guard is about to catch him.
+- **Blocked Note**: what to say when it won't work yet. Empty = a standard line.
+
 ---
 
 ## Connecting your room to the street
@@ -257,17 +281,19 @@ steps is at the top of `scripts/room/cutscenes.gd`):
 ```json
 {"cutscenes": [
   {"id": "intro", "on": "enter", "show": "until_cleared", "steps": [
-    {"camera_to": "Stagehand"},
-    {"say": "I think it's in there."},
-    {"camera_back": true}
+	{"camera_to": "Stagehand"},
+	{"say": "I think it's in there."},
+	{"camera_back": true}
   ]},
   {"id": "guard_hint", "on": "scared", "npc": "Stagehand", "count": 3, "steps": [
-    {"say": "I wonder if something loud will get him."}
+	{"say": "I wonder if something loud will get him."}
   ]}
 ]}
 ```
 
-- **on**: `enter`, `pickup` (with `"item"`), `scared` (with `"npc"` and `"count"`).
+- **on**: `enter`, `pickup` (with `"item"`), `scared` (with `"npc"` and `"count"`), `bumped`
+  (the same, but every walk into them counts, even while they're still scared), `switched` (with
+  `"switch"`: when the ghost turns it on).
 - **show**: `until_cleared` (the default), `once` (ever, saved) or `always`.
 - **Steps**: `say`, `camera_to`, `camera_back`, `wait`, `turns`, `turns_until`, `rewind_to_start`,
   `ghost_from`, `walk` (figures walk a path of waypoints and go in a door), `reveal`.

@@ -1,0 +1,15 @@
+{
+	"cutscenes": [
+		{
+			"id": "intro",
+			"on": "enter",
+			"show": "until_cleared",
+			"steps": [
+				{"camera_to": "Elevator"},
+				{"say": "That elevator goes all the way up. But that clerk never looks away from the red carpet."},
+				{"camera_back": true},
+				{"say": ["Hm. I feel stronger in here.", "I wonder if I can move that?"]}
+			]
+		}
+	]
+}

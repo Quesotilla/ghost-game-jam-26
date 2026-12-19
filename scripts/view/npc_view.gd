@@ -24,6 +24,10 @@ extends SimObject
 ## Guards: a commotion puts him on alert, but he never leaves his post for it. He hurries back to
 ## his first route marker (or his starting tile) and watches from there. While on alert he ignores music.
 @export var holds_post := false
+## How far he can see a panic, in tiles (straight lines only). 0 = the same as everyone (Balance).
+@export var sight := 0
+## Guards: how many turns he spends going to look at a commotion. 0 = the same as everyone (Balance).
+@export var alert_turns := 0
 ## Starts asleep: doesn't move and can't be scared. A MusicView whose `wakes` lists this NPC wakes it
 ## (Possess the band member's own instrument). Awake, it follows its route or script as usual.
 @export var asleep := false
@@ -49,6 +53,8 @@ extends SimObject
 @export var sheet_panic: Texture2D
 ## Asleep (same 4x4 layout, or a single frame: hframes/vframes 1).
 @export var sheet_sleep: Texture2D
+## Asleep: how far the sprite moves from its usual place, in pixels (a sitter sits higher: (0, -2)).
+@export var sleep_offset := Vector2.ZERO
 ## Panic animation speed (frames per second). Walking moves one frame per tile instead.
 @export var panic_fps := 8.0
 @export var row_up := 0
@@ -91,6 +97,8 @@ func to_sim() -> Dictionary:
 	elif lured_by_music:
 		d.follows_music = true
 	d.holds_post = holds_post
+	d.sight = sight
+	d.alert_turns = alert_turns
 	if walk_dir != Vector2i.ZERO:
 		d.walk_dir = walk_dir
 		d.facing = walk_dir
@@ -126,6 +134,9 @@ func show_state(state: Dictionary, duration: float) -> void:
 		if s:
 			sheet = s
 	_apply_sheet(sheet)
+	var sprite := _sprite()
+	if sprite:
+		sprite.offset = sleep_offset if sheet == sheet_sleep else Vector2.ZERO
 	_update_frame()
 	queue_redraw()
 

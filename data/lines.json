@@ -3,19 +3,23 @@
 	"hints": {
 		"take_item": ["Something I can grab!", "(Face it and press E.)"],
 		"broken": ["Oh no, it broke!", "Quick, (press Q) to rewind: the world steps back one turn, and I stay right here."],
-		"lost": ["It's gone…", "(Press Q) to rewind time: the world steps back one turn, and I stay right here."]
+		"lost": ["It's gone...", "(Press Q) to rewind time: the world steps back one turn, and I stay right here."]
 	},
 	"notes": {
 		"power_possess": "Possess! (Face a gramophone or radio and press E to play it.)",
 		"power_poltergeist": "Poltergeist! (Walk into light objects to push them.)",
-		"power_phase": "Phase! (Walk through thin walls.)",
+		"power_phase": "I feel lighter, like nothing can stop me! (Phase: walk through vents, thin walls and staff doors.)",
 		"power_other": "A new power: {power}!",
 		"needs_power": "I'd need {power} for that.",
 		"door_needs_item": "Not without {item}.",
-		"door_not_yet": "Not yet."
+		"door_not_yet": "Not yet.",
+		"switch_dead": "Nothing happens. It needs something else first.",
+		"checkpoint": "(R brings me back to here from now on. Press R twice to start the room over.)",
+		"reset_again": "R again: back to the very start."
 	},
 	"end_screens": {
 		"lost_title": "The record is gone",
+		"lost_title_other": "There goes {item}",
 		"lost_broke": "{who} broke {item} and walked out.",
 		"lost_took": "{who} walked out with {item}.",
 		"rewind_button": "Rewind (Q)  {left} left",
@@ -26,7 +30,13 @@
 		"cleared_title": "Room cleared!",
 		"cleared_body": "Turns: {turns}",
 		"play_again": "Play again (R)",
-		"back_to_street": "Back to the street"
+		"back_to_street": "Back to the street",
+		"ride_up": "Ride the elevator up",
+		"floor_title": "Which floor?"
+	},
+	"floors": {
+		"hotel_lobby": "Lobby",
+		"penthouse": "Penthouse"
 	},
 	"top_bar": {
 		"rewinds": "Rewinds {charges} (Q)",

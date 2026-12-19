@@ -8,6 +8,11 @@
 [ext_resource type="PackedScene" path="res://scenes/elements/waypoint.tscn" id="wp"]
 [ext_resource type="AudioStream" path="res://assets/art/Music/Fats Waller - Aint Misbehavin.mp3" id="music"]
 [ext_resource type="Texture2D" path="res://assets/art/customer_4dir_16x24_tile_with_bag-sheet.png" id="bag"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/newsboy_4dir_16x24_tile.png" id="newsboy"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/businessman_4dir_16x24_tile.png" id="businessman"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/old_lady_4dir_16x24_tile.png" id="old_lady"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/patron_4dir_16x24_tile.png" id="patron"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/bellhop_4dir_16x24_tile.png" id="bellhop"]
 [ext_resource type="Script" path="res://scripts/room/progress_switch.gd" id="switch"]
 
 [sub_resource type="CanvasItemMaterial" id="glow_add"]
@@ -62,8 +67,8 @@ target_room = "res://scenes/rooms/shop.tscn"
 [node name="TheaterDoor" parent="Entities" instance=ExtResource("door")]
 position = Vector2(536, 312)
 target_room = "res://scenes/rooms/theater.tscn"
-locked = true
-locked_note = "The theater is dark tonight. (Coming soon)"
+needs_cleared = &"jazz_club"
+locked_note = "The theater is dark tonight. No band, no show."
 
 [node name="JazzDoor" parent="Entities" instance=ExtResource("door")]
 position = Vector2(712, 312)
@@ -76,20 +81,23 @@ target_room = "res://scenes/rooms/jazz_club.tscn"
 [node name="HotelDoor" parent="Entities" instance=ExtResource("door")]
 position = Vector2(904, 312)
 target_room = "res://scenes/rooms/hotel_lobby.tscn"
-locked = true
-needs_cleared = &"jazz_club"
-locked_note = "The doorman won't let anyone in. (Coming soon)"
+needs_cleared = &"theater"
+locked_note = "The doorman won't let anyone in."
 
 [node name="HotelDoor2" parent="Entities" instance=ExtResource("door")]
 position = Vector2(920, 312)
 target_room = "res://scenes/rooms/hotel_lobby.tscn"
-locked = true
-needs_cleared = &"jazz_club"
-locked_note = "The doorman won't let anyone in. (Coming soon)"
+needs_cleared = &"theater"
+locked_note = "The doorman won't let anyone in."
 
 [node name="Walker1" parent="Entities" instance=ExtResource("walker")]
 position = Vector2(88, 328)
 walk_dir = Vector2i(1, 0)
+sheet_walk = ExtResource("businessman")
+sheet_panic = null
+
+[node name="Sprite" parent="Entities/Walker1"]
+texture = ExtResource("businessman")
 
 [node name="Walker2" parent="Entities" instance=ExtResource("walker")]
 position = Vector2(616, 328)
@@ -102,18 +110,29 @@ texture = ExtResource("bag")
 [node name="Walker3" parent="Entities" instance=ExtResource("walker")]
 position = Vector2(248, 344)
 walk_dir = Vector2i(-1, 0)
-sheet_walk = ExtResource("bag")
+sheet_walk = ExtResource("newsboy")
+sheet_panic = null
 
 [node name="Sprite" parent="Entities/Walker3"]
-texture = ExtResource("bag")
+texture = ExtResource("newsboy")
 
 [node name="Walker4" parent="Entities" instance=ExtResource("walker")]
 position = Vector2(808, 344)
 walk_dir = Vector2i(-1, 0)
+sheet_walk = ExtResource("old_lady")
+sheet_panic = null
+
+[node name="Sprite" parent="Entities/Walker4"]
+texture = ExtResource("old_lady")
 
 [node name="Walker5" parent="Entities" instance=ExtResource("walker")]
 position = Vector2(168, 504)
 walk_dir = Vector2i(1, 0)
+sheet_walk = ExtResource("patron")
+sheet_panic = null
+
+[node name="Sprite" parent="Entities/Walker5"]
+texture = ExtResource("patron")
 
 [node name="Walker6" parent="Entities" instance=ExtResource("walker")]
 position = Vector2(680, 504)
@@ -126,6 +145,11 @@ texture = ExtResource("bag")
 [node name="Walker7" parent="Entities" instance=ExtResource("walker")]
 position = Vector2(456, 520)
 walk_dir = Vector2i(-1, 0)
+sheet_walk = ExtResource("bellhop")
+sheet_panic = null
+
+[node name="Sprite" parent="Entities/Walker7"]
+texture = ExtResource("bellhop")
 
 [node name="Walker8" parent="Entities" instance=ExtResource("walker")]
 position = Vector2(968, 520)

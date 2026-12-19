@@ -11,6 +11,17 @@ extends PropView
 ## Needs a power to use (e.g. "poltergeist" for a lever that's too stiff). Empty = anyone.
 @export var needs_ability: StringName
 
+## The ghost must carry this item (its node name) to use it, and it's used up: the cog, the ticket.
+@export var needs_item: StringName
+## Other switches (node names) that must be on first, e.g. the breaker box.
+@export var needs_on: Array[StringName] = []
+## Works once, then stays on.
+@export var stays_on := false
+## Using it is a checkpoint: from then on, R brings the ghost back to this moment.
+@export var checkpoint := false
+## What to say when it won't work yet. Empty: "Not without <item>." or "Nothing happens…"
+@export var blocked_note := ""
+
 var _on := false
 
 
@@ -23,7 +34,9 @@ func _init() -> void:
 
 func to_sim() -> Dictionary:
 	var d := super()
-	d.merge({"targets": targets.duplicate(), "needs_ability": needs_ability}, true)
+	d.merge({"targets": targets.duplicate(), "needs_ability": needs_ability,
+		"needs_item": needs_item, "needs_on": needs_on.duplicate(), "stays_on": stays_on,
+		"checkpoint": checkpoint, "blocked_note": blocked_note}, true)
 	return d
 
 

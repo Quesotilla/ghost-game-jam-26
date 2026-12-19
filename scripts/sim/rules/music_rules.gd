@@ -7,12 +7,13 @@ extends EntityRules
 ## State fields:
 ##   playing      true while the music is on
 ##   radius       tiles (up/down + left/right) the music reaches
+##   listen_distance  how close listeners come, in tiles (1 = next to it)
 ##   play_turns   0 = plays until turned off; otherwise it stops by itself after that many turns
 ##   turns_left   turns left before it stops (when play_turns > 0)
 
 
 func setup(_sim: SimWorld, e: Dictionary) -> void:
-	e.merge({"solid": true, "playing": false, "radius": 4, "play_turns": 0, "turns_left": 0,
+	e.merge({"solid": true, "playing": false, "radius": 4, "listen_distance": 1, "play_turns": 0, "turns_left": 0,
 		"needs_ability": &"possess", "wakes": []}, false)
 
 

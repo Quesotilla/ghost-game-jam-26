@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/elements/prop.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/art/hotel_lobby/armchair_32x32.png" id="2_art"]
+
+[node name="Armchair" instance=ExtResource("1_base")]
+turn_order = 1
+editor_description = "Someone can sit in it: put them on the same tile, after the chair in the scene tree. Turn Order 1 lets the ghost scare the sitter instead of bumping the chair."
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -8)
+texture = ExtResource("2_art")

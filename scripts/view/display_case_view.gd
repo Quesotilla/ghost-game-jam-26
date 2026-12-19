@@ -6,7 +6,7 @@ extends PropView
 ## a line shows at the bottom of the screen. Possess / knock-over comes later (step 8).
 
 ## Shown once per visit when the ghost first gets close. Empty = no line.
-@export var teaser_text := "Something's back there…"
+@export var teaser_text := "Something's back there..."
 ## Tiles (up/down + left/right) from the case that count as close.
 @export var teaser_range := 3
 ## Placeholder glow until there's art.

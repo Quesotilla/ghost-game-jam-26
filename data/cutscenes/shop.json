@@ -10,7 +10,7 @@
 				{"camera_to": "RecordA", "zoom": 1.5},
 				{"turns_until": "Buyer", "item": "RecordA", "max": 20},
 				{"say": "Hey, that's fragile!"},
-				{"say": "No…"},
+				{"say": "No..."},
 				{"rewind_to_start": true},
 				{"camera_back": true},
 				{"say": ["I've got to get my record back before she walks out the door with it.", "(Press Q to rewind time: the world steps back one turn, and I stay right where I am.)"]}

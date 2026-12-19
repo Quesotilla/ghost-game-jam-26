@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/view/music_view.gd" id="1_music"]
+[ext_resource type="Texture2D" path="res://assets/art/hotel_lobby/radio_16x24.png" id="2_art"]
+
+[node name="Radio" type="Node2D"]
+script = ExtResource("1_music")
+radius = 8
+listen_distance = 3
+light = true
+kind = &"music"
+placeholder_color = Color(0.85, 0.7, 0.35, 1)
+placeholder_letter = "M"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+position = Vector2(0, -4)
+texture = ExtResource("2_art")

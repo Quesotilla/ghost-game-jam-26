@@ -19,6 +19,12 @@ const HOLD_TO_SKIP := 0.35
 ## Seconds per box while skipping.
 const SKIP_STEP := 0.08
 
+const TYPE_SOUND := preload("res://assets/art/SFX/typewriter.mp3")
+const CONFIRM_SOUND := preload("res://assets/art/SFX/text box confirm.wav")
+## How far the typewriter's pitch can shift up or down, picked again for every box.
+## 0.04 = up to 4 % either way. Set to 0.0 to turn the shift off.
+const TYPE_PITCH_SHIFT := 0.04
+
 const INK := Color(0.93, 0.89, 0.8)
 const PAPER := Color(0.1, 0.09, 0.12, 0.94)
 const EDGE := Color(0.55, 0.85, 0.82)
@@ -37,12 +43,17 @@ var _held := 0.0
 var _released := true
 var _skip_timer := 0.0
 var _time := 0.0
+var _type_player: AudioStreamPlayer
 
 
 func _ready() -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
+	_type_player = AudioStreamPlayer.new()
+	_type_player.stream = TYPE_SOUND
+	_type_player.bus = &"SFX"
+	add_child(_type_player)
 
 
 ## True while a box is open, or a cutscene or menu holds a lock: the room ignores keys.
@@ -101,11 +112,30 @@ func _next_line() -> void:
 	_typing = true
 	_time = 0.0
 	_key.visible = false
+	_start_type_sound()
+
+
+## Starts somewhere in the first half of the recording, so it sounds different for each box.
+## Silent while E is held to skip: the boxes go by too fast.
+func _start_type_sound() -> void:
+	if auto_advance or _held >= HOLD_TO_SKIP:
+		return
+	_type_player.pitch_scale = 1.0 + randf_range(-TYPE_PITCH_SHIFT, TYPE_PITCH_SHIFT)
+	_type_player.play(randf_range(0.0, TYPE_SOUND.get_length() / 2.0))
+
+
+## The box's text is all there: stop the typewriter and show the "E".
+func _finish_typing() -> void:
+	_label.visible_ratio = 1.0
+	_typing = false
+	_key.visible = true
+	_type_player.stop()
 
 
 func _close() -> void:
 	_open = false
 	_typing = false
+	_type_player.stop()
 	_lines.clear()
 	_box.visible = false
 	closed.emit()
@@ -113,10 +143,9 @@ func _close() -> void:
 
 func _advance() -> void:
 	if _typing:
-		_label.visible_ratio = 1.0
-		_typing = false
-		_key.visible = true
+		_finish_typing()
 	else:
+		AudioManager.play_sfx.emit(CONFIRM_SOUND, 1.0, false)
 		_next_line()
 
 
@@ -128,8 +157,7 @@ func _process(delta: float) -> void:
 		var n := _label.get_total_character_count()
 		_label.visible_ratio = 1.0 if n == 0 else minf(1.0, _time * CHARS_PER_SEC / n)
 		if _label.visible_ratio >= 1.0:
-			_typing = false
-			_key.visible = true
+			_finish_typing()
 	else:
 		_key.modulate.a = 0.8 + 0.2 * sin(Time.get_ticks_msec() / 160.0)
 	# Holding E skips through everything.
@@ -143,8 +171,7 @@ func _process(delta: float) -> void:
 		_skip_timer -= delta
 		if _skip_timer <= 0.0:
 			_skip_timer = SKIP_STEP
-			_label.visible_ratio = 1.0
-			_typing = false
+			_finish_typing()
 			_next_line()
 
 

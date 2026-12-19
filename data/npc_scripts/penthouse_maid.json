@@ -1,0 +1,13 @@
+{
+  "exit_waypoint": "ServiceLift",
+  "steps": [
+	{"do": "take", "item": "AlarmKey"},
+	{"do": "wait", "turns": 6},
+	{"do": "walk", "to": "ServiceLift"},
+	{"do": "exit"}
+  ],
+  "when_scared": [
+	{"if": "carrying", "then": "drop_item"},
+	{"else": "resume"}
+  ]
+}

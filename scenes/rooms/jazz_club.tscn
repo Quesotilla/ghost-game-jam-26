@@ -4,7 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/elements/ghost.tscn" id="2_3r6o6"]
 [ext_resource type="PackedScene" path="res://scenes/elements/piano.tscn" id="3_3jinq"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_stagehand.tscn" id="4_y0xql"]
-[ext_resource type="PackedScene" path="res://scenes/elements/npc_musician.tscn" id="5_bxndt"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_musician_trumpet.tscn" id="39_mt"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_musician_sax.tscn" id="40_ms"]
 [ext_resource type="PackedScene" path="res://scenes/elements/instrument_bass.tscn" id="6_165er"]
 [ext_resource type="PackedScene" path="res://scenes/elements/waypoint.tscn" id="7_3jinq"]
 [ext_resource type="TileSet" uid="uid://c0eiitus02sqo" path="res://assets/tilesets/shop_tileset.tres" id="9_tiles"]
@@ -21,6 +22,10 @@
 [ext_resource type="PackedScene" path="res://scenes/elements/instrument_trumpet.tscn" id="30_tr"]
 [ext_resource type="PackedScene" path="res://scenes/elements/instrument_sax.tscn" id="31_sx"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_patron.tscn" id="32_pa"]
+[ext_resource type="PackedScene" path="res://scenes/elements/jazz_club/bartender.tscn" id="38_bt"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_musician_bass.tscn" id="35_mb"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/businessman_4dir_16x24_tile.png" id="36_bm"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/old_lady_4dir_16x24_tile.png" id="37_ol"]
 [ext_resource type="PackedScene" path="res://scenes/elements/door_exit.tscn" id="33_dr"]
 [ext_resource type="PackedScene" path="res://scenes/elements/item_record.tscn" id="34_rc"]
 [ext_resource type="AudioStream" path="res://assets/art/Music/Louis Armstrong - West End Blues.mp3" id="band_music"]
@@ -60,7 +65,7 @@ position = Vector2(280, -72)
 post_when_awake = Array[StringName]([&"Musician_trumpet", &"Musician_bass", &"Musician_sax"])
 new_post = &"StageSide"
 
-[node name="Musician_bass" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="3" unique_id=1221127592 instance=ExtResource("5_bxndt")]
+[node name="Musician_bass" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="3" unique_id=1221127592 instance=ExtResource("35_mb")]
 position = Vector2(344, -120)
 
 [node name="Bass" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="4" unique_id=689122866 instance=ExtResource("6_165er")]
@@ -131,14 +136,14 @@ position = Vector2(408, -8)
 [node name="InstrumentCase" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="25" unique_id=98998380 instance=ExtResource("24_jz")]
 position = Vector2(392, -8)
 
-[node name="Musician_trumpet" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("5_bxndt")]
+[node name="Musician_trumpet" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("39_mt")]
 position = Vector2(392, -136)
 
 [node name="Trumpet" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("30_tr")]
 position = Vector2(408, -136)
 wakes = Array[StringName]([&"Musician_trumpet"])
 
-[node name="Musician_sax" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("5_bxndt")]
+[node name="Musician_sax" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("40_ms")]
 position = Vector2(344, -40)
 
 [node name="Sax" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("31_sx")]
@@ -155,6 +160,9 @@ needs_item = &"Record"
 needs_awake = Array[StringName]([&"Musician_trumpet", &"Musician_bass", &"Musician_sax"])
 locked_note = "Not without the band and the record."
 
+[node name="Bartender" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("38_bt")]
+position = Vector2(24, -56)
+
 [node name="PatronA" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("32_pa")]
 position = Vector2(120, -104)
 
@@ -170,6 +178,10 @@ position = Vector2(-48, 48)
 
 [node name="PatronB" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("32_pa")]
 position = Vector2(184, -104)
+sheet_walk = ExtResource("36_bm")
+
+[node name="Sprite" parent="Entities/PatronB"]
+texture = ExtResource("36_bm")
 
 [node name="Route0" type="Marker2D" parent="Entities/PatronB"]
 
@@ -185,6 +197,10 @@ position = Vector2(-96, 48)
 
 [node name="PatronC" parent="Entities" parent_id_path=PackedInt32Array(590002626) instance=ExtResource("32_pa")]
 position = Vector2(232, -24)
+sheet_walk = ExtResource("37_ol")
+
+[node name="Sprite" parent="Entities/PatronC"]
+texture = ExtResource("37_ol")
 
 [node name="Route0" type="Marker2D" parent="Entities/PatronC"]
 

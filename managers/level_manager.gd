@@ -30,6 +30,8 @@ const LEVELS := {
 	"penthouse": {"num": 5, "scene": "res://scenes/rooms/penthouse.tscn", "street_spot": &"FromHotel", "record": 8},
 }
 const FIRST_LEVEL := "shop"
+## A level reached through another one, by the same street door.
+const UPSTAIRS := {"hotel_lobby": "penthouse"}
 ## Seconds to let the ghost's last step play before the next room loads.
 const DOOR_DELAY := 0.15
 
@@ -74,12 +76,14 @@ func go_to(scene_path: String, waypoint: StringName = &"") -> void:
 
 
 ## After "Record recovered": back to the street outside the building (or where the door says).
-func leave_level() -> void:
+## `to_street`: skip the door's own target (the lobby's elevator goes up to the penthouse).
+func leave_level(to_street := false) -> void:
 	var id := current_level_id()
 	var target: String = _exit_door.get("target_room", "")
 	var spot := StringName(_exit_door.get("entry_waypoint", &""))
-	if target == "":
+	if target == "" or to_street:
 		target = STREET
+		spot = &""
 	if spot == &"" and LEVELS.has(id):
 		spot = LEVELS[id].street_spot
 	if target == STREET:
@@ -143,6 +147,12 @@ func unlocked_records() -> Array[int]:
 	return out
 
 
+## The level the door that cleared this room leads straight on to (the lobby's elevator), or "".
+func onward_level() -> String:
+	var id := String(_exit_door.get("target_room", "")).get_file().get_basename()
+	return id if LEVELS.has(id) else ""
+
+
 func _on_room_won(door: StringName) -> void:
 	var d: Dictionary = Sim.entities.get(door, {}).duplicate(true)
 	var room := get_tree().current_scene as Room
@@ -152,6 +162,13 @@ func _on_room_won(door: StringName) -> void:
 		var into := String(d.get("target_room", "")).get_file().get_basename()
 		if LEVELS.has(into):
 			street_spot = LEVELS[into].street_spot
+		# Same building, more than one level (the hotel): ask which, once the first is cleared.
+		var above: String = UPSTAIRS.get(into, "")
+		if above != "" and is_cleared(into):
+			var overlay := get_tree().get_first_node_in_group(&"room_overlay")
+			if overlay and await overlay.ask_floor(into, above) == above:
+				go_to(LEVELS[above].scene)
+				return
 		await get_tree().create_timer(DOOR_DELAY).timeout
 		go_to(d.get("target_room", ""), StringName(d.get("entry_waypoint", &"")))
 		return

@@ -7,7 +7,7 @@
 			"steps": [
 				{"say": "The rest of my records are out here somewhere."},
 				{"camera_to": "JazzDoor"},
-				{"say": ["Somebody's playing records in the jazz club…", "(Walk into a door to go inside.)"]},
+				{"say": ["Somebody's playing records in the jazz club...", "(Walk into a door to go inside.)"]},
 				{"camera_back": true}
 			]
 		},
@@ -19,9 +19,9 @@
 			"steps": [
 				{"camera_to": "TheaterView"},
 				{"walk": ["FromJazz", "FromTheater", "TheaterDoor"], "actors": [
-					{"color": "#33385a", "letter": "T"},
-					{"color": "#33385a", "letter": "B"},
-					{"color": "#33385a", "letter": "S"}
+					{"sheet": "res://assets/art/characters/trumpeter_4dir_16x24_tile.png"},
+					{"sheet": "res://assets/art/characters/bassist_4dir_16x24_tile.png"},
+					{"sheet": "res://assets/art/characters/saxophonist_4dir_16x24_tile.png"}
 				]},
 				{"reveal": "TheaterLights"},
 				{"say": "The band's off to the theater!"},

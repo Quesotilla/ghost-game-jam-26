@@ -1,6 +1,7 @@
 class_name PauseMenu
 extends Control
-## The Escape menu in every room (lives in room_base's HUD): Resume, Help, Sound, Save, Main menu.
+## The Escape menu in every room (lives in room_base's HUD): Resume, Collection, Help, Sound,
+## Save, Main menu.
 ## Nothing in the room moves while it's open (the game is turn-based; keys are just ignored).
 ##
 ## Help: the rules, and for each level the ghost has been inside, a nudge and a "Show the answer"
@@ -9,6 +10,7 @@ extends Control
 const HELP_PATH := "res://data/help.json"
 const THEME := preload("res://assets/theme/menu_theme.tres")
 const SETTINGS := preload("res://menus/settings.tscn")
+const COLLECTION := preload("res://menus/collection.tscn")
 const INK := Color(0.93, 0.89, 0.8)
 
 var _main: VBoxContainer
@@ -19,7 +21,10 @@ var _answer_button: Button
 var _answer: Label
 var _saved: Label
 var _settings: Control
+var _center: CenterContainer
+var _collection: Control   # only exists while it's open
 var _resume: Button
+var _restart: Button   # only shown when there's a checkpoint; otherwise R does the same
 var _help_data: Dictionary = {}
 var _open := false
 
@@ -42,7 +47,9 @@ func is_open() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel") and not event.is_echo():
 		if _open:
-			if _settings.visible:
+			if _collection:
+				_close_collection()
+			elif _settings.visible:
 				_settings.visible = false
 			elif _help.visible:
 				_show_main()
@@ -71,6 +78,7 @@ func close() -> void:
 	_open = false
 	visible = false
 	_settings.visible = false
+	_close_collection()
 	Dialog.unlock()
 
 
@@ -83,7 +91,31 @@ func _show_main() -> void:
 	_main.visible = true
 	_help.visible = false
 	_saved.text = ""
+	_restart.visible = Sim.has_checkpoint()
 	_resume.grab_focus.call_deferred()
+
+
+## The record collection. A fresh one each time, so a record left on its player doesn't still look
+## like it's playing after the room's music has come back.
+func _open_collection() -> void:
+	_center.visible = false   # so the arrow keys can't reach the buttons behind it
+	_collection = COLLECTION.instantiate()
+	add_child(_collection)
+	_collection.back_button.pressed.connect(_close_collection)
+	_collection.back_button.grab_focus.call_deferred()
+
+
+func _close_collection() -> void:
+	if _collection == null:
+		return
+	_collection.queue_free()
+	_collection = null
+	_center.visible = true
+	_show_main()
+	# Records played in the collection replaced the room's music.
+	var audio := owner.get_node_or_null("RoomAudio") as RoomAudio if owner else null
+	if audio and is_inside_tree():
+		audio.refresh_music()
 
 
 func _show_help() -> void:
@@ -117,9 +149,9 @@ func _build() -> void:
 	dim.color = Color(0.05, 0.04, 0.07, 0.75)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	_center = CenterContainer.new()
+	_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_center)
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.1, 0.09, 0.12, 0.96)
@@ -128,7 +160,7 @@ func _build() -> void:
 	style.set_content_margin_all(24)
 	panel.add_theme_stylebox_override(&"panel", style)
 	panel.custom_minimum_size = Vector2(520, 0)
-	center.add_child(panel)
+	_center.add_child(panel)
 	var stack := VBoxContainer.new()
 	panel.add_child(stack)
 
@@ -137,6 +169,10 @@ func _build() -> void:
 	stack.add_child(_main)
 	_main.add_child(_title("Paused"))
 	_resume = _button(_main, "Resume", close)
+	_restart = _button(_main, "Restart level", func() -> void:
+		close()
+		Sim.restart_room())
+	_button(_main, "Collection", _open_collection)
 	_button(_main, "Help", _show_help)
 	_button(_main, "Sound", func() -> void: _settings.visible = true)
 	_button(_main, "Save", func() -> void:
@@ -155,7 +191,7 @@ func _build() -> void:
 	stack.add_child(_help)
 	_help.add_child(_title("How it works"))
 	var rules := _text(18)
-	rules.text = "\n".join(_help_data.get("rules", []).map(func(r: Variant) -> String: return "• " + str(r)))
+	rules.text = "\n".join(_help_data.get("rules", []).map(func(r: Variant) -> String: return "- " + str(r)))
 	_help.add_child(rules)
 	_level_box = VBoxContainer.new()
 	_help.add_child(_level_box)
