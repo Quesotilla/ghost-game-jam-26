@@ -71,6 +71,8 @@ func _initialize() -> void:
 	await test_hotel_floors()
 	current = "test_theater_solution"
 	await test_theater_solution()
+	current = "test_playtest_fixes"
+	await test_playtest_fixes()
 	current = "test_penthouse_solution"
 	await test_penthouse_solution()
 	current = "test_pause_menu"
@@ -1236,6 +1238,81 @@ func test_theater_solution() -> void:
 	await process_frame
 
 
+func test_playtest_fixes() -> void:
+	var R: GDScript = load("res://scripts/room/room.gd")
+	check(R.crisp_zoom(2.16, 1.0) == 2.0 and R.crisp_zoom(2.45, 1.0) == 2.45, "rooms fill the window, crisp when close")
+	var sim: SimWorld = root.get_node("Sim")
+	var levels: Node = root.get_node("LevelManager")
+	var audio: Node = root.get_node("AudioManager")
+	levels.reset_progress()
+	levels.complete_level(1, "A")
+	# Doors the street remembered as locked open once their level is cleared, without a restart.
+	for step in [[0, false, false], [2, true, false], [3, true, true]]:
+		if step[0] > 0:
+			levels.complete_level(step[0], "A")
+			levels._back_from_level = true
+		levels.go_to(levels.STREET)
+		await _frames(4)
+		await _wait_cutscenes(current_scene)
+		check(sim.door_open(&"TheaterDoor") == step[1] and sim.door_open(&"HotelDoor") == step[2], "street doors after level %d" % step[0])
+		var feet: Node = current_scene.get_node("Footsteps")
+		var shown: Array = feet._marks.map(func(m: Array) -> Array: return [m[0], m[1]])
+		feet._refresh()
+		check(not shown.is_empty() and shown == feet._marks.map(func(m: Array) -> Array: return [m[0], m[1]]), "footsteps match the people")
+		levels._hub_memory[levels.STREET] = sim.entities.duplicate(true)
+	# The lobby says it gives Poltergeist.
+	levels.go_to(levels.LEVELS.hotel_lobby.scene)
+	await _frames(4)
+	await _wait_cutscenes(current_scene)
+	await _frames(3)
+	check(levels.has_seen("hint_power_poltergeist"), "the lobby announces Poltergeist")
+	# A beaten level can be left from the menu; a record keeps playing through it all.
+	levels.go_to(levels.LEVELS.shop.scene)
+	await _frames(4)
+	await _wait_cutscenes(current_scene)
+	check(levels.record_title("shop") == "Moonlight Sonata", "the record has its song's name")
+	var menu: Node = current_scene.get_node("HUD/PauseMenu")
+	menu.open()
+	check(menu._leave.visible, "a beaten level can be left")
+	menu._open_collection()
+	await _frames(2)
+	var song: AudioStream = menu._collection.record_music[0]
+	menu._collection._play_record_on_player(0)
+	menu._collection._start_music_for_index(0)
+	menu._close_collection()
+	check(audio.record_slot == 0 and audio._current.stream == song, "the record plays on after Back")
+	menu._open_collection()
+	await _frames(3)
+	check(menu._collection._snapped_index == 0, "and is still on its player")
+	menu._leave.pressed.emit()
+	await _frames(4)
+	check(current_scene.scene_file_path == levels.STREET, "back on the street")
+	check(audio._current.stream == song, "the street doesn't talk over the record")
+	audio._on_music_player_finished(audio._current)
+	check(audio.record_slot == -1 and audio._current != null and audio._current.stream != song, "the street's music is back when it ends")
+	levels.go_to(levels.LEVELS.penthouse.scene)
+	await _frames(4)
+	menu = current_scene.get_node("HUD/PauseMenu")
+	menu.open()
+	check(not menu._leave.visible, "a level that isn't beaten can't be left")
+	menu.close()
+	# Winning the last level: the ending screen, with the last record playing.
+	load("res://scripts/ui/ending_screen.gd").fast = true
+	sim.give_item(&"Record", SimWorld.GHOST_ID)
+	sim.ghost.cell = sim.entities.Finish.cell + Vector2i.LEFT
+	sim.do_turn(&"move_right")
+	await _frames(12)
+	var overlay: Node = current_scene.get_node("HUD/RoomOverlay")
+	check(sim.result == &"won" and overlay._ending != null and overlay._ending.visible and not overlay._panel.visible, "the ending shows")
+	check(overlay._ending._words.visible and root.get_node("Dialog").is_busy(), "with its buttons, and the room's keys off")
+	check(audio._current.stream == levels.record_song("penthouse"), "the last record plays")
+	overlay._ending._again.pressed.emit()
+	check(not overlay._ending.visible and sim.result == &"" and not root.get_node("Dialog").is_busy(), "Play again starts the room over")
+	current_scene.queue_free()
+	await _frames(2)
+	levels.reset_progress()
+
+
 func test_penthouse_solution() -> void:
 	var sim: SimWorld = root.get_node("Sim")
 	var room: Node = load("res://scenes/rooms/penthouse.tscn").instantiate()
@@ -1295,6 +1372,13 @@ func test_pause_menu() -> void:
 	check(menu._level_box.get_child_count() == 1, "help lists the one level visited")
 	menu._show_level("shop")
 	check(menu._level_text.text != "" and menu._answer_button.visible, "nudge and answer button")
+	menu._answer_button.pressed.emit()
+	check(menu._answer.text.begins_with("- ") and menu._answer.text.count("\n") == 2, "the answer is a bullet list")
+	for id in levels.LEVELS:
+		var info: Dictionary = menu._help_data.levels[id]
+		check(not str(info.nudge).contains("Sam:") and info.answer is Array and not info.answer.is_empty(), "%s has help text" % id)
+	menu._help_back()
+	check(menu._help.visible and menu._level_box.visible, "Back goes to the rules first")
 	menu._show_main()
 	menu._open_collection()
 	check(menu._collection.visible and menu._collection.is_record_unlocked(0) and not menu._collection.is_record_unlocked(6),

@@ -23,6 +23,7 @@
 [ext_resource type="PackedScene" path="res://scenes/elements/theater/curtains.tscn" id="th_21"]
 [ext_resource type="PackedScene" path="res://scenes/elements/theater/prop_door.tscn" id="th_22"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/janitor_4dir_16x24_tile.png" id="th_23"]
+[ext_resource type="Script" path="res://scripts/view/dark_room_view.gd" id="th_dark"]
 
 [node name="Theater" unique_id=28050195 instance=ExtResource("1_naldf")]
 follow_ghost = true
@@ -87,6 +88,8 @@ placeholder_letter = "Ph"
 placeholder_round = true
 
 [node name="Breaker" parent="Entities" parent_id_path=PackedInt32Array(590002626) index="7" unique_id=1760273112 instance=ExtResource("th_6")]
+z_index = 7
+glow = true
 position = Vector2(408, 392)
 placeholder_color = Color(0.55, 0.5, 0.35, 1)
 placeholder_letter = "S"
@@ -254,3 +257,11 @@ anchors_preset = 0
 [node name="Curtains" parent="." index="13" unique_id=1303578256 instance=ExtResource("th_21")]
 position = Vector2(112, 128)
 open_time = 2.5
+
+[node name="Darkness" type="Polygon2D" parent="."]
+editor_description = "Hide it while you work on the room. The lobby stays lit; the breaker box turns this off."
+z_index = 6
+color = Color(0.03, 0.03, 0.12, 0.6)
+polygon = PackedVector2Array(0, 0, 528, 0, 528, 496, 384, 496, 384, 416, 160, 416, 160, 400, 112, 400, 112, 384, 0, 384)
+script = ExtResource("th_dark")
+lit_by = &"Breaker"

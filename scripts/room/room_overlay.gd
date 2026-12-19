@@ -18,6 +18,9 @@ extends Control
 var _note_tween: Tween
 var _onward: Button   # "Ride the elevator up", next to "Back to the street"
 
+const ENDING := preload("res://scenes/ui/ending_screen.tscn")
+var _ending: EndingScreen   # made when the last level is won
+
 signal _floor_picked(level: String)
 
 
@@ -61,7 +64,8 @@ func _refresh() -> void:
 	if Sim.result == &"lost":
 		_on_lost(Sim.lost_item())
 	else:
-		_panel.visible = Sim.result == &"won" and not _in_hub()
+		_panel.visible = Sim.result == &"won" and not _in_hub() \
+			and LevelManager.current_level_id() != LevelManager.LAST_LEVEL
 
 
 ## On the street a door just leads into a building: no "room cleared" screen.
@@ -77,10 +81,10 @@ func _on_lost(item: StringName) -> void:
 		var e: Dictionary = Sim.entities[id]
 		if e.get("exited", false) and (e.get("carrying", &"") == item or Sim.entities[item].broken_by == id):
 			who = String(id)
-	var label: String = Sim.entities[item].get("label", "")
+	var label: String = "" if _is_record(item) else Sim.entities[item].get("label", "")
 	_title.text = Lines.text("end_screens.lost_title") if label == "" \
 		else Lines.text("end_screens.lost_title_other", {"item": label})
-	item = StringName(Sim.item_name(item)) if label != "" else item
+	item = StringName(_record_name(item))
 	if broken:
 		_body.text = Lines.text("end_screens.lost_broke", {"who": who, "item": item})
 	else:
@@ -100,6 +104,12 @@ func _on_lost(item: StringName) -> void:
 func _on_won(_door: StringName) -> void:
 	if _in_hub():
 		return
+	if LevelManager.current_level_id() == LevelManager.LAST_LEVEL:
+		if _ending == null:
+			_ending = ENDING.instantiate()
+			add_child(_ending)
+		_ending.play()
+		return
 	# The theater: let the curtains close before the end screen comes up.
 	var curtains := get_tree().get_first_node_in_group(&"curtains")
 	if curtains:
@@ -109,7 +119,7 @@ func _on_won(_door: StringName) -> void:
 	var held: StringName = Sim.ghost.get("carrying", &"")
 	if held != &"":
 		_title.text = Lines.text("end_screens.won_title")
-		_body.text = Lines.text("end_screens.won_body", {"item": Sim.item_name(held), "turns": Sim.turn})
+		_body.text = Lines.text("end_screens.won_body", {"item": _record_name(held), "turns": Sim.turn})
 		_body.text = _body.text.left(1).to_upper() + _body.text.substr(1)   # "my record is back..."
 	else:
 		_title.text = Lines.text("end_screens.cleared_title")
@@ -122,6 +132,16 @@ func _on_won(_door: StringName) -> void:
 	_onward.visible = LevelManager.onward_level() != ""
 	_onward.text = Lines.text("end_screens.ride_up")
 	_panel.visible = true
+
+
+func _is_record(item: StringName) -> bool:
+	return Sim.entities.get(item, {}).get("is_record", false)
+
+
+## What the end screens call it: a record goes by its song, anything else by its own name.
+func _record_name(item: StringName) -> String:
+	var title := LevelManager.record_title(LevelManager.current_level_id(), item == &"RecordB") if _is_record(item) else ""
+	return title if title != "" else Sim.item_name(item)
 
 
 ## The hotel's street door, once the lobby is cleared: which floor? Returns the level's id.
@@ -143,7 +163,7 @@ func ask_floor(below: String, above: String) -> String:
 func _on_door_locked(door: StringName, needs: StringName) -> void:
 	var note: String = Sim.entities.get(door, {}).get("locked_note", "")
 	if note == "":
-		note = Lines.text("notes.door_needs_item", {"item": Sim.item_name(needs)}) if needs != &"" \
+		note = Lines.text("notes.door_needs_item", {"item": "my record" if _is_record(needs) else Sim.item_name(needs)}) if needs != &"" \
 			else Lines.text("notes.door_not_yet")
 	notify("door_" + String(door) + "_" + note, note)
 

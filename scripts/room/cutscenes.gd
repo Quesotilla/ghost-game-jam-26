@@ -400,7 +400,7 @@ func _camera_to(pos: Vector2, zoom: float, time: float) -> void:
 	t.tween_property(cam, "global_position", pos, time)
 	t.tween_property(cam, "offset", Vector2.ZERO, time)
 	# Whole-number zoom keeps the pixels crisp: 1.5 x 3 = 4.5 -> 4.
-	var z := maxf(1.0, floorf(_cam_home.zoom.x * zoom))
+	var z: float = _cam_home.zoom.x if zoom == 1.0 else maxf(_cam_home.zoom.x, floorf(_cam_home.zoom.x * zoom))
 	t.tween_property(cam, "zoom", Vector2(z, z), time)
 	await t.finished
 

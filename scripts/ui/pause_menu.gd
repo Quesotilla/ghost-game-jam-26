@@ -16,6 +16,8 @@ const INK := Color(0.93, 0.89, 0.8)
 var _main: VBoxContainer
 var _help: VBoxContainer
 var _level_box: VBoxContainer
+var _help_title: Label
+var _rules: Label
 var _level_text: Label
 var _answer_button: Button
 var _answer: Label
@@ -24,6 +26,7 @@ var _settings: Control
 var _center: CenterContainer
 var _collection: Control   # only exists while it's open
 var _resume: Button
+var _leave: Button     # only shown in a level that has been beaten
 var _restart: Button   # only shown when there's a checkpoint; otherwise R does the same
 var _help_data: Dictionary = {}
 var _open := false
@@ -52,7 +55,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif _settings.visible:
 				_settings.visible = false
 			elif _help.visible:
-				_show_main()
+				_help_back()
 			else:
 				close()
 		elif not Dialog.is_busy():
@@ -92,11 +95,11 @@ func _show_main() -> void:
 	_help.visible = false
 	_saved.text = ""
 	_restart.visible = Sim.has_checkpoint()
+	_leave.visible = LevelManager.is_cleared(LevelManager.current_level_id())
 	_resume.grab_focus.call_deferred()
 
 
-## The record collection. A fresh one each time, so a record left on its player doesn't still look
-## like it's playing after the room's music has come back.
+## The record collection. A record left on its player keeps playing after it closes.
 func _open_collection() -> void:
 	_center.visible = false   # so the arrow keys can't reach the buttons behind it
 	_collection = COLLECTION.instantiate()
@@ -112,7 +115,7 @@ func _close_collection() -> void:
 	_collection = null
 	_center.visible = true
 	_show_main()
-	# Records played in the collection replaced the room's music.
+	# The room's music comes back, unless a record is still on.
 	var audio := owner.get_node_or_null("RoomAudio") as RoomAudio if owner else null
 	if audio and is_inside_tree():
 		audio.refresh_music()
@@ -121,6 +124,9 @@ func _close_collection() -> void:
 func _show_help() -> void:
 	_main.visible = false
 	_help.visible = true
+	_help_title.text = "How it works"
+	_rules.visible = true
+	_level_box.visible = true
 	for c in _level_box.get_children():
 		c.queue_free()
 	var levels: Dictionary = _help_data.get("levels", {})
@@ -138,10 +144,30 @@ func _show_help() -> void:
 
 func _show_level(id: String) -> void:
 	var level: Dictionary = _help_data.get("levels", {}).get(id, {})
+	# A page of its own: with the rules above it, the answer ran off the screen.
+	_help_title.text = level.get("name", id)
+	_rules.visible = false
+	_level_box.visible = false
 	_level_text.text = level.get("nudge", "")
 	_answer.text = ""
-	_answer_button.visible = level.get("answer", "") != ""
-	_answer_button.set_meta(&"answer", level.get("answer", ""))
+	var answer := _as_text(level.get("answer", ""))
+	_answer_button.visible = answer != ""
+	_answer_button.set_meta(&"answer", answer)
+
+
+## Back from a level's page to the rules, and from the rules to the menu.
+func _help_back() -> void:
+	if _level_box.visible:
+		_show_main()
+	else:
+		_show_help()
+
+
+## A list in help.json becomes one bullet per line; plain text stays as it is.
+func _as_text(value: Variant) -> String:
+	if value is Array:
+		return "\n".join(value.map(func(line: Variant) -> String: return "- " + str(line)))
+	return str(value)
 
 
 func _build() -> void:
@@ -174,6 +200,9 @@ func _build() -> void:
 	_restart = _button(_main, "Restart level", func() -> void:
 		close()
 		Sim.restart_room())
+	_leave = _button(_main, "Back to the street", func() -> void:
+		close()
+		LevelManager.leave_level(true))
 	_button(_main, "Collection", _open_collection)
 	_button(_main, "Help", _show_help)
 	_button(_main, "Sound", func() -> void: _settings.visible = true)
@@ -190,10 +219,11 @@ func _build() -> void:
 	_help.add_theme_constant_override(&"separation", 10)
 	_help.custom_minimum_size = Vector2(640, 0)
 	stack.add_child(_help)
-	_help.add_child(_title("How it works"))
-	var rules := _text(18)
-	rules.text = "\n".join(_help_data.get("rules", []).map(func(r: Variant) -> String: return "- " + str(r)))
-	_help.add_child(rules)
+	_help_title = _title("How it works")
+	_help.add_child(_help_title)
+	_rules = _text(18)
+	_rules.text = _as_text(_help_data.get("rules", []))
+	_help.add_child(_rules)
 	_level_box = VBoxContainer.new()
 	_help.add_child(_level_box)
 	_level_text = _text(18)
@@ -206,7 +236,7 @@ func _build() -> void:
 	_help.add_child(_answer_button)
 	_answer = _text(18)
 	_help.add_child(_answer)
-	_button(_help, "Back", _show_main)
+	_button(_help, "Back", _help_back)
 
 	_settings = SETTINGS.instantiate()
 	_settings.visible = false
