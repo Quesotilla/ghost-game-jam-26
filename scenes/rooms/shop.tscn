@@ -3,18 +3,18 @@
 [ext_resource type="PackedScene" uid="uid://cu03x8bcynno0" path="res://scenes/rooms/room_base.tscn" id="base"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_buyer.tscn" id="buyer"]
 [ext_resource type="PackedScene" path="res://scenes/elements/display_case.tscn" id="case"]
-[ext_resource type="PackedScene" path="res://scenes/elements/npc_businessman.tscn" id="cust_man"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_old_lady.tscn" id="cust_lady"]
+[ext_resource type="PackedScene" path="res://scenes/elements/npc_businessman.tscn" id="cust_man"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_patron.tscn" id="cust_patron"]
 [ext_resource type="PackedScene" path="res://scenes/elements/door_exit.tscn" id="door"]
 [ext_resource type="PackedScene" path="res://scenes/elements/ghost.tscn" id="ghost"]
 [ext_resource type="PackedScene" path="res://scenes/elements/gramophone.tscn" id="gramo"]
 [ext_resource type="PackedScene" path="res://scenes/elements/npc_shopkeeper.tscn" id="keeper"]
 [ext_resource type="PackedScene" path="res://scenes/elements/item_record.tscn" id="record"]
+[ext_resource type="AudioStream" uid="uid://s1rtleo78hif" path="res://assets/art/Music/13 Records/Erik Satie - Gymnopédie No.1.mp3" id="room_music"]
 [ext_resource type="PackedScene" path="res://scenes/elements/record_stack.tscn" id="stack"]
 [ext_resource type="PackedScene" path="res://scenes/elements/window_display.tscn" id="window"]
 [ext_resource type="PackedScene" path="res://scenes/elements/waypoint.tscn" id="wp"]
-[ext_resource type="AudioStream" path="res://assets/art/Music/Erik Satie - Gymnopédie No.1.mp3" id="room_music"]
 
 [node name="Shop" unique_id=585545038 instance=ExtResource("base")]
 goal = "Get your record back before she walks out with it, then out the front door."
@@ -129,11 +129,15 @@ position = Vector2(216, 56)
 [node name="Counter" parent="Waypoints" parent_id_path=PackedInt32Array(2141456324) index="3" unique_id=1448892475 instance=ExtResource("wp")]
 position = Vector2(232, 56)
 
+[node name="RoomAudio" parent="." index="9" unique_id=1873301452]
+music = ExtResource("room_music")
+
 [node name="RoomOverlay" parent="HUD" parent_id_path=PackedInt32Array(260999831) index="1" unique_id=1260164095]
 offset_left = -23.0
 offset_top = 2.0
 offset_right = -23.0
 offset_bottom = 2.0
 
-[node name="RoomAudio" parent="."]
-music = ExtResource("room_music")
+[node name="PauseMenu" parent="HUD" parent_id_path=PackedInt32Array(260999831) index="3" unique_id=1873301463]
+layout_mode = 3
+anchors_preset = 0

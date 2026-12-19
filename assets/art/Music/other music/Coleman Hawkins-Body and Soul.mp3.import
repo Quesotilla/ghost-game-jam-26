@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ivgvwxxrpvia"
+path="res://.godot/imported/Coleman Hawkins-Body and Soul.mp3-a5eeb2731a79dee29f8f7ff61132f9ee.mp3str"
+
+[deps]
+
+source_file="res://assets/art/Music/other music/Coleman Hawkins-Body and Soul.mp3"
+dest_files=["res://.godot/imported/Coleman Hawkins-Body and Soul.mp3-a5eeb2731a79dee29f8f7ff61132f9ee.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://coi65knu4ufb1"
+path="res://.godot/imported/1939 HITS ARCHIVE Cherokee - Charlie Barnet.mp3-0acd0603e6a90785e525512ce409fdd5.mp3str"
+
+[deps]
+
+source_file="res://assets/art/Music/13 Records/1939 HITS ARCHIVE Cherokee - Charlie Barnet.mp3"
+dest_files=["res://.godot/imported/1939 HITS ARCHIVE Cherokee - Charlie Barnet.mp3-0acd0603e6a90785e525512ce409fdd5.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

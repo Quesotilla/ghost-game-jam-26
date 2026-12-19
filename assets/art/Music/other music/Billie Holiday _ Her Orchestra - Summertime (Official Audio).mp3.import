@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cbqeihrqeqbpv"
+path="res://.godot/imported/Billie Holiday _ Her Orchestra - Summertime (Official Audio).mp3-1cae35c5c91d8788487d36feb7cbadd5.mp3str"
+
+[deps]
+
+source_file="res://assets/art/Music/other music/Billie Holiday _ Her Orchestra - Summertime (Official Audio).mp3"
+dest_files=["res://.godot/imported/Billie Holiday _ Her Orchestra - Summertime (Official Audio).mp3-1cae35c5c91d8788487d36feb7cbadd5.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

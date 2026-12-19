@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dji55xefthm8h"
+path="res://.godot/imported/Canon in D.mp3-683a98c201f3a7bdc63619b49c743155.mp3str"
+
+[deps]
+
+source_file="res://assets/art/Music/13 Records/Canon in D.mp3"
+dest_files=["res://.godot/imported/Canon in D.mp3-683a98c201f3a7bdc63619b49c743155.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
