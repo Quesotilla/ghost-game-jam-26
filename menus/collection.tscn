@@ -35,8 +35,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_2ofg2")
 script = ExtResource("2_2ofg2")
-record_titles = Array[String](["Moonlight Sonata", "Bye Bye Blackbird", "Canon in D", "Gymnopédie", "Ain't Misbehavin'", "I Don't Want To Set The World On Fire", "West End Blues", "Down Hearted Blues", "Sing, Sing, Sing", "Cherokee", "Going to Chicago Blues", "Minor Swing", "Ko-Ko"])
-record_music = Array[AudioStream]([ExtResource("3_u5fbn"), ExtResource("4_rb5gm"), ExtResource("5_oe4od"), ExtResource("6_2lvau"), ExtResource("7_t2bq5"), ExtResource("8_ldu7n"), ExtResource("9_6u73o"), ExtResource("10_vg78s"), ExtResource("11_rln4k"), ExtResource("12_mf78k"), ExtResource("13_mf78k"), ExtResource("14_xio7s"), ExtResource("13_xio7s")])
+record_titles = Array[String](["Moonlight Sonata", "Bye Bye Blackbird", "Canon in D", "Gymnopédie", "Ain't Misbehavin'", "West End Blues", "I Don't Want To Set The World On Fire", "Down Hearted Blues", "Sing, Sing, Sing", "Cherokee", "Going to Chicago Blues", "Minor Swing", "Ko-Ko"])
+record_music = Array[AudioStream]([ExtResource("3_u5fbn"), ExtResource("4_rb5gm"), ExtResource("5_oe4od"), ExtResource("6_2lvau"), ExtResource("7_t2bq5"), ExtResource("9_6u73o"), ExtResource("8_ldu7n"), ExtResource("10_vg78s"), ExtResource("11_rln4k"), ExtResource("12_mf78k"), ExtResource("13_mf78k"), ExtResource("14_xio7s"), ExtResource("13_xio7s")])
 
 [node name="Background" type="ColorRect" parent="." unique_id=1591605599]
 layout_mode = 1

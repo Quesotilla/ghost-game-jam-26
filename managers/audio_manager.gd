@@ -46,6 +46,10 @@ func _ready() -> void:
 	# Setup Music Players
 	music_player_a.bus = BUS_MUSIC
 	music_player_b.bus = BUS_MUSIC
+	# Stream songs while they play. The web default unpacks the whole song first, which froze the
+	# game for 3 seconds when the shop's 15-minute record started.
+	music_player_a.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	music_player_b.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(music_player_a)
 	add_child(music_player_b)
 

@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/elements/ghost.tscn" id="4_x3o4a"]
 [ext_resource type="PackedScene" uid="uid://c0ioegr1agtfl" path="res://menus/credits.tscn" id="6_miq6v"]
 [ext_resource type="PackedScene" uid="uid://b242v5xc51au4" path="res://menus/collection.tscn" id="8_82ymk"]
+[ext_resource type="AudioStream" uid="uid://dle741oyyp7rq" path="res://assets/art/Music/13 Records/Bye Bye Blackbird.mp3" id="9_music"]
 
 [node name="MainMenu" type="Control" unique_id=504133945]
 layout_mode = 3
@@ -19,6 +20,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("1_hkd64")
 script = ExtResource("2_3tloa")
+menu_music = ExtResource("9_music")
 
 [node name="Background" type="TextureRect" parent="." unique_id=874458201]
 layout_mode = 1

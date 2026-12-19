@@ -26,7 +26,7 @@ const MAIN_MENU := "res://menus/Main_Menu.tscn"
 ## street_spot: the street waypoint the ghost comes out at; record: Collection slot of its A-side.
 const LEVELS := {
 	"shop": {"num": 1, "scene": "res://scenes/rooms/shop.tscn", "street_spot": &"FromShop", "record": 0},
-	"jazz_club": {"num": 2, "scene": "res://scenes/rooms/jazz_club.tscn", "street_spot": &"FromJazz", "record": 2, "song": 6},
+	"jazz_club": {"num": 2, "scene": "res://scenes/rooms/jazz_club.tscn", "street_spot": &"FromJazz", "record": 2, "song": 5},
 	"theater": {"num": 3, "scene": "res://scenes/rooms/theater.tscn", "street_spot": &"FromTheater", "record": 4},
 	"hotel_lobby": {"num": 4, "scene": "res://scenes/rooms/hotel_lobby.tscn", "street_spot": &"FromHotel", "record": 6},
 	"penthouse": {"num": 5, "scene": "res://scenes/rooms/penthouse.tscn", "street_spot": &"FromHotel", "record": 8},
