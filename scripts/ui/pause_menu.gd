@@ -24,6 +24,7 @@ var _settings: Control
 var _center: CenterContainer
 var _collection: Control   # only exists while it's open
 var _resume: Button
+var _leave: Button     # only shown in a level that has been beaten
 var _restart: Button   # only shown when there's a checkpoint; otherwise R does the same
 var _help_data: Dictionary = {}
 var _open := false
@@ -92,11 +93,11 @@ func _show_main() -> void:
 	_help.visible = false
 	_saved.text = ""
 	_restart.visible = Sim.has_checkpoint()
+	_leave.visible = LevelManager.is_cleared(LevelManager.current_level_id())
 	_resume.grab_focus.call_deferred()
 
 
-## The record collection. A fresh one each time, so a record left on its player doesn't still look
-## like it's playing after the room's music has come back.
+## The record collection. A record left on its player keeps playing after it closes.
 func _open_collection() -> void:
 	_center.visible = false   # so the arrow keys can't reach the buttons behind it
 	_collection = COLLECTION.instantiate()
@@ -112,7 +113,7 @@ func _close_collection() -> void:
 	_collection = null
 	_center.visible = true
 	_show_main()
-	# Records played in the collection replaced the room's music.
+	# The room's music comes back, unless a record is still on.
 	var audio := owner.get_node_or_null("RoomAudio") as RoomAudio if owner else null
 	if audio and is_inside_tree():
 		audio.refresh_music()
@@ -172,6 +173,9 @@ func _build() -> void:
 	_restart = _button(_main, "Restart level", func() -> void:
 		close()
 		Sim.restart_room())
+	_leave = _button(_main, "Back to the street", func() -> void:
+		close()
+		LevelManager.leave_level(true))
 	_button(_main, "Collection", _open_collection)
 	_button(_main, "Help", _show_help)
 	_button(_main, "Sound", func() -> void: _settings.visible = true)

@@ -75,12 +75,40 @@ func _ready() -> void:
 
 	_unlock_found_records()
 	visibility_changed.connect(_unlock_found_records)
+	visibility_changed.connect(_show_playing_record)
+	AudioManager.record_ended.connect(_on_record_ended)
+	await get_tree().process_frame   # the layout is done
+	_show_playing_record()
 
 
 ## Every record the player has found (LevelManager), lit up.
 func _unlock_found_records() -> void:
 	for i in LevelManager.unlocked_records():
 		unlock_record(i)
+
+
+## A record left playing when the collection was closed is still on the player.
+func _show_playing_record() -> void:
+	var slot: int = AudioManager.record_slot
+	if not is_visible_in_tree() or slot == -1 or slot >= records.size() or slot == _snapped_index:
+		return
+	_active_record_index = slot
+	_snapped_index = slot
+	_reset_poke_offset(slot)
+	records[slot].global_position = _get_snap_center() - records[slot].size * 0.5
+	arm.rotation_degrees = arm_target_rotation_deg
+	_set_now_playing(_get_song_title(slot))
+
+
+func _on_record_ended() -> void:
+	if _snapped_index == -1:
+		return
+	var index := _snapped_index
+	_active_record_index = -1
+	_snapped_index = -1
+	_return_record_to_rest(index)
+	_return_arm_to_rest()
+	_set_now_playing("")
 
 
 func _process(_delta: float) -> void:
@@ -213,7 +241,7 @@ func _on_record_gui_input(event: InputEvent, index: int) -> void:
 				_return_record_to_rest(prev_index)
 				_return_arm_to_rest()
 				_set_now_playing("")
-				AudioManager.stop_music.emit()
+				AudioManager.stop_record()
 
 			_dragging_index = index
 			var rec := records[index]
@@ -263,7 +291,7 @@ func _finish_drag(index: int) -> void:
 			_snapped_index = -1
 			_return_arm_to_rest()
 			_set_now_playing("")
-			AudioManager.stop_music.emit()
+			AudioManager.stop_record()
 		_return_record_to_rest(index)
 
 
@@ -285,7 +313,7 @@ func _start_music_for_index(index: int) -> void:
 	if stream == null:
 		return
 	_set_now_playing(_get_song_title(index))
-	AudioManager.play_music.emit(stream)
+	AudioManager.play_record(index, stream)
 
 
 func _on_back_mouse_entered() -> void:

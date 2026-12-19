@@ -71,6 +71,8 @@ func _initialize() -> void:
 	await test_hotel_floors()
 	current = "test_theater_solution"
 	await test_theater_solution()
+	current = "test_playtest_fixes"
+	await test_playtest_fixes()
 	current = "test_penthouse_solution"
 	await test_penthouse_solution()
 	current = "test_pause_menu"
@@ -1234,6 +1236,67 @@ func test_theater_solution() -> void:
 	print("  theater: solved in %d turns" % sim.turn)
 	room.queue_free()
 	await process_frame
+
+
+func test_playtest_fixes() -> void:
+	var sim: SimWorld = root.get_node("Sim")
+	var levels: Node = root.get_node("LevelManager")
+	var audio: Node = root.get_node("AudioManager")
+	levels.reset_progress()
+	levels.complete_level(1, "A")
+	# Doors the street remembered as locked open once their level is cleared, without a restart.
+	for step in [[0, false, false], [2, true, false], [3, true, true]]:
+		if step[0] > 0:
+			levels.complete_level(step[0], "A")
+			levels._back_from_level = true
+		levels.go_to(levels.STREET)
+		await _frames(4)
+		await _wait_cutscenes(current_scene)
+		check(sim.door_open(&"TheaterDoor") == step[1] and sim.door_open(&"HotelDoor") == step[2], "street doors after level %d" % step[0])
+		var feet: Node = current_scene.get_node("Footsteps")
+		var shown: Array = feet._marks.map(func(m: Array) -> Array: return [m[0], m[1]])
+		feet._refresh()
+		check(not shown.is_empty() and shown == feet._marks.map(func(m: Array) -> Array: return [m[0], m[1]]), "footsteps match the people")
+		levels._hub_memory[levels.STREET] = sim.entities.duplicate(true)
+	# The lobby says it gives Poltergeist.
+	levels.go_to(levels.LEVELS.hotel_lobby.scene)
+	await _frames(4)
+	await _wait_cutscenes(current_scene)
+	await _frames(3)
+	check(levels.has_seen("hint_power_poltergeist"), "the lobby announces Poltergeist")
+	# A beaten level can be left from the menu; a record keeps playing through it all.
+	levels.go_to(levels.LEVELS.shop.scene)
+	await _frames(4)
+	await _wait_cutscenes(current_scene)
+	check(levels.record_title("shop") == "Moonlight Sonata", "the record has its song's name")
+	var menu: Node = current_scene.get_node("HUD/PauseMenu")
+	menu.open()
+	check(menu._leave.visible, "a beaten level can be left")
+	menu._open_collection()
+	await _frames(2)
+	var song: AudioStream = menu._collection.record_music[0]
+	menu._collection._play_record_on_player(0)
+	menu._collection._start_music_for_index(0)
+	menu._close_collection()
+	check(audio.record_slot == 0 and audio._current.stream == song, "the record plays on after Back")
+	menu._open_collection()
+	await _frames(3)
+	check(menu._collection._snapped_index == 0, "and is still on its player")
+	menu._leave.pressed.emit()
+	await _frames(4)
+	check(current_scene.scene_file_path == levels.STREET, "back on the street")
+	check(audio._current.stream == song, "the street doesn't talk over the record")
+	audio._on_music_player_finished(audio._current)
+	check(audio.record_slot == -1 and audio._current != null and audio._current.stream != song, "the street's music is back when it ends")
+	levels.go_to(levels.LEVELS.penthouse.scene)
+	await _frames(4)
+	menu = current_scene.get_node("HUD/PauseMenu")
+	menu.open()
+	check(not menu._leave.visible, "a level that isn't beaten can't be left")
+	menu.close()
+	current_scene.queue_free()
+	await _frames(2)
+	levels.reset_progress()
 
 
 func test_penthouse_solution() -> void:

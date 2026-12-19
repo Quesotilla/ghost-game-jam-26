@@ -22,7 +22,12 @@ extends PropView
 ## What to say when it won't work yet. Empty: "Not without <item>." or "Nothing happens…"
 @export var blocked_note := ""
 
+## A pulsing light behind it until it's switched on, so it gets noticed.
+@export var glow := false
+@export var glow_color := Color(1.0, 0.85, 0.35, 0.6)
+
 var _on := false
+var _time := 0.0
 
 
 func _init() -> void:
@@ -40,9 +45,24 @@ func to_sim() -> Dictionary:
 	return d
 
 
+func _process(delta: float) -> void:
+	if glow and not _on:
+		_time += delta
+		queue_redraw()
+
+
+func _draw() -> void:
+	if glow and not _on:
+		var r := tile_size().x * (0.8 + 0.2 * sin(_time * 3.0))
+		draw_circle(Vector2.ZERO, r, Color(glow_color, glow_color.a * 0.4))
+		draw_circle(Vector2.ZERO, r * 0.65, glow_color)
+	super()
+
+
 func show_state(state: Dictionary, duration: float) -> void:
 	super(state, duration)
 	_on = state.get("on", false)
+	queue_redraw()
 	var sprite := get_node_or_null("Sprite") as Sprite2D
 	if sprite and sprite.hframes >= 2:
 		sprite.frame = 1 if _on else 0

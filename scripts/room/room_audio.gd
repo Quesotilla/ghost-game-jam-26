@@ -53,6 +53,7 @@ func _ready() -> void:
 	Sim.room_started.connect(_update_music)
 	Sim.room_won.connect(func(_d: StringName) -> void: _sfx(door_sound))
 	Sim.music_changed.connect(func(_id: StringName, _p: bool) -> void: _update_music())
+	AudioManager.record_ended.connect(_update_music)
 	Sim.ability_gained.connect(func(_a: StringName) -> void: _sfx(power_sound))
 
 
