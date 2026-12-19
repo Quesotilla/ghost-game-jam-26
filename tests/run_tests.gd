@@ -1239,6 +1239,8 @@ func test_theater_solution() -> void:
 
 
 func test_playtest_fixes() -> void:
+	var R: GDScript = load("res://scripts/room/room.gd")
+	check(R.crisp_zoom(2.16, 1.0) == 2.0 and R.crisp_zoom(2.45, 1.0) == 2.45, "rooms fill the window, crisp when close")
 	var sim: SimWorld = root.get_node("Sim")
 	var levels: Node = root.get_node("LevelManager")
 	var audio: Node = root.get_node("AudioManager")

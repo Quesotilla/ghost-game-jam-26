@@ -19,8 +19,8 @@ const TURN_ACTIONS: Array[StringName] = [
 	&"move_up", &"move_down", &"move_left", &"move_right", &"wait", &"interact",
 ]
 
-## Centre the Camera2D child on the painted tiles and zoom (whole numbers, so pixels stay
-## crisp) to fit the room in the window.
+## Centre the Camera2D child on the painted tiles and zoom so the room fills the window, also when
+## the window changes size. Snaps to whole screen pixels when that costs less than a tenth.
 @export var auto_frame_camera := true
 ## Empty tiles to leave around the room when framing.
 @export var frame_margin_tiles := 0.0
@@ -60,6 +60,8 @@ var _locked_until := 0.0
 var _buffered: StringName = &""
 var _ghost: Node2D
 var _cam: Camera2D
+var _layers: Array[TileMapLayer] = []
+var _needs_reframe := false   # the window changed size
 
 
 func _ready() -> void:
@@ -74,10 +76,9 @@ func _ready() -> void:
 	_place_ghost_at_entry()
 	Sim.start_room(layers)
 	LevelManager.room_started(self)
-	if follow_ghost:
-		_setup_follow_camera(layers)
-	elif auto_frame_camera:
-		_frame_camera(layers)
+	_layers = layers
+	_reframe()
+	get_viewport().size_changed.connect(func() -> void: _needs_reframe = true)
 	var cutscenes := get_node_or_null("Cutscenes")
 	if cutscenes:
 		cutscenes.start(self)
@@ -122,6 +123,14 @@ func _place_ghost_at_entry() -> void:
 		push_warning("Room: no waypoint named '%s' to put the ghost on" % wp_name)
 
 
+func _reframe() -> void:
+	_needs_reframe = false
+	if follow_ghost:
+		_setup_follow_camera(_layers)
+	elif auto_frame_camera:
+		_frame_camera(_layers)
+
+
 func _setup_follow_camera(layers: Array[TileMapLayer]) -> void:
 	var cams := find_children("*", "Camera2D", true, false)
 	if cams.is_empty():
@@ -152,6 +161,18 @@ func _follow() -> void:
 		_cam.global_position = _ghost.global_position.round()
 
 
+## The painted tiles, without the black "off the map" ones around them.
+func _room_rect(layer: TileMapLayer) -> Rect2i:
+	var out := Rect2i()
+	for cell in layer.get_used_cells():
+		var source := layer.tile_set.get_source(layer.get_cell_source_id(cell)) as TileSetAtlasSource
+		if source and source.texture and source.texture.resource_path.get_file().begins_with("off_map"):
+			continue
+		var one := Rect2i(cell, Vector2i.ONE)
+		out = one if out.size == Vector2i.ZERO else out.merge(one)
+	return out
+
+
 func _frame_camera(layers: Array[TileMapLayer]) -> void:
 	var cams := find_children("*", "Camera2D", true, false)
 	if cams.is_empty() or layers.is_empty() or layers[0].tile_set == null:
@@ -161,7 +182,7 @@ func _frame_camera(layers: Array[TileMapLayer]) -> void:
 	var rect := Rect2()
 	var first := true
 	for layer in layers:
-		var used := layer.get_used_rect()
+		var used := _room_rect(layer)
 		if used.size == Vector2i.ZERO:
 			continue
 		var r := Rect2(layer.to_global(layer.map_to_local(used.position) - tile / 2), Vector2(used.size) * tile)
@@ -173,9 +194,18 @@ func _frame_camera(layers: Array[TileMapLayer]) -> void:
 	var view := get_viewport_rect().size
 	view.y -= TOP_BAR_PX   # keep the room clear of the top bar
 	cam.global_position = rect.get_center()
-	var z := maxf(1.0, floorf(minf(view.x / rect.size.x, view.y / rect.size.y)))
+	var fit := minf(view.x / rect.size.x, view.y / rect.size.y)
+	var window_scale := get_viewport().get_stretch_transform().get_scale().x
+	var z := crisp_zoom(fit, window_scale)
 	cam.zoom = Vector2(z, z)
 	cam.offset = Vector2(0, -TOP_BAR_PX / 2.0 / z)
+
+
+## `fit` fills the window. If a whole number of screen pixels per art pixel is nearly as big
+## (within a tenth), use that: every pixel comes out the same size.
+static func crisp_zoom(fit: float, window_scale: float) -> float:
+	var whole := floorf(fit * window_scale + 0.001)
+	return whole / window_scale if whole >= 1.0 and fit * window_scale / whole < 1.1 else fit
 
 
 func _exit_tree() -> void:
@@ -198,6 +228,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	if _needs_reframe and not camera_held:
+		_reframe()
 	_follow()
 	if _buffered != &"" and _now() >= _locked_until and not Dialog.is_busy():
 		var action := _buffered
